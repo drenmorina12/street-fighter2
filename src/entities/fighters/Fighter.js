@@ -703,6 +703,15 @@ export class Fighter {
   }
 
   handleHurtState(time) {
+    // Hit out of the air: fall to the floor before recovering
+    if (this.position.y < STAGE_FLOOR) {
+      this.velocity.y += this.gravity * time.secondsPassed;
+      return;
+    }
+
+    this.position.y = STAGE_FLOOR;
+    this.velocity.y = 0;
+
     if (!this.isAnimationCompleted(time)) {
       return;
     }
