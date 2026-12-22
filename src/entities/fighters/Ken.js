@@ -37,7 +37,7 @@ export class Ken extends Fighter {
     ["backwards-2",[[[487, 866, 59, 90],[36, 87]], PushBox.IDLE, HurtBox.BACKWARDS]],
     ["backwards-3",[[[558, 865, 57, 90],[36, 88]], PushBox.IDLE, HurtBox.BACKWARDS]],
     ["backwards-4",[[[629, 864, 58, 90],[38, 89]], PushBox.IDLE, HurtBox.BACKWARDS]],
-    ["backwards-5",[[[782, 865, 58, 91],[36, 88]], PushBox.IDLE, HurtBox.BACKWARDS]],
+    ["backwards-5",[[[702, 865, 58, 91],[36, 88]], PushBox.IDLE, HurtBox.BACKWARDS]],
     ["backwards-6",[[[773, 866, 57, 89],[36, 87]], PushBox.IDLE, HurtBox.BACKWARDS]],
 
     // Jump Up
