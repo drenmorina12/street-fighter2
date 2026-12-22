@@ -1,7 +1,7 @@
 # Street Fighter 2 Clone - Project Roadmap
 
 **Last Updated:** December 22, 2026  
-**Status:** M1 in progress
+**Status:** M1 done, M2 next
 
 ---
 
@@ -9,8 +9,8 @@
 
 | Milestone                | Done when                                                                          | Status  |
 | ------------------------ | ---------------------------------------------------------------------------------- | ------- |
-| **M1: Solid base**       | The known bugs are fixed and every hit gets the right damage, score and reaction   | ⏳ Now  |
-| **M2: Full ground game** | Blocking and all six crouch attacks work for both fighters                         | To do   |
+| **M1: Solid base**       | The known bugs are fixed and every hit gets the right damage, score and reaction   | ✅ Done |
+| **M2: Full ground game** | Blocking and all six crouch attacks work for both fighters                         | ⏳ Next |
 | **M3: Complete match**   | A best of three plays from "FIGHT" to a winner. First version worth sharing        | To do   |
 | **M4: Full movesets**    | Shoryuken, Tatsumaki and throws work for both fighters. Combos are optional        | To do   |
 | **M5: Single player**    | You can play a full match against the AI                                           | To do   |
@@ -40,15 +40,15 @@ New characters, stages and extra effects come after M6.
 
 ---
 
-## 🚧 M1: Solid Base
+## ✅ M1: Solid Base
 
-- [ ] Attacks check the head, body and feet, not only the head
-- [ ] One attack hits at most once
-- [ ] Health and score are stored on the right fighter
-- [ ] Crouching and airborne fighters react when hit
-- [ ] Tapping down, or acting while turning, no longer throws errors
-- [ ] Cropped frames fixed (Ken walking backwards, Ryu jumping)
-- [ ] Missing hurtbox on the last diagonal jump frame added
+- [x] Attacks check the head, body and feet, not only the head
+- [x] One attack hits at most once
+- [x] Health and score are stored on the right fighter
+- [x] Crouching and airborne fighters react when hit
+- [x] Tapping down, or acting while turning, no longer throws errors
+- [x] Cropped frames fixed (Ken walking backwards, Ryu jumping)
+- [x] Missing hurtbox on the last diagonal jump frame added
 
 **Known limit:** standing punches and kicks pass over a crouching fighter, because their hitboxes sit above the crouching head. Fireballs do hit. Crouch attacks in M2 cover this.
 

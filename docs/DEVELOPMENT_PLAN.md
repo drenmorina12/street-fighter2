@@ -18,11 +18,11 @@
 
 The checklists and "done when" for each milestone are in `PROJECT_ROADMAP.md`. This file covers how to build them.
 
-### **M1: Solid Base** ⏳ Now
+### **M1: Solid Base** ✅ Done
 
 Bug fixes to hit detection, damage and score tracking, hit reactions and sprite frames.
 
-### **M2: Full Ground Game**
+### **M2: Full Ground Game** ⏳ Next
 
 1. **Blocking** (1-2 days)
 
@@ -268,6 +268,6 @@ src/
 
 ## 🎯 Current Status
 
-**Working on:** M1 (Solid base)  
+**Done:** M1 (Solid base)  
 **Next:** M2 (Full ground game), starting with blocking  
 **See:** `BLOCKING_IMPLEMENTATION.md`
