@@ -12,6 +12,10 @@ import { gameState } from "../../state/gameState.js";
 import { drawFrame } from "../../utils/context.js";
 import { FPS } from "../../constants/game.js";
 
+// Fighter 1 starts on the left of the screen, fighter 0 on the right
+const LEFT_FIGHTER = 1;
+const RIGHT_FIGHTER = 0;
+
 export class StatusBar {
   time = 99;
   timeTimer = 0;
@@ -171,6 +175,9 @@ export class StatusBar {
   }
 
   drawHealthBars(ctx) {
+    const leftHitPoints = Math.floor(this.healthBars[LEFT_FIGHTER].hitPoints);
+    const rightHitPoints = Math.floor(this.healthBars[RIGHT_FIGHTER].hitPoints);
+
     this.drawFrame(ctx, "health-bar", 31, 20);
     this.drawFrame(ctx, KO_ANIMATION[this.koFrame], 176, 18 - this.koFrame);
     this.drawFrame(ctx, "health-bar", 353, 20, -1);
@@ -178,17 +185,12 @@ export class StatusBar {
     ctx.fillStyle = HEALTH_DAMAGE_COLOR;
 
     ctx.beginPath();
-    ctx.fillRect(
-      32,
-      21,
-      HEALTH_MAX_HIT_POINTS - Math.floor(this.healthBars[0].hitPoints),
-      9
-    );
+    ctx.fillRect(32, 21, HEALTH_MAX_HIT_POINTS - leftHitPoints, 9);
 
     ctx.fillRect(
-      208 + Math.floor(this.healthBars[1].hitPoints),
+      208 + rightHitPoints,
       21,
-      HEALTH_MAX_HIT_POINTS - Math.floor(this.healthBars[1].hitPoints),
+      HEALTH_MAX_HIT_POINTS - rightHitPoints,
       9
     );
   }
@@ -202,9 +204,8 @@ export class StatusBar {
   }
 
   drawNameTags(ctx) {
-    const [name1, name2] = this.names;
-    this.drawFrame(ctx, name2, 32, 33);
-    this.drawFrame(ctx, name1, 322, 33);
+    this.drawFrame(ctx, this.names[LEFT_FIGHTER], 32, 33);
+    this.drawFrame(ctx, this.names[RIGHT_FIGHTER], 322, 33);
   }
 
   drawScoreLabel(ctx, label, x) {
@@ -222,13 +223,13 @@ export class StatusBar {
 
   drawScores(ctx) {
     this.drawScoreLabel(ctx, "P1", 4);
-    this.drawScore(ctx, gameState.fighters[0].score, 45);
+    this.drawScore(ctx, gameState.fighters[LEFT_FIGHTER].score, 45);
 
     this.drawScoreLabel(ctx, "ANT".toUpperCase(), 133);
     this.drawScore(ctx, 50000, 177);
 
     this.drawScoreLabel(ctx, "P2", 269);
-    this.drawScore(ctx, gameState.fighters[1].score, 309);
+    this.drawScore(ctx, gameState.fighters[RIGHT_FIGHTER].score, 309);
   }
 
   draw(ctx) {

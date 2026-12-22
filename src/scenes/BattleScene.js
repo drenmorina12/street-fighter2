@@ -82,15 +82,15 @@ export class BattleScene {
     }
   }
 
-  handleAttackHit(time, playerId, opponentId, position, strength) {
-    gameState.fighters[opponentId].score +=
+  handleAttackHit(time, attackerId, victimId, position, strength) {
+    gameState.fighters[attackerId].score +=
       FighterAttackBaseData[strength].score;
 
-    gameState.fighters[playerId].hitPoints -=
+    gameState.fighters[victimId].hitPoints -=
       FighterAttackBaseData[strength].damage;
 
     this.hurtTimer = time.previous + FIGHTER_HURT_DELAY * FRAME_TIME;
-    this.fighterDrawOrder = [opponentId, playerId]; // The attacker will be drawn before the opponent
+    this.fighterDrawOrder = [victimId, attackerId]; // The attacker is drawn last, on top of the victim
     if (!position) {
       return;
     }
@@ -100,7 +100,7 @@ export class BattleScene {
       time,
       position.x,
       position.y,
-      playerId
+      attackerId
     );
   }
 

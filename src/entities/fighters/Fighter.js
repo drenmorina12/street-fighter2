@@ -739,7 +739,7 @@ export class Fighter {
 
     if (!ENABLE_DEBUG) return;
 
-    DEBUG.logHit(this, attackStrength, hurtLocation);
+    DEBUG.logHit(this.opponent, attackStrength, hurtLocation);
   }
 
   // Updates
