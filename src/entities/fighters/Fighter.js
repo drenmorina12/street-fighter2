@@ -457,6 +457,7 @@ export class Fighter {
 
   handleAttackInit() {
     this.resetVelocities();
+    this.attackStruck = false;
     playSound(this.soundAttacks[this.states[this.currentState].attackStrength]);
   }
 
@@ -655,7 +656,6 @@ export class Fighter {
   handleLightAttackReset(time) {
     this.setAnimationFrame(0, time);
     this.handleAttackInit();
-    this.attackStruck = false;
   }
 
   handleLightPunchState(time) {
@@ -726,7 +726,6 @@ export class Fighter {
     this.hurtBy = hurtBy;
     this.slideVelocity = velocity;
     this.slideFriction = friction;
-    this.attackStruck = true;
 
     playSound(this.soundHits[attackStrength][attackType]);
     this.onAttackHit(
@@ -845,6 +844,7 @@ export class Fighter {
         continue;
       }
 
+      this.attackStruck = true;
       stopSound(this.soundAttacks[attackStrength]);
 
       const hitPosition = {
