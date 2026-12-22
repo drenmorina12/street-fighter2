@@ -842,7 +842,7 @@ export class Fighter {
       );
 
       if (!boxOverlap(actualHitBox, actualOpponentHurtBox)) {
-        return;
+        continue;
       }
 
       stopSound(this.soundAttacks[attackStrength]);
