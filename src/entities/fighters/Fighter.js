@@ -578,7 +578,8 @@ export class Fighter {
           0,
           this.animations[FighterState.CROUCH_UP][this.animationFrame].length -
             this.animationFrame
-        )
+        ),
+        time
       );
     }
   }
@@ -636,7 +637,7 @@ export class Fighter {
   }
 
   handleIdleTurnState(time) {
-    this.handleIdleState();
+    this.handleIdleState(time);
 
     if (!this.isAnimationCompleted()) {
       return;
@@ -645,7 +646,7 @@ export class Fighter {
   }
 
   handleCrouchTurnState(time) {
-    this.handleCrouchState();
+    this.handleCrouchState(time);
 
     if (!this.isAnimationCompleted()) {
       return;
