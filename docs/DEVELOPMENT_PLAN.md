@@ -1,7 +1,7 @@
 # Development Plan - Implementation Strategy
 
 **Project:** Street Fighter 2 Clone  
-**Last Updated:** October 27, 2025
+**Last Updated:** December 22, 2026
 
 ---
 
@@ -14,15 +14,20 @@
 
 ---
 
-## 📋 Phase 1: Core Gameplay (Priority: HIGH)
+## 📋 Milestone Order
 
-**Goal:** Complete the fighting system
+The checklists and "done when" for each milestone are in `PROJECT_ROADMAP.md`. This file covers how to build them.
 
-### **Order of Implementation:**
+### **M1: Solid Base** ⏳ Now
+
+Bug fixes to hit detection, damage and score tracking, hit reactions and sprite frames.
+
+### **M2: Full Ground Game**
 
 1. **Blocking** (1-2 days)
 
    - Foundation for defense
+   - Correct the plan first, then build it for Ken, then Ryu
    - See: `BLOCKING_IMPLEMENTATION.md`
 
 2. **Crouch Attacks** (2-3 days)
@@ -30,15 +35,18 @@
    - Extract 6 crouch attack sprites
    - Duplicate attack logic from standing attacks
    - Add to state machine
+   - Add a crouching hit reaction
 
-3. **Win/Lose Conditions** (2 days)
+### **M3: Complete Match**
+
+1. **Win/Lose Conditions** (2 days)
 
    - Add health check in BattleScene
    - Add timer check
    - Freeze fighters on round end
    - Track rounds won
 
-4. **Round Transitions** (3 days)
+2. **Round Transitions** (3 days)
 
    - Create overlay system
    - "FIGHT!" announcement
@@ -46,30 +54,25 @@
    - Victory poses
    - Round counter
 
-5. **Additional Special Moves** (2-3 days)
+### **M4: Full Movesets**
+
+1. **Additional Special Moves** (2-3 days)
 
    - Shoryuken (easier input than Hadouken)
    - Tatsumaki (similar to Hadouken)
    - Reuse special move detection system
 
-6. **Throws** (3-4 days)
+2. **Throws** (3-4 days)
 
    - Most complex - requires two-fighter sync
    - Do this after other mechanics work
 
-7. **Combo Linking** (3-4 days) - OPTIONAL
+3. **Combo Linking** (3-4 days) - OPTIONAL
    - Add if you want advanced gameplay
-   - Can skip for MVP
 
----
+### **M5: Single Player**
 
-## 🤖 Phase 2: AI Opponent (Priority: MEDIUM)
-
-**Goal:** Enable single-player mode
-
-### **Implementation Strategy:**
-
-#### **Week 1: Simple Reactive AI**
+1. **Simple Reactive AI** (1 week)
 
 ```javascript
 class AIController {
@@ -84,26 +87,20 @@ class AIController {
 }
 ```
 
-#### **Week 2: Difficulty Levels**
+2. **Difficulty Levels** (1 week)
 
-- Extract AI logic into configurable behaviors
-- Easy: Long delays, never blocks
-- Medium: Normal reactions, sometimes blocks
-- Hard: Fast reactions, blocks often, uses combos
+   - Extract AI logic into configurable behaviors
+   - Easy: Long delays, never blocks
+   - Medium: Normal reactions, sometimes blocks
+   - Hard: Fast reactions, blocks often, uses combos
 
-### **Integration Points:**
+**Integration points:**
 
 - Modify `InputHandler.js` to check if player is AI
 - Create `AIController.js` with behavior logic
-- Add difficulty selection to character select
+- Difficulty selection goes into character select in M6
 
----
-
-## 🎨 Phase 3: UI/UX (Priority: MEDIUM)
-
-**Goal:** Make game presentable and navigable
-
-### **Order of Implementation:**
+### **M6: Real Game**
 
 1. **Pause Menu** (1 day)
 
@@ -127,13 +124,9 @@ class AIController {
    - Control remapping UI
    - Save to localStorage
 
----
+### **After M6: More Content**
 
-## 🌟 Phase 4: Content Expansion (Priority: LOW)
-
-**Goal:** Add variety and replayability
-
-### **Per Character (~1 week each):**
+**Per character (~1 week each):**
 
 1. Extract sprite coordinates
 2. Create character class (extend Fighter)
@@ -141,7 +134,7 @@ class AIController {
 4. Balance damage/speed values
 5. Test against existing characters
 
-### **Per Stage (~2-3 days each):**
+**Per stage (~2-3 days each):**
 
 1. Create stage class (similar to KenStage)
 2. Add background layers
@@ -275,6 +268,6 @@ src/
 
 ## 🎯 Current Status
 
-**Working on:** Blocking mechanic  
-**See:** `BLOCKING_IMPLEMENTATION.md`  
-**Next:** Extract Ken blocking sprite coordinates
+**Working on:** M1 (Solid base)  
+**Next:** M2 (Full ground game), starting with blocking  
+**See:** `BLOCKING_IMPLEMENTATION.md`

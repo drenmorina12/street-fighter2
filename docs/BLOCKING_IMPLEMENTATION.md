@@ -4,9 +4,23 @@
 
 Implementing Street Fighter 2 style blocking mechanic where holding back (away from opponent) enters a blocking stance that reduces damage and prevents full hit reactions.
 
-**Implementation Date:** October 27, 2025  
-**Status:** In Progress  
+**Planned:** October 27, 2025  
+**Status:** Not started, first task in M2  
 **Priority:** High (Core gameplay mechanic)
+
+---
+
+## ⚠️ Known Issues (Fix Before Building)
+
+Found while reviewing this plan against the code. The steps below still contain them.
+
+1. **Damage is the wrong way round (steps 6 and 7).** Step 7 treats a missing `position` as a block. Punches and kicks always send a position, so blocked ones would do full damage. Fireballs never send one, so unblocked ones would do chip damage. Pass an explicit `blocked` flag instead.
+2. **Step 7 has health and score swapped.** `BattleScene.handleAttackHit` now takes `attackerId, victimId`. Damage goes to the victim and score to the attacker.
+3. **Block-stun is too short.** Every hit freezes both fighters for 15 frames (`FIGHTER_HURT_DELAY`), so 8 and 12 frames of stun end during the freeze. Start counting after it.
+4. **The 150px rule stops you walking backwards** near the opponent. Only block when the opponent is attacking or a fireball is close.
+5. **Some state changes are missing.** `validFrom` has to allow standing block ↔ crouching block, block → idle and crouch, and a second hit during block-stun.
+6. **Step 5 only starts a block from idle or crouch.** It also has to work while already walking backwards.
+7. **Sprites.** Ken's row is right, but the x positions are off. Ryu's sheet is only 2852px tall and no matching block poses were found on it, so he needs another source or a reused pose.
 
 ---
 
@@ -562,5 +576,5 @@ Once basic blocking works:
 
 ---
 
-**Last Updated:** October 27, 2025  
-**Next Session:** Continue from sprite coordinate extraction
+**Last Updated:** December 22, 2026  
+**Next Session:** Fix the known issues above, then extract the sprite coordinates

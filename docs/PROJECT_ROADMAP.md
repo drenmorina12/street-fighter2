@@ -1,11 +1,28 @@
 # Street Fighter 2 Clone - Project Roadmap
 
-**Last Updated:** October 27, 2025  
-**Status:** In Development
+**Last Updated:** December 22, 2026  
+**Status:** M1 in progress
 
 ---
 
-## ✅ Completed Features
+## 🎯 Milestones
+
+| Milestone                | Done when                                                                          | Status  |
+| ------------------------ | ---------------------------------------------------------------------------------- | ------- |
+| **M1: Solid base**       | The known bugs are fixed and every hit gets the right damage, score and reaction   | ⏳ Now  |
+| **M2: Full ground game** | Blocking and all six crouch attacks work for both fighters                         | To do   |
+| **M3: Complete match**   | A best of three plays from "FIGHT" to a winner. First version worth sharing        | To do   |
+| **M4: Full movesets**    | Shoryuken, Tatsumaki and throws work for both fighters. Combos are optional        | To do   |
+| **M5: Single player**    | You can play a full match against the AI                                           | To do   |
+| **M6: Real game**        | Menus, character select and settings work                                          | To do   |
+
+New characters, stages and extra effects come after M6.
+
+**Workflow:** one branch per milestone, merged into `development` when its "done when" is met.
+
+---
+
+## ✅ Already Working Before M1
 
 - [x] Two playable characters (Ryu, Ken)
 - [x] Keyboard + gamepad support
@@ -19,49 +36,46 @@
 - [x] Animated stage (Ken's stage)
 - [x] Sound effects + background music
 - [x] Debug mode for hitboxes
+- [x] Hit-stop (15 freeze frames on impact)
 
 ---
 
-## 🚧 Phase 1: Core Gameplay Mechanics
+## 🚧 M1: Solid Base
 
-### **Blocking** 🔄 (In Progress)
+- [ ] Attacks check the head, body and feet, not only the head
+- [ ] One attack hits at most once
+- [ ] Health and score are stored on the right fighter
+- [ ] Crouching and airborne fighters react when hit
+- [ ] Tapping down, or acting while turning, no longer throws errors
+- [ ] Cropped frames fixed (Ken walking backwards, Ryu jumping)
+- [ ] Missing hurtbox on the last diagonal jump frame added
 
+**Known limit:** standing punches and kicks pass over a crouching fighter, because their hitboxes sit above the crouching head. Fireballs do hit. Crouch attacks in M2 cover this.
+
+---
+
+## 🚧 M2: Full Ground Game
+
+### **Blocking**
+
+- [ ] Correct the plan first (see "Known issues" in `BLOCKING_IMPLEMENTATION.md`)
 - [ ] Standing block (hold back)
 - [ ] Crouching block (hold back + down)
 - [ ] Chip damage (25% when blocking)
 - [ ] Block-stun system
 - [ ] Block animations and effects
+- [ ] Block poses for Ryu (none found on his sprite sheet yet)
 
 ### **Crouch Attacks**
 
 - [ ] 6 crouching attacks (3 punches, 3 kicks)
 - [ ] Low hitboxes for crouching attacks
 - [ ] Frame data and animations
-
-### **Throws/Grabs**
-
-- [ ] Throw input detection (Forward/Back + MP + MK)
-- [ ] Two-fighter sync during throw
-- [ ] Throw animations (attacker + defender)
-- [ ] Throw immunity during certain states
-
-### **Additional Special Moves**
-
-- [ ] Shoryuken (Dragon Punch) - Forward, Down, Down-Forward + Punch
-- [ ] Tatsumaki (Hurricane Kick) - Down, Back + Kick
-- [ ] Air Tatsumaki variant
-- [ ] Invincibility frames for Shoryuken
-
-### **Combo System**
-
-- [ ] Hit-stun tracking
-- [ ] Cancel windows (normal → special)
-- [ ] Combo counter display
-- [ ] Frame-tight linking
+- [ ] Crouching hit reaction (crouching fighters use the standing one for now)
 
 ---
 
-## 🎮 Phase 2: Match Structure
+## 🏁 M3: Complete Match
 
 ### **Win/Lose Conditions**
 
@@ -82,9 +96,34 @@
 
 ---
 
-## 🤖 Phase 3: AI Opponent
+## 🥋 M4: Full Movesets
 
-### **Simple Reactive AI** (MVP)
+### **Additional Special Moves**
+
+- [ ] Shoryuken (Dragon Punch) - Forward, Down, Down-Forward + Punch
+- [ ] Tatsumaki (Hurricane Kick) - Down, Back + Kick
+- [ ] Air Tatsumaki variant
+- [ ] Invincibility frames for Shoryuken
+
+### **Throws/Grabs**
+
+- [ ] Throw input detection (Forward/Back + MP + MK)
+- [ ] Two-fighter sync during throw
+- [ ] Throw animations (attacker + defender)
+- [ ] Throw immunity during certain states
+
+### **Combo System** (optional)
+
+- [ ] Hit-stun tracking
+- [ ] Cancel windows (normal → special)
+- [ ] Combo counter display
+- [ ] Frame-tight linking
+
+---
+
+## 🤖 M5: Single Player
+
+### **Simple Reactive AI**
 
 - [ ] Distance-based behavior
 - [ ] Random attack selection
@@ -97,11 +136,17 @@
 - [ ] Easy: Slow reactions, no blocking, random moves
 - [ ] Medium: Reactive AI, basic combos, sometimes blocks
 - [ ] Hard: State-based AI, optimal punishes, good reactions
-- [ ] Difficulty selection in character select
 
 ---
 
-## 🎨 Phase 4: Menus & Polish
+## 🎨 M6: Real Game
+
+### **Main Menu**
+
+- [ ] VS Mode (2 players)
+- [ ] Arcade Mode (vs CPU)
+- [ ] Settings
+- [ ] Credits
 
 ### **Character Select Screen**
 
@@ -126,16 +171,9 @@
 - [ ] Screen settings
 - [ ] Save/load settings
 
-### **Main Menu**
-
-- [ ] VS Mode (2 players)
-- [ ] Arcade Mode (vs CPU)
-- [ ] Settings
-- [ ] Credits
-
 ---
 
-## 🌟 Phase 5: Additional Content
+## 🌟 After M6: Additional Content
 
 ### **New Characters**
 
@@ -156,28 +194,6 @@
 ### **Polish & Effects**
 
 - [ ] Screen shake on heavy hits
-- [ ] Hit-stop (freeze frames on impact)
 - [ ] Particle effects
 - [ ] Improved visual effects
 - [ ] Better UI animations
-
----
-
-## 📅 Estimated Timeline
-
-- **Phase 1:** 3-4 weeks
-- **Phase 2:** 1-2 weeks
-- **Phase 3:** 1-2 weeks
-- **Phase 4:** 2-3 weeks
-- **Phase 5:** 4-6 weeks (per character/stage)
-
-**Total MVP (Phases 1-3):** ~6-8 weeks  
-**Full Game (All Phases):** ~4-6 months
-
----
-
-## 🎯 Current Priority
-
-**Blocking Mechanic** - See `BLOCKING_IMPLEMENTATION.md` for details
-
-**Next Up:** Crouch attacks → Win/Lose conditions → Round transitions
