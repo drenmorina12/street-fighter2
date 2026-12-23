@@ -26,24 +26,15 @@ Bug fixes to hit detection, damage and score tracking, hit reactions and sprite 
 
 Blocking, six crouch attacks and a crouching hit reaction for both fighters. See `BLOCKING_IMPLEMENTATION.md` for how blocking works.
 
-### **M3: Complete Match** ⏳ Next
+### **M3: Complete Match** ✅ Done
 
-1. **Win/Lose Conditions** (2 days)
+Rounds, KOs, time over, draws, knockdowns, result screens and rematches. `src/engine/Match.js` runs the phases (intro, fight, round over, result, match over, fade) and `src/entities/overlays/Announcer.js` draws them.
 
-   - Add health check in BattleScene
-   - Add timer check
-   - Freeze fighters on round end
-   - Track rounds won
+### **M4: Full Movesets** ⏳ Next
 
-2. **Round Transitions** (3 days)
+0. **Leftovers from M2**
 
-   - Create overlay system
-   - "FIGHT!" announcement
-   - "K.O." animation
-   - Victory poses
-   - Round counter
-
-### **M4: Full Movesets**
+   - High/low blocking, point-blank Hadouken, block sound
 
 1. **Additional Special Moves** (2-3 days)
 
@@ -257,6 +248,6 @@ src/
 
 ## 🎯 Current Status
 
-**Done:** M1 (Solid base)  
-**Next:** M2 (Full ground game), starting with blocking  
-**See:** `BLOCKING_IMPLEMENTATION.md`
+**Done:** M1 (Solid base), M2 (Full ground game), M3 (Complete match)  
+**Next:** M4 (Full movesets)  
+**See:** `PROJECT_ROADMAP.md`

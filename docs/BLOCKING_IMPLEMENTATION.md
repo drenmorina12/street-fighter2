@@ -12,6 +12,7 @@
 - Holding back only shows the guard pose while an attack or fireball is close. Otherwise you walk backwards, or stay crouched.
 - You can't attack while guarding. You can jump out of a guard.
 - A second hit during block-stun is always blocked.
+- A blocked hit can't KO. It always leaves at least 1 health.
 
 | Blocked attack | Damage | Score | Block-stun (after the 15-frame hit freeze) |
 | -------------- | ------ | ----- | ------------------------------------------ |
@@ -55,5 +56,4 @@ A Hadouken counts as a heavy attack. Pushback is the same as for an unblocked hi
 ## 🚀 Later
 
 1. **Block sound** - a real sound instead of the light hit sound
-2. **High/low blocking** - low kicks have to be blocked crouching, jump attacks standing
-3. **No KO from chip damage** - decide this together with KOs in M3
+2. **High/low blocking** - low kicks have to be blocked crouching

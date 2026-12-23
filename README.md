@@ -14,6 +14,7 @@ This is a browser-based 2D fighting game inspired by Street Fighter II. The game
 - ✅ Jumping (vertical and diagonal)
 - ✅ Crouching, with six crouch attacks
 - ✅ Blocking, standing and crouching (hold back)
+- ✅ Best of three matches with KOs, a timer, victory poses and rematches
 - ✅ Animated **Hadouken** special move (input-based)
 - ✅ Camera system with sliding stage
 - ✅ Depth illusion with animated background
@@ -74,8 +75,6 @@ Set the `ENABLE_DEBUG` constant to `true`:
 Planned features:
 
 - More special moves
-- Game start / end overlays (e.g. "FIGHT", "KO")
-- Game state: Victory/Defeat screens
 - Intro screen with character selection
 - Settings page for bindings, volume, etc.
 - Add more fighters

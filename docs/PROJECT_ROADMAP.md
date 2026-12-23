@@ -1,7 +1,7 @@
 # Street Fighter 2 Clone - Project Roadmap
 
 **Last Updated:** December 23, 2026  
-**Status:** M1 and M2 done, M3 next
+**Status:** M1 to M3 done, M4 next
 
 ---
 
@@ -11,8 +11,8 @@
 | ------------------------ | ---------------------------------------------------------------------------------- | ------- |
 | **M1: Solid base**       | The known bugs are fixed and every hit gets the right damage, score and reaction   | ✅ Done |
 | **M2: Full ground game** | Blocking and all six crouch attacks work for both fighters                         | ✅ Done |
-| **M3: Complete match**   | A best of three plays from "FIGHT" to a winner. First version worth sharing        | ⏳ Next |
-| **M4: Full movesets**    | Shoryuken, Tatsumaki and throws work for both fighters. Combos are optional        | To do   |
+| **M3: Complete match**   | A best of three plays from "FIGHT" to a winner. First version worth sharing        | ✅ Done |
+| **M4: Full movesets**    | Shoryuken, Tatsumaki and throws work for both fighters. Combos are optional        | ⏳ Next |
 | **M5: Single player**    | You can play a full match against the AI                                           | To do   |
 | **M6: Real game**        | Menus, character select and settings work                                          | To do   |
 
@@ -64,7 +64,6 @@ New characters, stages and extra effects come after M6.
 - [x] Block-stun system
 - [x] Block animations and spark
 - [x] Block poses for Ryu (reused guard poses, his sheet has no block sprites)
-- [ ] Block sound (blocked attacks use the light hit sound for now)
 
 ### **Crouch Attacks**
 
@@ -73,36 +72,48 @@ New characters, stages and extra effects come after M6.
 - [x] Frame data and animations
 - [x] Crouching hit reaction
 
-**Known limits:**
-
-- Any block stops any attack. Low kicks don't have to be blocked crouching yet.
-- The sweep (crouching heavy kick) doesn't knock down, because there is no knockdown state yet.
-- A Hadouken thrown right next to a crouching fighter appears behind them and misses.
+**Known limits:** see "Leftovers From M2" in M4.
 
 ---
 
-## 🏁 M3: Complete Match
+## ✅ M3: Complete Match
 
 ### **Win/Lose Conditions**
 
-- [ ] Health reaches 0 = KO
-- [ ] Timer reaches 0 = highest health wins
-- [ ] Round tracking (best of 3)
-- [ ] Match state management
+- [x] Health reaches 0 = KO (blocked hits always leave at least 1 health)
+- [x] Timer reaches 0 = highest health wins
+- [x] Round tracking (best of 3, with win icons next to the timer)
+- [x] Draws and double KOs (nobody gets the round, up to 4 rounds in total)
+- [x] Match state management
+- [x] Rematch
+
+### **Knockdown**
+
+- [x] Fall, lie down and get up animations
+- [x] Used by KOs and by the sweep (crouching heavy kick)
+- [x] Fighters can't be hit while they are down
 
 ### **Round Transitions**
 
-- [ ] "ROUND 1... FIGHT!" announcement
-- [ ] Pre-round countdown (3, 2, 1)
-- [ ] K.O. freeze frame
-- [ ] Victory poses
-- [ ] "YOU WIN" / "YOU LOSE" overlays
-- [ ] Round result screen
-- [ ] Fade transitions between rounds
+- [x] "ROUND 1... FIGHT!" announcement
+- [x] Pre-round countdown (3, 2, 1)
+- [x] K.O. freeze frame
+- [x] Victory poses
+- [x] "YOU WIN" / "YOU LOSE" overlays
+- [x] Round result screen (time and vital bonus, "PERFECT!")
+- [x] Fade transitions between rounds
+
+Timings and rules are in `src/constants/match.js`. The match itself runs in `src/engine/Match.js`.
 
 ---
 
 ## 🥋 M4: Full Movesets
+
+### **Leftovers From M2**
+
+- [ ] High/low blocking: low kicks have to be blocked crouching
+- [ ] A Hadouken thrown right next to a crouching fighter appears behind them and misses
+- [ ] Block sound (needs a sound file, blocked attacks use the light hit sound for now)
 
 ### **Additional Special Moves**
 
@@ -203,3 +214,4 @@ New characters, stages and extra effects come after M6.
 - [ ] Particle effects
 - [ ] Improved visual effects
 - [ ] Better UI animations
+- [ ] Announcer voice and KO sounds (need sound files)
