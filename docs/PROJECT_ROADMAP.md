@@ -127,7 +127,7 @@ How to do each move is in the README.
 - [x] Tatsumaki (Hurricane Kick) - Down, Back + Kick
 - [x] Air Tatsumaki variant
 - [x] Invincibility frames for Shoryuken
-- [ ] Shoryuken and Tatsumaki voices (need sound files, they use the heavy attack sound for now)
+- [x] Shoryuken and Tatsumaki voices
 
 ### **Throws/Grabs**
 
@@ -221,4 +221,4 @@ How to do each move is in the README.
 - [ ] Particle effects
 - [ ] Improved visual effects
 - [ ] Better UI animations
-- [ ] Announcer voice and KO sounds (need sound files)
+- [ ] Announcer voice and KO sounds

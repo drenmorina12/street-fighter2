@@ -172,6 +172,9 @@ export const THROW_VELOCITY = {
   [FighterState.THROW_BACKWARD]: { x: -190, y: -260 },
 };
 
+// The Shoryuken and Tatsumaki voice files are louder than the Hadouken one
+export const LOUD_VOICE_VOLUME = 0.07;
+
 // Special moves: how far they go depends on the button
 export const SHORYUKEN_VELOCITY = {
   [Control.LIGHT_PUNCH]: { x: 60, y: -300 },

@@ -10,6 +10,8 @@ import {
 export class Ken extends Shoto {
   image = document.querySelector('img[alt="ken"]');
   voiceHadouken = document.querySelector("audio#sound-ken-voice-hadouken");
+  voiceShoryuken = document.querySelector("audio#sound-ken-voice-shoryuken");
+  voiceTatsumaki = document.querySelector("audio#sound-ken-voice-tatsumaki");
 
   // prettier-ignore
   frames = new Map([

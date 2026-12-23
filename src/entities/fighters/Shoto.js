@@ -4,6 +4,7 @@ import {
   FighterAttackStrength,
   FighterAttackType,
   FighterState,
+  LOUD_VOICE_VOLUME,
   SHORYUKEN_VELOCITY,
   SpecialMoveButton,
   SpecialMoveDirection,
@@ -85,7 +86,7 @@ export class Shoto extends Fighter {
       attackType: FighterAttackType.PUNCH,
       attackStrength: FighterAttackStrength.HEAVY,
       knocksDown: true,
-      init: this.handleSpecialAttackInit.bind(this),
+      init: this.handleShoryukenInit.bind(this),
       update: this.handleShoryukenState.bind(this),
       validFrom: specialMoveValidFrom,
     };
@@ -149,9 +150,11 @@ export class Shoto extends Fighter {
 
   // Shoryuken and Tatsumaki
 
-  handleSpecialAttackInit(_, button) {
-    this.handleAttackInit();
+  handleShoryukenInit(_, button) {
+    this.resetVelocities();
+    this.attackStruck = false;
     this.specialButton = button;
+    playSound(this.voiceShoryuken, LOUD_VOICE_VOLUME);
   }
 
   // Falls until the feet touch the floor
@@ -184,9 +187,11 @@ export class Shoto extends Fighter {
     this.handleSpecialFall(time);
   }
 
-  handleTatsumakiInit(time, button) {
-    this.handleSpecialAttackInit(time, button);
+  handleTatsumakiInit(_, button) {
+    this.resetVelocities();
+    this.attackStruck = false;
     this.spinsLeft = TATSUMAKI_SPINS[button];
+    playSound(this.voiceTatsumaki, LOUD_VOICE_VOLUME);
   }
 
   // True when the animation is about to go past the last frame of a spin
@@ -222,8 +227,9 @@ export class Shoto extends Fighter {
   }
 
   handleAirTatsumakiInit(_, button) {
-    this.handleJumpAttackInit();
+    this.attackStruck = false;
     this.velocity.x *= AIR_TATSUMAKI_BOOST[button];
+    playSound(this.voiceTatsumaki, LOUD_VOICE_VOLUME);
   }
 
   // Keeps spinning along the jump until the landing

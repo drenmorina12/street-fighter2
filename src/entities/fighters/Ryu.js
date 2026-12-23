@@ -10,6 +10,8 @@ import {
 export class Ryu extends Shoto {
   image = document.querySelector('img[alt="ryu"]');
   voiceHadouken = document.querySelector("audio#sound-ryu-voice-hadouken");
+  voiceShoryuken = document.querySelector("audio#sound-ryu-voice-shoryuken");
+  voiceTatsumaki = document.querySelector("audio#sound-ryu-voice-tatsumaki");
 
   // prettier-ignore
   frames = new Map([
