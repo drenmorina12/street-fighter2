@@ -1,5 +1,11 @@
 import { GamepadThumbstick, Control } from "../constants/control.js";
 
+// Extra keys for the menu. The movement and attack keys of both players work too
+export const menuKeys = {
+  confirm: ["Enter", "Space"],
+  back: ["Escape"],
+};
+
 export const controls = [
   {
     gamePad: {

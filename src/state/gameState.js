@@ -6,6 +6,7 @@ import { createDefaultFighterState } from "./fighterState.js";
 export const gameState = {
   round: 1,
   time: ROUND_TIME,
+  difficulty: undefined, // Of the computer, undefined with two players
   fighters: [
     createDefaultFighterState(FighterId.RYU),
     createDefaultFighterState(FighterId.KEN),

@@ -7,6 +7,7 @@ import { ComboCounter } from "../entities/overlays/ComboCounter.js";
 import { FpsCounter } from "../entities/overlays/FpsCounter.js";
 import { STAGE_MID_POINT, STAGE_PADDING } from "../constants/stage.js";
 import { gameState, resetRoundState } from "../state/gameState.js";
+import { COMPUTER_ID } from "../constants/computer.js";
 import { KO_FREEZE_DELAY } from "../constants/match.js";
 import {
   FighterAttackStrength,
@@ -27,6 +28,9 @@ import { FRAME_TIME, SCREEN_WIDTH } from "../constants/game.js";
 import { EntityList } from "../engine/EntityList.js";
 import { Match } from "../engine/Match.js";
 import { pollControl } from "../engine/controlHistory.js";
+import { ComputerPlayer } from "../engine/ComputerPlayer.js";
+import { setComputerPlayers } from "../engine/InputHandler.js";
+import { stopSound } from "../engine/soundHandler.js";
 
 export class BattleScene {
   fighters = [];
@@ -34,8 +38,13 @@ export class BattleScene {
   shadows = [];
   hurtTimer = undefined;
   fighterDrawOrder = [0, 1];
+  computer = undefined;
 
-  constructor() {
+  // Without a difficulty, two players fight each other
+  constructor(difficulty) {
+    gameState.difficulty = difficulty;
+    setComputerPlayers(difficulty ? [COMPUTER_ID] : []);
+
     this.stage = new KenStage();
     this.match = new Match(this);
 
@@ -132,6 +141,11 @@ export class BattleScene {
     this.entities = new EntityList();
     this.fighters = this.getFighterEntities();
 
+    const { difficulty } = gameState;
+    this.computer =
+      difficulty &&
+      new ComputerPlayer(this.fighters[COMPUTER_ID], this, difficulty);
+
     this.camera = new Camera(
       STAGE_MID_POINT + STAGE_PADDING - SCREEN_WIDTH / 2,
       16,
@@ -171,7 +185,12 @@ export class BattleScene {
     }
   }
 
+  stop() {
+    stopSound(this.stage.music);
+  }
+
   update(time, ctx) {
+    this.computer?.update(time);
     this.updateFighters(time, ctx);
     this.updateShadows(time, ctx);
     this.stage.update(time);

@@ -1,10 +1,13 @@
 import {
+  isMenuClosed,
   pollGamepads,
   registerGamepadEvents,
   registerKeyboardEvents,
 } from "./engine/InputHandler.js";
 import { getContext } from "./utils/context.js";
 import { BattleScene } from "./scenes/BattleScene.js";
+import { StartScene } from "./scenes/StartScene.js";
+import { resetMatchState } from "./state/gameState.js";
 
 // TO-DO:
 // Fix Input history to properly store button pressed
@@ -19,8 +22,17 @@ export class StreetFighterGame {
   };
 
   constructor() {
-    this.scene = new BattleScene();
+    this.openMenu();
   }
+
+  openMenu = () => {
+    this.scene = new StartScene(this.startBattle);
+  };
+
+  startBattle = (difficulty) => {
+    resetMatchState();
+    this.scene = new BattleScene(difficulty);
+  };
 
   frame(time) {
     window.requestAnimationFrame(this.frame.bind(this));
@@ -31,6 +43,10 @@ export class StreetFighterGame {
     };
 
     pollGamepads();
+    if (isMenuClosed() && this.scene instanceof BattleScene) {
+      this.scene.stop();
+      this.openMenu();
+    }
     this.scene.update(this.frameTime, this.ctx);
     this.scene.draw(this.ctx);
   }

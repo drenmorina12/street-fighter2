@@ -15,6 +15,7 @@ import {
   RoundEnd,
   YOU_VOICE_DURATION,
 } from "../../constants/match.js";
+import { COMPUTER_ID } from "../../constants/computer.js";
 import { SCREEN_HEIGHT, SCREEN_WIDTH } from "../../constants/game.js";
 import { playSound } from "../../engine/soundHandler.js";
 import { gameState } from "../../state/gameState.js";
@@ -58,6 +59,7 @@ export class Announcer {
     perfect: document.querySelector("audio#sound-announcer-perfect"),
     you: document.querySelector("audio#sound-announcer-you"),
     win: document.querySelector("audio#sound-announcer-win"),
+    lose: document.querySelector("audio#sound-announcer-lose"),
   };
   soundCheering = document.querySelector("audio#sound-crowd-cheering");
 
@@ -67,6 +69,10 @@ export class Announcer {
   constructor(match) {
     this.match = match;
   }
+
+  hasLostToComputer = () =>
+    gameState.difficulty !== undefined &&
+    this.match.getMatchWinnerId() === COMPUTER_ID;
 
   getIntroSounds() {
     const { voices } = this;
@@ -125,7 +131,12 @@ export class Announcer {
         if (this.match.getMatchWinnerId() === undefined) return [];
         return [
           { time: 0, sound: this.voices.you },
-          { time: YOU_VOICE_DURATION, sound: this.voices.win },
+          {
+            time: YOU_VOICE_DURATION,
+            sound: this.hasLostToComputer()
+              ? this.voices.lose
+              : this.voices.win,
+          },
         ];
       default:
         return [];
@@ -239,12 +250,15 @@ export class Announcer {
     const promptY = winnerId === undefined ? 85 : 72;
 
     if (winnerId === undefined) {
-      this.drawShade(ctx, TEXT_BAND_OPACITY, TEXT_BAND_Y + 32, 28);
+      this.drawShade(ctx, TEXT_BAND_OPACITY, TEXT_BAND_Y + 32, 40);
       this.drawFrame(ctx, "draw-game", CENTER_X, 53);
+    } else if (gameState.difficulty !== undefined) {
+      this.drawShade(ctx, TEXT_BAND_OPACITY, TEXT_BAND_Y, 58);
+      this.drawText(ctx, this.hasLostToComputer() ? "YOU LOSE" : "YOU WIN", 55);
     } else {
       const isLeftWinner = winnerId === LEFT_FIGHTER;
 
-      this.drawShade(ctx, TEXT_BAND_OPACITY, TEXT_BAND_Y, 46);
+      this.drawShade(ctx, TEXT_BAND_OPACITY, TEXT_BAND_Y, 58);
       this.drawText(ctx, isLeftWinner ? "YOU WIN" : "YOU LOSE", 55, {
         centerX: SCREEN_WIDTH / 4,
       });
@@ -260,6 +274,7 @@ export class Announcer {
     }
     this.drawText(ctx, "PRESS ANY ATTACK", promptY);
     this.drawText(ctx, "FOR A REMATCH", promptY + 12);
+    this.drawText(ctx, "ESC FOR THE MENU", promptY + 24);
   }
 
   draw(ctx) {

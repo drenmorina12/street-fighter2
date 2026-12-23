@@ -1,0 +1,156 @@
+import { Control } from "./control.js";
+
+export const Difficulty = {
+  EASY: "easy",
+  MEDIUM: "medium",
+  HARD: "hard",
+};
+
+// The fighter it plays in a one player match, 0 starts on the right
+export const COMPUTER_ID = 0;
+
+// What a tactic is about, so a difficulty can use it more or less often
+export const TacticKind = {
+  SPECIAL: "special",
+  THROW: "throw",
+  COMBO: "combo",
+  GUARD: "guard",
+};
+
+// - reactionTime: how long it takes to notice what the opponent does (ms)
+// - pause: shortest and longest wait between two actions (ms)
+// - guard, antiAir, jumpFireball: how often it blocks, stops a jump attack and
+//   jumps over a fireball (0 to 1)
+// - punish: how often it hits back after a missed or blocked attack, and stops
+//   someone who walks in (0 to 1)
+// - adapts: how much more often it jumps for each Hadouken in a row
+// - weights: multiplies the weight of the tactics below, by kind
+// - hasStrongCombos: ends its combos in a Shoryuken if it is close enough
+export const difficultySettings = {
+  [Difficulty.EASY]: {
+    reactionTime: 500,
+    pause: [600, 1200],
+    guard: 0,
+    antiAir: 0.1,
+    jumpFireball: 0.3,
+    punish: 0.1,
+    adapts: 0,
+    weights: {
+      [TacticKind.SPECIAL]: 0.5,
+      [TacticKind.THROW]: 0.3,
+      [TacticKind.COMBO]: 0,
+      [TacticKind.GUARD]: 0,
+    },
+    hasStrongCombos: false,
+  },
+  [Difficulty.MEDIUM]: {
+    reactionTime: 300,
+    pause: [250, 700],
+    guard: 0.45,
+    antiAir: 0.35,
+    jumpFireball: 0.35,
+    punish: 0.3,
+    adapts: 0.1,
+    weights: {
+      [TacticKind.SPECIAL]: 1,
+      [TacticKind.THROW]: 0.7,
+      [TacticKind.COMBO]: 0.5,
+      [TacticKind.GUARD]: 0.6,
+    },
+    hasStrongCombos: false,
+  },
+  [Difficulty.HARD]: {
+    reactionTime: 200,
+    pause: [0, 250],
+    guard: 0.85,
+    antiAir: 0.75,
+    jumpFireball: 0.4,
+    punish: 0.75,
+    adapts: 0.3,
+    weights: {
+      [TacticKind.SPECIAL]: 1,
+      [TacticKind.THROW]: 1.2,
+      [TacticKind.COMBO]: 2,
+      [TacticKind.GUARD]: 1,
+    },
+    hasStrongCombos: true,
+  },
+};
+
+// Reaction times differ a little each time, by up to this much
+export const REACTION_VARIATION = 0.2;
+
+// What it can do while nothing special is going on. The action is a method of
+// ComputerPlayer, the range is the distance to the opponent. A higher weight
+// means more often
+export const tactics = [
+  { action: "walkIn", weight: 4, range: [90, Infinity], isAnswerToFireballs: true },
+  { action: "hadouken", weight: 3, range: [150, Infinity], kind: TacticKind.SPECIAL },
+  { action: "jumpIn", weight: 2, range: [130, 210] },
+  { action: "tatsumaki", weight: 1, range: [70, 220], kind: TacticKind.SPECIAL },
+  { action: "poke", weight: 4, range: [0, 105] },
+  { action: "sweep", weight: 2, range: [0, 88] },
+  { action: "combo", weight: 2, range: [0, 100], kind: TacticKind.COMBO },
+  { action: "throwOpponent", weight: 2, range: [0, 80], kind: TacticKind.THROW },
+  { action: "guard", weight: 2, range: [0, 160], kind: TacticKind.GUARD, isPassive: true },
+  { action: "retreat", weight: 1.5, range: [0, 140], isPassive: true },
+];
+
+// How far ahead or behind on health it has to be to play safer or bolder
+export const HEALTH_LEAD = 40;
+export const PASSIVE_WEIGHT = { ahead: 1.5, behind: 0.5 };
+
+// Throws work better on someone who keeps blocking: extra weight for each
+// attack in a row they blocked
+export const THROW_WEIGHT_PER_BLOCK = 1.5;
+
+// While the opponent keeps attacking from close by, it blocks more
+export const PRESSURE_TIME = 1200; // Since their last attack (ms)
+export const PRESSURE_DISTANCE = 125;
+export const PRESSURE_GUARD_WEIGHT = 4;
+
+// Normal attacks that reach at least this far. Standing ones go over a
+// crouching fighter
+export const pokes = [
+  { button: Control.LIGHT_PUNCH, isLow: false, reach: 74 },
+  { button: Control.LIGHT_PUNCH, isLow: true, reach: 82 },
+  { button: Control.LIGHT_KICK, isLow: true, reach: 94 },
+  { button: Control.MEDIUM_PUNCH, isLow: false, reach: 98 },
+  { button: Control.HEAVY_KICK, isLow: false, reach: 98 },
+  { button: Control.MEDIUM_KICK, isLow: true, reach: 106 },
+  { button: Control.HEAVY_PUNCH, isLow: false, reach: 106 },
+];
+
+// Distances
+export const SWEEP_REACH = 88;
+export const COMBO_REACH = 62; // From further away, the second hit is too late
+export const STRONG_COMBO_REACH = 45;
+export const PUNISH_REACH = 112;
+export const LONG_KICK_REACH = 106; // Crouching medium kick
+export const APPROACH_DISTANCE = 200; // Walking in from here gets noticed
+export const REVERSAL_REACH = 55; // For a Shoryuken right after blocking
+export const JAB_REACH = 82;
+export const THROW_REACH = 47;
+export const ANTI_AIR_DISTANCE = 105; // A jumper this close can't get away
+export const JUMP_IN_RANGE = [130, 210];
+export const DOWN_DISTANCE = [60, 120]; // Kept from an opponent on the floor
+export const LOW_HEIGHT = 30; // A falling fighter this low can be swept
+
+// Jumping when the fireball is this many milliseconds away gets over it. A
+// forward jump meets it halfway, so the speed of the jump counts too
+export const FIREBALL_JUMPS = [
+  { isForward: true, speed: 172, earliest: 480, latest: 280 },
+  { isForward: false, speed: 0, earliest: 340, latest: 180 },
+];
+export const FIREBALL_CONTACT_DISTANCE = 35;
+export const MAX_FIREBALL_JUMP_CHANCE = 0.85;
+export const FIREBALL_ANSWER_RANGE = [130, 250];
+
+// Buttons pressed this long before the end of a block come out right after it
+export const REVERSAL_LEAD_TIME = 140;
+
+// How long buttons and directions are held (ms)
+export const BUTTON_TIME = 60;
+export const MOTION_STEP_TIME = 45;
+export const CROUCH_TIME = 40;
+export const JUMP_ATTACK_DELAY = 480; // Late in the jump, so it hits low enough
