@@ -1,4 +1,4 @@
-const recoloredImages = new Map();
+const recoloredImages = new Map(); // By their colors, for each image
 
 // The bytes of a pixel are red, green, blue, alpha, read as one number
 const toPixel = (color) =>
@@ -31,12 +31,17 @@ async function recolorImage(image, colors) {
   return createImageBitmap(imageData);
 }
 
-// The sprites of a fighter in their second costume, for when both players pick
-// the same one. Takes a moment, so it's only done once
+// The sprites or portraits of a fighter in their second costume, for when both
+// players pick the same one. Takes a moment, so it's only done once
 export function getSecondCostume({ image, secondCostume }) {
   if (!recoloredImages.has(image)) {
-    recoloredImages.set(image, recolorImage(image, secondCostume));
+    recoloredImages.set(image, new Map());
   }
 
-  return recoloredImages.get(image);
+  const costumes = recoloredImages.get(image);
+  if (!costumes.has(secondCostume)) {
+    costumes.set(secondCostume, recolorImage(image, secondCostume));
+  }
+
+  return costumes.get(secondCostume);
 }

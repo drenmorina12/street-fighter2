@@ -9,8 +9,7 @@ const fighterClasses = {
   [FighterId.KEN]: Ken,
 };
 
-// Everyone who can be picked, in the order of the character select
-export const roster = Object.keys(fighterClasses);
+export const isFighterAvailable = (id) => id in fighterClasses;
 
 export function getFighterClass(id) {
   if (!fighterClasses[id]) {

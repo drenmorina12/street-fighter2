@@ -9,8 +9,6 @@ import {
 
 export class Ryu extends Shoto {
   image = document.querySelector('img[alt="ryu"]');
-  portrait = [1264, 84, 128, 111];
-  face = [940, 33, 32, 32];
 
   // Blue instead of white
   secondCostume = [

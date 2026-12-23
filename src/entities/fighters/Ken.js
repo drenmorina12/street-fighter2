@@ -9,8 +9,6 @@ import {
 
 export class Ken extends Shoto {
   image = document.querySelector('img[alt="ken"]');
-  portrait = [132, 1, 128, 112];
-  face = [2, 1, 32, 32];
 
   // Purple instead of red
   secondCostume = [

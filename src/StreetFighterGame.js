@@ -11,6 +11,7 @@ import { ControlsScene } from "./scenes/ControlsScene.js";
 import { CreditsScene } from "./scenes/CreditsScene.js";
 import { MainMenuScene } from "./scenes/MainMenuScene.js";
 import { SettingsScene } from "./scenes/SettingsScene.js";
+import { VersusScene } from "./scenes/VersusScene.js";
 import { gameState, resetMatchState } from "./state/gameState.js";
 import { loadSettings } from "./state/settings.js";
 
@@ -74,11 +75,20 @@ export class StreetFighterGame {
         isOnePlayer,
         fighterIds: gameState.fighters.map(({ id }) => id),
         difficulty: this.difficulty,
-        onStart: this.startBattle,
+        onStart: this.openVersus,
         onBack: this.openMainMenu,
       })
     );
   }
+
+  openVersus = ({ fighterIds, difficulty }) => {
+    this.setScene(
+      new VersusScene({
+        fighterIds,
+        onDone: () => this.startBattle({ fighterIds, difficulty }),
+      })
+    );
+  };
 
   startBattle = ({ fighterIds, difficulty }) => {
     this.difficulty = difficulty ?? this.difficulty;
