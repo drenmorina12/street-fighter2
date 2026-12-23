@@ -54,11 +54,13 @@ Written for a fighter facing right. Facing left, swap ← and →.
 | ------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | Block         | Hold ← (or ↙ to block low)                | Block crouching kicks low, and jump attacks standing                                            |
 | Hadouken      | ↓ ↘ → + any punch                         | Stronger punches make it faster                                                                 |
-| Shoryuken     | → ↓ ↘ + any punch                         | Press the punch on ↘. You can't be hit at the start                                             |
+| Shoryuken     | → ↓ ↘ + any punch                         | Don't end on →. You can't be hit at the start                                                   |
 | Tatsumaki     | ↓ ↙ ← + any kick                          | Goes over crouching fighters                                                                    |
 | Air Tatsumaki | Same as Tatsumaki, during a jump          | Follows the jump                                                                                |
 | Throw         | → or ← + medium punch and medium kick     | Only up close. Can't be blocked. ← throws them behind you                                       |
 | Combo         | A normal attack that hits, then a special | Do the special as soon as the attack hits, for example a crouching medium punch into a Hadouken |
+
+You have 0.3 seconds for each step. For the Hadouken and Tatsumaki you can keep holding ↓ until the end: ↓ ↘ + punch works too. If you are walking forward, end the Hadouken on →, or you get a Shoryuken. To make the timing stricter or easier, change `DIRECTION_DELAY` in `src/engine/controlHistory.js`.
 
 ---
 

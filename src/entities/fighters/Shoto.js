@@ -27,7 +27,9 @@ const SHORYUKEN_TAKE_OFF = 2;
 
 // Ken and Ryu share their special moves
 export class Shoto extends Fighter {
-  // Earlier moves win if an input matches more than one
+  // Earlier moves win if an input matches more than one. The diagonals count as
+  // the end of a move too, because it's hard to let go of down in time on a
+  // keyboard
   specialMoves = [
     {
       state: FighterState.SHORYUKEN,
@@ -39,13 +41,13 @@ export class Shoto extends Fighter {
       ],
       // Walking forward into a Hadouken goes through the same directions, but
       // ends on forward
-      isLastHeld: true,
+      cancelledBy: SpecialMoveDirection.FORWARD,
     },
     {
       state: FighterState.SPECIAL_1,
       sequence: [
         SpecialMoveDirection.DOWN,
-        SpecialMoveDirection.FORWARD,
+        [SpecialMoveDirection.FORWARD, SpecialMoveDirection.FORWARD_DOWN],
         SpecialMoveButton.ANY_PUNCH,
       ],
     },
@@ -53,7 +55,7 @@ export class Shoto extends Fighter {
       state: FighterState.TATSUMAKI,
       sequence: [
         SpecialMoveDirection.DOWN,
-        SpecialMoveDirection.BACKWARD,
+        [SpecialMoveDirection.BACKWARD, SpecialMoveDirection.BACKWARD_DOWN],
         SpecialMoveButton.ANY_KICK,
       ],
     },
@@ -61,7 +63,7 @@ export class Shoto extends Fighter {
       state: FighterState.AIR_TATSUMAKI,
       sequence: [
         SpecialMoveDirection.DOWN,
-        SpecialMoveDirection.BACKWARD,
+        [SpecialMoveDirection.BACKWARD, SpecialMoveDirection.BACKWARD_DOWN],
         SpecialMoveButton.ANY_KICK,
       ],
     },

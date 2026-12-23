@@ -7,8 +7,12 @@ import * as control from "./InputHandler.js";
 
 const HISTORY_CAP = 20;
 
-// The steps of a special move have to follow each other within this time
+// How long a button press is remembered for a special move
 export const MOVE_DELAY = 200;
+
+// The steps of a special move have to follow each other within this time. Lower
+// makes special moves harder, higher makes them come out by accident
+export const DIRECTION_DELAY = 300;
 
 export const controlHistory = [
   [
@@ -129,15 +133,27 @@ export function getButtonPressTime(id, button) {
 }
 
 // Goes back through the history to check that the directions were done in order.
-// With isLastHeld, the last direction still has to be held during the button press
-function haveDirectionsMatched(directions, id, pressTime, isLastHeld) {
+// A step can be a list, then any of its directions will do. Going on to the
+// cancelledBy direction before the button press makes it a different move
+function haveDirectionsMatched(steps, id, pressTime, cancelledBy) {
   const history = controlHistory[id];
 
   let index = 0;
-  let deadline = pressTime - MOVE_DELAY;
+  let deadline = pressTime - DIRECTION_DELAY;
 
-  for (const [step, direction] of [...directions].reverse().entries()) {
-    while (index < history.length && history[index].move !== direction) {
+  for (const [stepIndex, step] of [...steps].reverse().entries()) {
+    const isLastStep = stepIndex === 0;
+    const directions = [step].flat();
+
+    while (
+      index < history.length &&
+      !directions.includes(history[index].move)
+    ) {
+      const { move, time } = history[index];
+
+      if (isLastStep && move === cancelledBy && time <= pressTime) {
+        return false;
+      }
       index += 1;
     }
     if (index === history.length) {
@@ -146,17 +162,24 @@ function haveDirectionsMatched(directions, id, pressTime, isLastHeld) {
 
     // A direction ends when the next one starts
     const endTime = history[index - 1]?.time ?? Infinity;
+    const { move } = history[index];
+
+    while (history[index + 1]?.move === move) {
+      index += 1;
+    }
+    const startTime = history[index].time;
+
     if (endTime < deadline) {
       return false;
     }
-    if (step === 0 && isLastHeld && endTime <= pressTime) {
+
+    // Holding the last direction for longer is just walking or blocking
+    const heldTime = Math.min(endTime, pressTime) - startTime;
+    if (isLastStep && heldTime > DIRECTION_DELAY) {
       return false;
     }
 
-    while (history[index + 1]?.move === direction) {
-      index += 1;
-    }
-    deadline = history[index].time - MOVE_DELAY;
+    deadline = startTime - DIRECTION_DELAY;
     index += 1;
   }
 
@@ -166,15 +189,16 @@ function haveDirectionsMatched(directions, id, pressTime, isLastHeld) {
 // Returns the button that finished the special move, undefined if it wasn't done.
 // Buttons pressed before earliestPress don't count
 export function getSpecialMoveButton(specialMove, id, earliestPress) {
-  const directions = specialMove.sequence.slice(0, -1);
-  const buttons = specialMoveButtons[specialMove.sequence.at(-1)];
+  const { sequence, cancelledBy } = specialMove;
+  const directions = sequence.slice(0, -1);
+  const buttons = specialMoveButtons[sequence.at(-1)];
 
   return buttons.find((button) => {
     const pressTime = getButtonPressTime(id, button);
 
     return (
       pressTime >= earliestPress &&
-      haveDirectionsMatched(directions, id, pressTime, specialMove.isLastHeld)
+      haveDirectionsMatched(directions, id, pressTime, cancelledBy)
     );
   });
 }
