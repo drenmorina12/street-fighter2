@@ -46,6 +46,18 @@ npm run preview # plays the built version locally
 
 ---
 
+## ⌨️ Controls
+
+|                               | Ken (starts left) | Ryu (starts right) | Controller (Xbox)     |
+| ----------------------------- | ----------------- | ------------------ | --------------------- |
+| Move, jump, crouch            | A D, W, S         | ← →, ↑, ↓          | D-pad or left stick   |
+| Light / medium / heavy punch  | T / Y / U         | I / O / P          | X / Y / RB            |
+| Light / medium / heavy kick   | G / H / J         | K / L / ;          | A / B / LB            |
+
+The keys go by their position on a US keyboard. The first controller plays Ryu, the second one Ken.
+
+---
+
 ## 🥋 Moves
 
 Written for a fighter facing right. Facing left, swap ← and →.
@@ -56,7 +68,7 @@ Written for a fighter facing right. Facing left, swap ← and →.
 | Hadouken      | ↓ ↘ → + any punch                         | Stronger punches make it faster                                                                 |
 | Shoryuken     | → ↓ ↘ + any punch                         | Don't end on →. You can't be hit at the start                                                   |
 | Tatsumaki     | ↓ ↙ ← + any kick                          | Goes over crouching fighters                                                                    |
-| Air Tatsumaki | Same as Tatsumaki, during a jump          | Follows the jump                                                                                |
+| Air Tatsumaki | Same as Tatsumaki, during a jump          | Follows the jump, stronger kicks fly further. Hits crouching fighters too                       |
 | Throw         | → or ← + medium punch and medium kick     | Only up close. Can't be blocked. ← throws them behind you                                       |
 | Combo         | A normal attack that hits, then a special | Do the special as soon as the attack hits, for example a crouching medium punch into a Hadouken |
 
