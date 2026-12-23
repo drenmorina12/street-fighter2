@@ -72,7 +72,7 @@ New characters, stages and extra effects come after M6.
 - [x] Frame data and animations
 - [x] Crouching hit reaction
 
-The leftovers from this milestone were finished in M4, apart from the block sound.
+The leftovers from this milestone were finished in M4.
 
 ---
 
@@ -115,7 +115,7 @@ How to do each move is in the README.
 
 - [x] High/low blocking: low kicks have to be blocked crouching, jump attacks standing
 - [x] A Hadouken thrown at point-blank range no longer misses
-- [ ] Block sound (needs a sound file, blocked attacks use the light hit sound for now)
+- [x] Block sound
 
 ### **Jump Attacks**
 

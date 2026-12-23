@@ -15,6 +15,7 @@ import {
   BLOCK_STUN_DURATION,
   BLOCK_ATTACK_DISTANCE,
   BLOCK_FIREBALL_DISTANCE,
+  BLOCK_SOUND_VOLUME,
   blockValidFrom,
   crouchAttackStates,
   crouchAttackValidFrom,
@@ -570,6 +571,7 @@ export class Fighter {
     },
   }
 
+  soundBlock = document.querySelector("audio#sound-fighter-block");
   soundLand = document.querySelector("audio#sound-fighter-land");
 
   constructor(playerId, onAttackHit, entityList) {
@@ -1366,12 +1368,11 @@ export class Fighter {
     this.slideVelocity = velocity;
     this.slideFriction = friction;
 
-    // No block sound yet, so every blocked attack uses the softest hit sound
-    playSound(
-      this.soundHits[isBlocked ? FighterAttackStrength.LIGHT : attackStrength][
-        attackType
-      ]
-    );
+    if (isBlocked) {
+      playSound(this.soundBlock, BLOCK_SOUND_VOLUME);
+    } else {
+      playSound(this.soundHits[attackStrength][attackType]);
+    }
     this.isKo = this.onAttackHit(
       time,
       this.opponent.playerId,

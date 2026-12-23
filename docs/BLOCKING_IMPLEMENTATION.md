@@ -36,6 +36,7 @@ All special moves count as heavy attacks. Pushback is the same as for an unblock
 | `src/scenes/BattleScene.js`                   | Chip damage, half score and the spark, through the `isBlocked` argument    |
 | `src/entities/fighters/shared/BlockSplash.js` | Orange block spark from `decals.png`                                       |
 | `Ken.js`, `Ryu.js`                            | The `block-*` frames                                                       |
+| `sounds/block.wav`                            | The block sound                                                            |
 
 - `shouldGuard` decides when the guard **pose** goes up.
 - `isBlockingHit` decides if a hit that landed is **blocked**. It only looks at the input, the current state and the attack's height (`attackHeight` in the `states` of `Fighter.js`), so a block also works on the first frame, before the pose is visible.
@@ -53,9 +54,3 @@ All special moves count as heavy attacks. Pushback is the same as for an unblock
 | `block-stand-hit`  | First frame of crouching  |
 | `block-crouch`     | Crouch turn 1             |
 | `block-crouch-hit` | Crouch turn 2             |
-
----
-
-## 🚀 Later
-
-1. **Block sound** - a real sound instead of the light hit sound

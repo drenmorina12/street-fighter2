@@ -82,6 +82,7 @@ export const BLOCK_DAMAGE_MULTIPLIER = 0.25;
 export const BLOCK_SCORE_MULTIPLIER = 0.5;
 export const BLOCK_ATTACK_DISTANCE = 130; // Just past the longest attack
 export const BLOCK_FIREBALL_DISTANCE = 120;
+export const BLOCK_SOUND_VOLUME = 0.05; // The file is twice as loud as the others
 
 // Frames of block-stun, counted after the hit freeze (FIGHTER_HURT_DELAY)
 export const BLOCK_STUN_DURATION = {
