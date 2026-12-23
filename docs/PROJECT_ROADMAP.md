@@ -178,6 +178,7 @@ How to do each move is in the README.
 
 ### **Main Menu**
 
+- [x] The original intro when the game opens, can be skipped or turned off
 - [x] 2 players
 - [x] 1 player (one match against the computer)
 - [x] Settings
@@ -203,13 +204,17 @@ Stage selection comes with the second stage, see below.
 - [x] Return to character select
 - [x] Settings
 - [x] Quit to main menu
-- [x] The same choices after a match, with a rematch
+
+### **Win Screen**
+
+- [x] The winner with their quote, next to the loser's beaten face
+- [x] Rematch, character select or main menu
 
 ### **Settings Menu**
 
 - [x] Volume controls (music, sounds)
 - [x] Control remapping, for both keyboards and the gamepads
-- [x] Screen settings (full screen, FPS counter)
+- [x] Screen settings (full screen, intro, FPS counter)
 - [x] Save/load settings
 
 **Known limit:** the first gamepad is player 1 now, on the left. Before M6 it was the fighter on the right.
@@ -222,7 +227,7 @@ Stage selection comes with the second stage, see below.
 
 Voices for everyone except Zangief are already in `sounds/` (`voice-<name>-*.wav`), along with shared grunts, a hurt voice and a laugh.
 
-Their portraits and names are ready for the character select and the versus screen too (`src/constants/roster.js`), so only their fighting sprites are missing.
+Their portraits, names and win quotes are ready for all menu screens too (`src/constants/roster.js`), so only their fighting sprites are missing.
 
 - [ ] E. Honda
 - [ ] Blanka

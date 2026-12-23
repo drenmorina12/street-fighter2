@@ -15,7 +15,8 @@ This is a browser-based 2D fighting game inspired by Street Fighter II. The game
 - ✅ Crouching, with six crouch attacks
 - ✅ High and low blocking (hold back)
 - ✅ One player against the computer (easy, medium or hard), or two players
-- ✅ Main menu, character select and versus screen with the original art
+- ✅ Main menu, character select, versus and win screens with the original art
+- ✅ The original intro, any key skips it (turn it off under **Settings > Intro**)
 - ✅ Pause menu and settings
 - ✅ Same fighter on both sides, with a second costume colour
 - ✅ Best of three matches with KOs, a timer, victory poses and rematches
