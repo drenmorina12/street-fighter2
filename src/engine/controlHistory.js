@@ -71,6 +71,10 @@ function getMoveDirection(controls) {
   return SpecialMoveDirection.NONE;
 }
 
+const isSideways = ({ move }) =>
+  move === SpecialMoveDirection.FORWARD ||
+  move === SpecialMoveDirection.BACKWARD;
+
 function getCurrentControlSnapshot(time, id, direction) {
   const polledControls = {
     forward: control.isForward(id, direction),
@@ -139,6 +143,7 @@ function haveDirectionsMatched(steps, id, pressTime, cancelledBy) {
   const history = controlHistory[id];
 
   let index = 0;
+  let stepStart = 0;
   let deadline = pressTime - DIRECTION_DELAY;
 
   for (const [stepIndex, step] of [...steps].reverse().entries()) {
@@ -159,6 +164,8 @@ function haveDirectionsMatched(steps, id, pressTime, cancelledBy) {
     if (index === history.length) {
       return false;
     }
+
+    stepStart = index;
 
     // A direction ends when the next one starts
     const endTime = history[index - 1]?.time ?? Infinity;
@@ -183,7 +190,16 @@ function haveDirectionsMatched(steps, id, pressTime, cancelledBy) {
     index += 1;
   }
 
-  return true;
+  // Crouching again after a step to the side is not part of the motion, just a
+  // normal crouch. Coming back from a diagonal is fine
+  const motion = history
+    .slice(0, stepStart)
+    .filter(({ time }) => time <= pressTime);
+  const lastSideways = Math.max(motion.findIndex(isSideways), 0);
+
+  return !motion
+    .slice(0, lastSideways)
+    .some(({ move }) => move === SpecialMoveDirection.DOWN);
 }
 
 // Returns the button that finished the special move, undefined if it wasn't done.
