@@ -1,7 +1,7 @@
 # Street Fighter 2 Clone - Project Roadmap
 
-**Last Updated:** December 22, 2026  
-**Status:** M1 done, M2 next
+**Last Updated:** December 23, 2026  
+**Status:** M1 and M2 done, M3 next
 
 ---
 
@@ -10,8 +10,8 @@
 | Milestone                | Done when                                                                          | Status  |
 | ------------------------ | ---------------------------------------------------------------------------------- | ------- |
 | **M1: Solid base**       | The known bugs are fixed and every hit gets the right damage, score and reaction   | ✅ Done |
-| **M2: Full ground game** | Blocking and all six crouch attacks work for both fighters                         | ⏳ Next |
-| **M3: Complete match**   | A best of three plays from "FIGHT" to a winner. First version worth sharing        | To do   |
+| **M2: Full ground game** | Blocking and all six crouch attacks work for both fighters                         | ✅ Done |
+| **M3: Complete match**   | A best of three plays from "FIGHT" to a winner. First version worth sharing        | ⏳ Next |
 | **M4: Full movesets**    | Shoryuken, Tatsumaki and throws work for both fighters. Combos are optional        | To do   |
 | **M5: Single player**    | You can play a full match against the AI                                           | To do   |
 | **M6: Real game**        | Menus, character select and settings work                                          | To do   |
@@ -54,24 +54,30 @@ New characters, stages and extra effects come after M6.
 
 ---
 
-## 🚧 M2: Full Ground Game
+## ✅ M2: Full Ground Game
 
 ### **Blocking**
 
-- [ ] Correct the plan first (see "Known issues" in `BLOCKING_IMPLEMENTATION.md`)
-- [ ] Standing block (hold back)
-- [ ] Crouching block (hold back + down)
-- [ ] Chip damage (25% when blocking)
-- [ ] Block-stun system
-- [ ] Block animations and effects
-- [ ] Block poses for Ryu (none found on his sprite sheet yet)
+- [x] Standing block (hold back)
+- [x] Crouching block (hold back + down)
+- [x] Chip damage (25% when blocking)
+- [x] Block-stun system
+- [x] Block animations and spark
+- [x] Block poses for Ryu (reused guard poses, his sheet has no block sprites)
+- [ ] Block sound (blocked attacks use the light hit sound for now)
 
 ### **Crouch Attacks**
 
-- [ ] 6 crouching attacks (3 punches, 3 kicks)
-- [ ] Low hitboxes for crouching attacks
-- [ ] Frame data and animations
-- [ ] Crouching hit reaction (crouching fighters use the standing one for now)
+- [x] 6 crouching attacks (3 punches, 3 kicks)
+- [x] Low hitboxes for crouching attacks
+- [x] Frame data and animations
+- [x] Crouching hit reaction
+
+**Known limits:**
+
+- Any block stops any attack. Low kicks don't have to be blocked crouching yet.
+- The sweep (crouching heavy kick) doesn't knock down, because there is no knockdown state yet.
+- A Hadouken thrown right next to a crouching fighter appears behind them and misses.
 
 ---
 

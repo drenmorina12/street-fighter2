@@ -1,7 +1,7 @@
 # Development Plan - Implementation Strategy
 
 **Project:** Street Fighter 2 Clone  
-**Last Updated:** December 22, 2026
+**Last Updated:** December 23, 2026
 
 ---
 
@@ -22,22 +22,11 @@ The checklists and "done when" for each milestone are in `PROJECT_ROADMAP.md`. T
 
 Bug fixes to hit detection, damage and score tracking, hit reactions and sprite frames.
 
-### **M2: Full Ground Game** ⏳ Next
+### **M2: Full Ground Game** ✅ Done
 
-1. **Blocking** (1-2 days)
+Blocking, six crouch attacks and a crouching hit reaction for both fighters. See `BLOCKING_IMPLEMENTATION.md` for how blocking works.
 
-   - Foundation for defense
-   - Correct the plan first, then build it for Ken, then Ryu
-   - See: `BLOCKING_IMPLEMENTATION.md`
-
-2. **Crouch Attacks** (2-3 days)
-
-   - Extract 6 crouch attack sprites
-   - Duplicate attack logic from standing attacks
-   - Add to state machine
-   - Add a crouching hit reaction
-
-### **M3: Complete Match**
+### **M3: Complete Match** ⏳ Next
 
 1. **Win/Lose Conditions** (2 days)
 
