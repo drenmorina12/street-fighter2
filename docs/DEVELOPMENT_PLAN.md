@@ -38,37 +38,16 @@ Rounds, KOs, time over, draws, knockdowns, result screens and rematches. `src/en
 - **Combos:** a normal attack that hits can be cancelled into a special move for a few frames (`CANCEL_WINDOW`).
 - **Tuning values** (speeds, damage, distances, windows) are in `src/constants/fighter.js`.
 
-### **M5: Single Player** ⏳ Next
+### **M5: Single Player** ✅ Done
 
-1. **Simple Reactive AI** (1 week)
+- **The computer** is `src/engine/ComputerPlayer.js`. It holds down controls through `setComputerControls` in `InputHandler.js`, so `Fighter.js` doesn't know who is playing.
+- **Actions** (walk in, Hadouken, combo, ...) are generators: each `yield` is one frame. `decide()` picks the next one at random, by the weights in `tactics` that fit the distance.
+- **Reactions** can replace the current action. They only look at `view`, which shows what the opponent did one reaction time ago.
+- **Difficulty** only changes numbers, all in `src/constants/computer.js`. The logic is the same for every level.
+- **To add a move:** write a generator method, then add it to `tactics` with its range and weight.
+- **The menu** is `src/scenes/StartScene.js`. `StreetFighterGame.js` switches between it and the battle.
 
-```javascript
-class AIController {
-  update(fighter, opponent, time) {
-    const distance = this.getDistance(fighter, opponent)
-
-    // Simple behavior tree
-    if (distance > 150) this.walkForward()
-    else if (distance < 60) this.randomAttack()
-    else if (Math.random() < 0.1) this.hadouken()
-  }
-}
-```
-
-2. **Difficulty Levels** (1 week)
-
-   - Extract AI logic into configurable behaviors
-   - Easy: Long delays, never blocks
-   - Medium: Normal reactions, sometimes blocks
-   - Hard: Fast reactions, blocks often, uses combos
-
-**Integration points:**
-
-- Modify `InputHandler.js` to check if player is AI
-- Create `AIController.js` with behavior logic
-- Difficulty selection goes into character select in M6
-
-### **M6: Real Game**
+### **M6: Real Game** ⏳ Next
 
 1. **Pause Menu** (1 day)
 
@@ -141,13 +120,15 @@ src/
   scenes/
     BattleScene.js        # Main gameplay
     CharacterSelectScene.js  # To be created
+    StartScene.js         # Simple start menu, M6 replaces it
     MainMenuScene.js      # To be created
 
   engine/
-    AIController.js       # To be created
-    InputHandler.js       # Existing - may need AI integration
+    ComputerPlayer.js     # The computer opponent
+    InputHandler.js       # Keyboard, gamepads and the computer's controls
 
   constants/
+    computer.js           # Difficulty levels and tactics
     fighter.js            # Add new states here
     battle.js             # Match/round configuration
 ```
@@ -236,6 +217,6 @@ src/
 
 ## 🎯 Current Status
 
-**Done:** M1 (Solid base), M2 (Full ground game), M3 (Complete match), M4 (Full movesets)  
-**Next:** M5 (Single player)  
+**Done:** M1 (Solid base), M2 (Full ground game), M3 (Complete match), M4 (Full movesets), M5 (Single player)  
+**Next:** M6 (Real game)  
 **See:** `PROJECT_ROADMAP.md`

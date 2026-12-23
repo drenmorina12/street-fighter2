@@ -14,6 +14,7 @@ This is a browser-based 2D fighting game inspired by Street Fighter II. The game
 - ✅ Jumping (vertical and diagonal), with six jump attacks
 - ✅ Crouching, with six crouch attacks
 - ✅ High and low blocking (hold back)
+- ✅ One player against the computer (easy, medium or hard), or two players
 - ✅ Best of three matches with KOs, a timer, victory poses and rematches
 - ✅ Special moves: **Hadouken**, **Shoryuken** and **Tatsumaki**
 - ✅ Throws
@@ -35,7 +36,11 @@ npm install     # first time only
 npm run dev     # starts the game and opens it in your browser
 ```
 
-Then click the black screen to start. The page reloads when you save a file.
+Then pick a mode in the menu with up and down, and press Enter or any attack. The page reloads when you save a file.
+
+- **1 player:** you play Ken, on the left. The computer plays Ryu.
+- **2 players:** one plays Ken, the other one Ryu.
+- **Esc** goes back to the menu at any time.
 
 To make a version you can publish:
 
@@ -54,7 +59,7 @@ npm run preview # plays the built version locally
 | Light / medium / heavy punch  | T / Y / U         | I / O / P          | X / Y / RB            |
 | Light / medium / heavy kick   | G / H / J         | K / L / ;          | A / B / LB            |
 
-The keys go by their position on a US keyboard. The first controller plays Ryu, the second one Ken.
+The keys go by their position on a US keyboard. With two players, the first controller plays Ryu and the second one Ken. In a one player match, the first controller plays Ken.
 
 ---
 
@@ -101,6 +106,12 @@ To display hitboxes for debugging purposes:
 
 **File:** `src/constants/game.js`  
 Set the `ENABLE_DEBUG` constant to `true`:
+
+### 🤖 Tune the Computer Opponent  
+Reaction times, how often it blocks, and how much it likes each move:
+
+**File:** `src/constants/computer.js`  
+Change `difficultySettings` for one level, or `tactics` for all of them.
 
 ## 🚧 TODO
 

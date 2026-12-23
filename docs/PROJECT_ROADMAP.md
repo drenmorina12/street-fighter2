@@ -1,7 +1,7 @@
 # Street Fighter 2 Clone - Project Roadmap
 
 **Last Updated:** December 23, 2026  
-**Status:** M1 to M4 done, M5 next
+**Status:** M1 to M5 done, M6 next
 
 ---
 
@@ -13,8 +13,8 @@
 | **M2: Full ground game** | Blocking and all six crouch attacks work for both fighters                         | ✅ Done |
 | **M3: Complete match**   | A best of three plays from "FIGHT" to a winner. First version worth sharing        | ✅ Done |
 | **M4: Full movesets**    | Jump attacks, Shoryuken, Tatsumaki, throws and combos work for both fighters       | ✅ Done |
-| **M5: Single player**    | You can play a full match against the AI                                           | ⏳ Next |
-| **M6: Real game**        | Menus, character select and settings work                                          | To do   |
+| **M5: Single player**    | You can play a full match against the computer                                     | ✅ Done |
+| **M6: Real game**        | Menus, character select and settings work                                          | ⏳ Next |
 
 New characters, stages and extra effects come after M6.
 
@@ -145,27 +145,40 @@ How to do each move is in the README.
 
 ---
 
-## 🤖 M5: Single Player
+## ✅ M5: Single Player
 
-### **Simple Reactive AI**
+### **Computer Opponent**
 
-- [ ] Distance-based behavior
-- [ ] Random attack selection
-- [ ] Basic patterns (approach, attack, retreat)
-- [ ] Random jumping
-- [ ] Occasional blocking
+- [x] Presses the same buttons as a player, with the same rules
+- [x] Picks its moves by distance and health, with some randomness
+- [x] Uses the full moveset: all special moves, throws, jump attacks and combos
+- [x] Reacts to jumps, fireballs, missed attacks and someone walking in, but only after its reaction time
+- [x] Adapts to habits: jumps in on repeated Hadoukens, throws someone who keeps blocking
 
 ### **Difficulty System**
 
-- [ ] Easy: Slow reactions, no blocking, random moves
-- [ ] Medium: Reactive AI, basic combos, sometimes blocks
-- [ ] Hard: State-based AI, optimal punishes, good reactions
+- [x] Easy: reacts after 0.5 s, never blocks, no combos
+- [x] Medium: reacts after 0.3 s, sometimes blocks, some combos
+- [x] Hard: reacts after 0.2 s, usually blocks and hits back, many combos
+
+### **Playing It**
+
+- [x] Simple start menu: easy, medium, hard or two players
+- [x] Esc goes back to the menu
+- [x] "You win" and "You lose" at the end, and only the player can start a rematch
+- [x] The first gamepad plays Ken in a one player match
+
+**Checked:** in computer against computer matches, hard beats medium and medium beats easy in more than 9 out of 10, and every round ends in a KO. How fun and fair each level feels still needs people to play it.
+
+**Known limit:** easy has no answer to someone who repeats the same strong move, like sweeps or Hadoukens.
 
 ---
 
 ## 🎨 M6: Real Game
 
 ### **Main Menu**
+
+Replaces the simple start menu from M5, which already has both modes.
 
 - [ ] VS Mode (2 players)
 - [ ] Arcade Mode (vs CPU)
