@@ -5,8 +5,10 @@ import {
 } from "../constants/fighter.js";
 import * as control from "./InputHandler.js";
 
-const HISTORY_CAP = 10;
-const MOVE_DELAY = 150;
+const HISTORY_CAP = 20;
+
+// The steps of a special move have to follow each other within this time
+export const MOVE_DELAY = 200;
 
 export const controlHistory = [
   [
@@ -33,6 +35,19 @@ export const buttonOrder = [
   Control.MEDIUM_PUNCH,
   Control.HEAVY_PUNCH,
 ];
+
+const specialMoveButtons = {
+  [SpecialMoveButton.ANY_PUNCH]: [
+    Control.LIGHT_PUNCH,
+    Control.MEDIUM_PUNCH,
+    Control.HEAVY_PUNCH,
+  ],
+  [SpecialMoveButton.ANY_KICK]: [
+    Control.LIGHT_KICK,
+    Control.MEDIUM_KICK,
+    Control.HEAVY_KICK,
+  ],
+};
 
 function getMoveDirection(controls) {
   if (controls.forward) {
@@ -80,30 +95,6 @@ function isLastSnapshotDifferent(snapshot, id) {
   return false;
 }
 
-function hasControlMatched(control, id) {
-  switch (control) {
-    case SpecialMoveButton.ANY_PUNCH:
-      for (let buttonIndex = 3; buttonIndex < 6; buttonIndex++) {
-        if (controlHistory[id][0].buttons[buttonIndex]) {
-          return buttonOrder[buttonIndex];
-        }
-      }
-      break;
-    case SpecialMoveButton.ANY_KICK:
-      for (let buttonIndex = 0; buttonIndex < 3; buttonIndex++) {
-        if (controlHistory[id][0].buttons[buttonIndex]) {
-          return buttonOrder[buttonIndex];
-        }
-      }
-      break;
-
-    default:
-      if (control === controlHistory[id][0].move) {
-        return true;
-      }
-  }
-}
-
 export function pollControl(time, id, direction) {
   const currentControlSnapshot = getCurrentControlSnapshot(time, id, direction);
 
@@ -121,27 +112,69 @@ export function pollControl(time, id, direction) {
   }
 }
 
-export function hasSpecialMoveBeenExecuted(specialMove, id, time) {
-  const controlMatched = hasControlMatched(
-    specialMove.sequence[specialMove.cursor],
-    id
-  );
+// When the button was last pressed, undefined if the history doesn't have it
+export function getButtonPressTime(id, button) {
+  const history = controlHistory[id];
+  const buttonIndex = buttonOrder.indexOf(button);
 
-  if (!controlMatched) {
-    if (
-      controlHistory[id][0].time + MOVE_DELAY < time.previous &&
-      specialMove.cursor > 1
-    ) {
-      specialMove.cursor = 0;
+  let index = history.findIndex(({ buttons }) => buttons[buttonIndex]);
+  if (index === -1) {
+    return undefined;
+  }
+
+  while (history[index + 1]?.buttons[buttonIndex]) {
+    index += 1;
+  }
+  return history[index].time;
+}
+
+// Goes back through the history to check that the directions were done in order.
+// With isLastHeld, the last direction still has to be held during the button press
+function haveDirectionsMatched(directions, id, pressTime, isLastHeld) {
+  const history = controlHistory[id];
+
+  let index = 0;
+  let deadline = pressTime - MOVE_DELAY;
+
+  for (const [step, direction] of [...directions].reverse().entries()) {
+    while (index < history.length && history[index].move !== direction) {
+      index += 1;
     }
-    return false;
+    if (index === history.length) {
+      return false;
+    }
+
+    // A direction ends when the next one starts
+    const endTime = history[index - 1]?.time ?? Infinity;
+    if (endTime < deadline) {
+      return false;
+    }
+    if (step === 0 && isLastHeld && endTime <= pressTime) {
+      return false;
+    }
+
+    while (history[index + 1]?.move === direction) {
+      index += 1;
+    }
+    deadline = history[index].time - MOVE_DELAY;
+    index += 1;
   }
 
-  if (specialMove.cursor === specialMove.sequence.length - 1) {
-    specialMove.cursor = 0;
-    return controlMatched;
-  }
+  return true;
+}
 
-  specialMove.cursor += 1;
-  return false;
+// Returns the button that finished the special move, undefined if it wasn't done.
+// Buttons pressed before earliestPress don't count
+export function getSpecialMoveButton(specialMove, id, earliestPress) {
+  const directions = specialMove.sequence.slice(0, -1);
+  const buttons = specialMoveButtons[specialMove.sequence.at(-1)];
+
+  return buttons.find((button) => {
+    const pressTime = getButtonPressTime(id, button);
+
+    return (
+      pressTime >= earliestPress &&
+      haveDirectionsMatched(directions, id, pressTime, specialMove.isLastHeld)
+    );
+  });
 }

@@ -1,4 +1,5 @@
 import { TIME_DELAY } from "./battle.js";
+import { Control } from "./control.js";
 import { FRAME_TIME } from "./game.js";
 
 export const PUSH_FRICTION = 66;
@@ -25,6 +26,13 @@ export const FighterAttackStrength = {
   LIGHT: "light",
   MEDIUM: "medium",
   HEAVY: "heavy",
+  THROW: "throw",
+};
+
+// How an attack has to be blocked. Attacks without a height can be blocked both ways
+export const FighterAttackHeight = {
+  LOW: "low", // Only crouching
+  OVERHEAD: "overhead", // Only standing
 };
 
 export const FighterHurtBox = {
@@ -63,6 +71,10 @@ export const FighterAttackBaseData = {
       friction: 800,
     },
   },
+  [FighterAttackStrength.THROW]: {
+    score: 1000,
+    damage: 32,
+  },
 };
 
 // Blocking
@@ -81,6 +93,17 @@ export const BLOCK_STUN_DURATION = {
 // Knockdowns: how fast the victim flies up and back
 export const KNOCKDOWN_VELOCITY = { x: -90, y: -220 };
 export const KO_VELOCITY = { x: -150, y: -300 };
+
+// Frames after a hit in which a normal attack can still be cancelled into a
+// special move, counted after the hit freeze (FIGHTER_HURT_DELAY)
+export const CANCEL_WINDOW = 4;
+export const COMBO_TEXT_DURATION = 90 * FRAME_TIME;
+
+// Throws
+export const THROW_DISTANCE = 50; // Fighters touch at 32
+export const THROW_INPUT_WINDOW = 6 * FRAME_TIME; // To press both buttons
+export const THROW_PROTECTION = 10 * FRAME_TIME; // After a hit, a block or getting up
+export const THROW_STEP_VELOCITY = 110; // Steps away if the victim lands too close
 
 export const FighterState = {
   IDLE: "idle",
@@ -126,6 +149,48 @@ export const FighterState = {
   LYING: "lying",
   GET_UP: "getUp",
   VICTORY: "victory",
+  JUMP_LIGHT_PUNCH: "jumpLightPunch",
+  JUMP_MEDIUM_PUNCH: "jumpMediumPunch",
+  JUMP_HEAVY_PUNCH: "jumpHeavyPunch",
+  JUMP_LIGHT_KICK: "jumpLightKick",
+  JUMP_MEDIUM_KICK: "jumpMediumKick",
+  JUMP_HEAVY_KICK: "jumpHeavyKick",
+  SHORYUKEN: "shoryuken",
+  TATSUMAKI: "tatsumaki",
+  AIR_TATSUMAKI: "airTatsumaki",
+  SPECIAL_LAND: "specialLand",
+  THROW_FORWARD: "throwForward",
+  THROW_BACKWARD: "throwBackward",
+  THROWN: "thrown",
+  TOSSED: "tossed",
+};
+
+// How fast a thrown fighter flies up and back when let go
+export const THROW_VELOCITY = {
+  [FighterState.THROW_FORWARD]: { x: -170, y: -170 },
+  [FighterState.THROW_BACKWARD]: { x: -190, y: -260 },
+};
+
+// Special moves: how far they go depends on the button
+export const SHORYUKEN_VELOCITY = {
+  [Control.LIGHT_PUNCH]: { x: 60, y: -300 },
+  [Control.MEDIUM_PUNCH]: { x: 80, y: -370 },
+  [Control.HEAVY_PUNCH]: { x: 110, y: -430 },
+};
+
+export const TATSUMAKI_VELOCITY = { x: 200, y: -280 };
+export const TATSUMAKI_HEIGHT = 26; // Hits standing fighters, goes over crouching ones
+export const TATSUMAKI_SPINS = {
+  [Control.LIGHT_KICK]: 2,
+  [Control.MEDIUM_KICK]: 3,
+  [Control.HEAVY_KICK]: 5,
+};
+
+// The air version keeps the speed of the jump, times this
+export const AIR_TATSUMAKI_BOOST = {
+  [Control.LIGHT_KICK]: 1,
+  [Control.MEDIUM_KICK]: 1.2,
+  [Control.HEAVY_KICK]: 1.4,
 };
 
 export const FrameDelay = {
@@ -182,7 +247,26 @@ export const HurtBox = {
     [-7, -77, 40, 43],
     [-7, -33, 40, 33],
   ],
+  JUMP_ATTACK: [
+    [2, -104, 24, 18],
+    [-22, -92, 42, 42],
+    [-24, -54, 44, 20],
+  ],
+  SPIN: [
+    [-12, -103, 26, 18],
+    [-22, -88, 44, 42],
+    [-16, -48, 36, 38],
+  ],
 };
+
+export const standingAttackStates = [
+  FighterState.LIGHT_PUNCH,
+  FighterState.MEDIUM_PUNCH,
+  FighterState.HEAVY_PUNCH,
+  FighterState.LIGHT_KICK,
+  FighterState.MEDIUM_KICK,
+  FighterState.HEAVY_KICK,
+];
 
 export const crouchAttackStates = [
   FighterState.CROUCH_LIGHT_PUNCH,
@@ -197,6 +281,21 @@ export const crouchAttackValidFrom = [
   FighterState.CROUCH,
   FighterState.CROUCH_DOWN,
   FighterState.CROUCH_TURN,
+];
+
+export const jumpStates = [
+  FighterState.JUMP_UP,
+  FighterState.JUMP_FORWARDS,
+  FighterState.JUMP_BACKWARDS,
+];
+
+export const jumpAttackStates = [
+  FighterState.JUMP_LIGHT_PUNCH,
+  FighterState.JUMP_MEDIUM_PUNCH,
+  FighterState.JUMP_HEAVY_PUNCH,
+  FighterState.JUMP_LIGHT_KICK,
+  FighterState.JUMP_MEDIUM_KICK,
+  FighterState.JUMP_HEAVY_KICK,
 ];
 
 export const hurtCrouchStates = [
@@ -217,11 +316,69 @@ export const crouchingStates = [
   ...hurtCrouchStates,
 ];
 
-// A fighter who is down can't be hit
+// A fighter who is down or part of a throw can't be hit
 export const invincibleStates = [
   FighterState.KNOCKDOWN,
   FighterState.LYING,
   FighterState.GET_UP,
+  FighterState.THROW_FORWARD,
+  FighterState.THROW_BACKWARD,
+  FighterState.THROWN,
+  FighterState.TOSSED,
+];
+
+// While a throw is going on, the two fighters don't push each other away
+export const throwStates = [
+  FighterState.THROW_FORWARD,
+  FighterState.THROW_BACKWARD,
+  FighterState.THROWN,
+  FighterState.TOSSED,
+];
+
+export const throwValidFrom = [
+  FighterState.IDLE,
+  FighterState.IDLE_TURN,
+  FighterState.WALK_FORWARDS,
+  FighterState.WALK_BACKWARDS,
+  FighterState.BLOCK_STAND,
+  // The first of the two buttons starts one of these
+  FighterState.MEDIUM_PUNCH,
+  FighterState.MEDIUM_KICK,
+];
+
+// Only a fighter on the ground who isn't already being hit can be thrown
+export const throwableStates = [
+  FighterState.IDLE,
+  FighterState.IDLE_TURN,
+  FighterState.WALK_FORWARDS,
+  FighterState.WALK_BACKWARDS,
+  FighterState.JUMP_LAND,
+  FighterState.CROUCH,
+  FighterState.CROUCH_DOWN,
+  FighterState.CROUCH_UP,
+  FighterState.CROUCH_TURN,
+  FighterState.BLOCK_STAND,
+  FighterState.BLOCK_CROUCH,
+  FighterState.SPECIAL_1,
+  FighterState.SPECIAL_LAND,
+  ...standingAttackStates,
+  ...crouchAttackStates,
+];
+
+// Special moves done from the ground
+export const specialMoveValidFrom = [
+  FighterState.IDLE,
+  FighterState.IDLE_TURN,
+  FighterState.WALK_FORWARDS,
+  FighterState.WALK_BACKWARDS,
+  FighterState.CROUCH,
+  FighterState.CROUCH_DOWN,
+  FighterState.CROUCH_UP,
+  FighterState.CROUCH_TURN,
+  FighterState.BLOCK_STAND,
+  FighterState.BLOCK_CROUCH,
+  ...standingAttackStates,
+  ...crouchAttackStates,
 ];
 
 // States that can still block an attack while holding back
@@ -254,12 +411,6 @@ export const hurtStateValidFrom = [
   FighterState.CROUCH_UP,
   FighterState.IDLE_TURN,
   FighterState.CROUCH_TURN,
-  FighterState.LIGHT_PUNCH,
-  FighterState.MEDIUM_PUNCH,
-  FighterState.HEAVY_PUNCH,
-  FighterState.LIGHT_KICK,
-  FighterState.MEDIUM_KICK,
-  FighterState.HEAVY_KICK,
   FighterState.HURT_HEAD_LIGHT,
   FighterState.HURT_HEAD_MEDIUM,
   FighterState.HURT_HEAD_HEAVY,
@@ -269,7 +420,25 @@ export const hurtStateValidFrom = [
   FighterState.SPECIAL_1,
   FighterState.BLOCK_STAND,
   FighterState.BLOCK_CROUCH,
+  FighterState.BLOCK_STAND_HIT,
+  FighterState.BLOCK_CROUCH_HIT,
+  FighterState.SHORYUKEN,
+  FighterState.TATSUMAKI,
+  FighterState.AIR_TATSUMAKI,
+  FighterState.SPECIAL_LAND,
+  ...standingAttackStates,
   ...crouchAttackStates,
+  ...jumpAttackStates,
+  ...hurtCrouchStates,
+];
+
+export const hurtStates = [
+  FighterState.HURT_HEAD_LIGHT,
+  FighterState.HURT_HEAD_MEDIUM,
+  FighterState.HURT_HEAD_HEAVY,
+  FighterState.HURT_BODY_LIGHT,
+  FighterState.HURT_BODY_MEDIUM,
+  FighterState.HURT_BODY_HEAVY,
   ...hurtCrouchStates,
 ];
 

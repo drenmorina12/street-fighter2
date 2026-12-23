@@ -5,6 +5,7 @@ import {
   FrameDelay,
   PUSH_FRICTION,
   FighterAttackStrength,
+  FighterAttackHeight,
   FighterHurtBox,
   hurtStateValidFrom,
   FIGHTER_HURT_DELAY,
@@ -22,6 +23,19 @@ import {
   invincibleStates,
   KNOCKDOWN_VELOCITY,
   KO_VELOCITY,
+  CANCEL_WINDOW,
+  THROW_DISTANCE,
+  THROW_INPUT_WINDOW,
+  THROW_PROTECTION,
+  THROW_STEP_VELOCITY,
+  THROW_VELOCITY,
+  hurtStates,
+  jumpAttackStates,
+  jumpStates,
+  standingAttackStates,
+  throwableStates,
+  throwStates,
+  throwValidFrom,
 } from "../../constants/fighter.js";
 import { FireballState } from "../../constants/fireball.js";
 import {
@@ -30,6 +44,7 @@ import {
   SCREEN_WIDTH,
 } from "../../constants/game.js";
 import { FighterState } from "../../constants/fighter.js";
+import { Control } from "../../constants/control.js";
 import {
   STAGE_FLOOR,
   STAGE_MID_POINT,
@@ -43,7 +58,11 @@ import {
 } from "../../utils/collisions.js";
 import * as DEBUG from "../../utils/fighterDebug.js";
 import { playSound, stopSound } from "../../engine/soundHandler.js";
-import { hasSpecialMoveBeenExecuted } from "../../engine/controlHistory.js";
+import {
+  getButtonPressTime,
+  getSpecialMoveButton,
+  MOVE_DELAY,
+} from "../../engine/controlHistory.js";
 import { Fireball } from "./special/Fireball.js";
 
 const crouchAttackInputs = [
@@ -53,6 +72,28 @@ const crouchAttackInputs = [
   [control.isLightKick, FighterState.CROUCH_LIGHT_KICK],
   [control.isMediumKick, FighterState.CROUCH_MEDIUM_KICK],
   [control.isHeavyKick, FighterState.CROUCH_HEAVY_KICK],
+];
+
+const jumpAttackInputs = [
+  [control.isLightPunch, FighterState.JUMP_LIGHT_PUNCH],
+  [control.isMediumPunch, FighterState.JUMP_MEDIUM_PUNCH],
+  [control.isHeavyPunch, FighterState.JUMP_HEAVY_PUNCH],
+  [control.isLightKick, FighterState.JUMP_LIGHT_KICK],
+  [control.isMediumKick, FighterState.JUMP_MEDIUM_KICK],
+  [control.isHeavyKick, FighterState.JUMP_HEAVY_KICK],
+];
+
+const pushableStates = [
+  FighterState.IDLE,
+  FighterState.CROUCH,
+  ...jumpStates,
+  ...jumpAttackStates,
+];
+
+const normalAttackStates = [
+  ...standingAttackStates,
+  ...crouchAttackStates,
+  ...jumpAttackStates,
 ];
 
 export class Fighter {
@@ -69,7 +110,9 @@ export class Fighter {
   gravity = 0;
   velocity = { x: 0, y: 0 };
   initialVelocity = {};
+  specialMoves = [];
   attackStruck = false;
+  attackStruckTime = 0;
 
   hurtBy = undefined;
   hurtShake = 0;
@@ -79,6 +122,12 @@ export class Fighter {
   blockStunTimer = 0;
   isInvincible = false;
   isKo = false;
+  comboHits = 0; // Hits taken in a row without recovering
+  throwProtectionTimer = 0;
+
+  // Where the victim is held on each frame of a throw, seen from the attacker.
+  // frame is a frame of the THROWN animation, facing 1 is the attacker's direction
+  throwHolds = {};
 
   boxes = {
     push: { x: 0, y: 0, width: 0, height: 0 },
@@ -119,6 +168,8 @@ export class Fighter {
         FighterState.BLOCK_STAND,
         FighterState.BLOCK_STAND_HIT,
         FighterState.GET_UP,
+        FighterState.THROW_FORWARD,
+        FighterState.THROW_BACKWARD,
       ],
     },
     [FighterState.WALK_FORWARDS]: {
@@ -165,11 +216,7 @@ export class Fighter {
     [FighterState.JUMP_LAND]: {
       init: this.handleJumpLandInit.bind(this),
       update: this.handleJumpLandState.bind(this),
-      validFrom: [
-        FighterState.JUMP_UP,
-        FighterState.JUMP_BACKWARDS,
-        FighterState.JUMP_FORWARDS,
-      ],
+      validFrom: [...jumpStates, ...jumpAttackStates],
     },
     [FighterState.CROUCH]: {
       init: () => {},
@@ -338,6 +385,7 @@ export class Fighter {
     [FighterState.CROUCH_LIGHT_KICK]: {
       attackType: FighterAttackType.KICK,
       attackStrength: FighterAttackStrength.LIGHT,
+      attackHeight: FighterAttackHeight.LOW,
       init: this.handleAttackInit.bind(this),
       update: this.handleLightKickState.bind(this),
       validFrom: crouchAttackValidFrom,
@@ -345,6 +393,7 @@ export class Fighter {
     [FighterState.CROUCH_MEDIUM_KICK]: {
       attackType: FighterAttackType.KICK,
       attackStrength: FighterAttackStrength.MEDIUM,
+      attackHeight: FighterAttackHeight.LOW,
       init: this.handleAttackInit.bind(this),
       update: this.handleMediumKickState.bind(this),
       validFrom: crouchAttackValidFrom,
@@ -352,10 +401,59 @@ export class Fighter {
     [FighterState.CROUCH_HEAVY_KICK]: {
       attackType: FighterAttackType.KICK,
       attackStrength: FighterAttackStrength.HEAVY,
+      attackHeight: FighterAttackHeight.LOW,
       knocksDown: true,
       init: this.handleAttackInit.bind(this),
       update: this.handleMediumKickState.bind(this),
       validFrom: crouchAttackValidFrom,
+    },
+    [FighterState.JUMP_LIGHT_PUNCH]: {
+      attackType: FighterAttackType.PUNCH,
+      attackStrength: FighterAttackStrength.LIGHT,
+      attackHeight: FighterAttackHeight.OVERHEAD,
+      init: this.handleJumpAttackInit.bind(this),
+      update: this.handleJumpState.bind(this),
+      validFrom: jumpStates,
+    },
+    [FighterState.JUMP_MEDIUM_PUNCH]: {
+      attackType: FighterAttackType.PUNCH,
+      attackStrength: FighterAttackStrength.MEDIUM,
+      attackHeight: FighterAttackHeight.OVERHEAD,
+      init: this.handleJumpAttackInit.bind(this),
+      update: this.handleJumpState.bind(this),
+      validFrom: jumpStates,
+    },
+    [FighterState.JUMP_HEAVY_PUNCH]: {
+      attackType: FighterAttackType.PUNCH,
+      attackStrength: FighterAttackStrength.HEAVY,
+      attackHeight: FighterAttackHeight.OVERHEAD,
+      init: this.handleJumpAttackInit.bind(this),
+      update: this.handleJumpState.bind(this),
+      validFrom: jumpStates,
+    },
+    [FighterState.JUMP_LIGHT_KICK]: {
+      attackType: FighterAttackType.KICK,
+      attackStrength: FighterAttackStrength.LIGHT,
+      attackHeight: FighterAttackHeight.OVERHEAD,
+      init: this.handleJumpAttackInit.bind(this),
+      update: this.handleJumpState.bind(this),
+      validFrom: jumpStates,
+    },
+    [FighterState.JUMP_MEDIUM_KICK]: {
+      attackType: FighterAttackType.KICK,
+      attackStrength: FighterAttackStrength.MEDIUM,
+      attackHeight: FighterAttackHeight.OVERHEAD,
+      init: this.handleJumpAttackInit.bind(this),
+      update: this.handleJumpState.bind(this),
+      validFrom: jumpStates,
+    },
+    [FighterState.JUMP_HEAVY_KICK]: {
+      attackType: FighterAttackType.KICK,
+      attackStrength: FighterAttackStrength.HEAVY,
+      attackHeight: FighterAttackHeight.OVERHEAD,
+      init: this.handleJumpAttackInit.bind(this),
+      update: this.handleJumpState.bind(this),
+      validFrom: jumpStates,
     },
     [FighterState.HURT_CROUCH_LIGHT]: {
       init: this.handleHurtInit.bind(this),
@@ -381,7 +479,7 @@ export class Fighter {
       init: this.handleLyingInit.bind(this),
       update: this.handleLyingState.bind(this),
       shadow: [1.7, 1, 0, 0],
-      validFrom: [FighterState.KNOCKDOWN],
+      validFrom: [FighterState.KNOCKDOWN, FighterState.TOSSED],
     },
     [FighterState.GET_UP]: {
       init: () => {},
@@ -392,6 +490,26 @@ export class Fighter {
       init: () => {},
       update: () => {},
       validFrom: [FighterState.IDLE],
+    },
+    [FighterState.THROW_FORWARD]: {
+      init: this.handleThrowInit.bind(this),
+      update: this.handleThrowState.bind(this),
+      validFrom: throwValidFrom,
+    },
+    [FighterState.THROW_BACKWARD]: {
+      init: this.handleThrowInit.bind(this),
+      update: this.handleThrowState.bind(this),
+      validFrom: throwValidFrom,
+    },
+    [FighterState.THROWN]: {
+      init: this.handleThrownInit.bind(this),
+      update: () => {}, // The attacker moves the victim
+      validFrom: throwableStates,
+    },
+    [FighterState.TOSSED]: {
+      init: this.handleTossedInit.bind(this),
+      update: this.handleKnockdownState.bind(this),
+      validFrom: [FighterState.THROWN],
     },
     [FighterState.BLOCK_STAND]: {
       init: this.handleBlockInit.bind(this),
@@ -504,6 +622,16 @@ export class Fighter {
 
   isCrouching = () => crouchingStates.includes(this.currentState);
 
+  // The two fighters pass through each other during a throw
+  isInThrow = () =>
+    throwStates.includes(this.currentState) ||
+    throwStates.includes(this.opponent.currentState);
+
+  canBeThrown = (time) =>
+    this.canBeHit() &&
+    throwableStates.includes(this.currentState) &&
+    time.previous >= this.throwProtectionTimer;
+
   // True while the current attack can still hit something
   isAttackActive() {
     if (!this.states[this.currentState].attackType || this.attackStruck) {
@@ -539,13 +667,22 @@ export class Fighter {
     control.isBackward(this.playerId, this.direction) && this.isThreatened();
 
   // Decides if a hit that just landed is blocked
-  isBlockingHit() {
+  isBlockingHit(attackHeight) {
+    const isGuardDown = control.isDown(this.playerId);
+
+    if (
+      (attackHeight === FighterAttackHeight.LOW && !isGuardDown) ||
+      (attackHeight === FighterAttackHeight.OVERHEAD && isGuardDown)
+    ) {
+      return false;
+    }
+
     if (
       [FighterState.BLOCK_STAND_HIT, FighterState.BLOCK_CROUCH_HIT].includes(
         this.currentState
       )
     ) {
-      return true; // Block-stun can't be broken by a second hit
+      return true; // Letting go of back during block-stun doesn't open the guard
     }
 
     return (
@@ -704,6 +841,12 @@ export class Fighter {
     playSound(this.soundAttacks[this.states[this.currentState].attackStrength]);
   }
 
+  // Unlike on the ground, the fighter keeps moving
+  handleJumpAttackInit() {
+    this.attackStruck = false;
+    playSound(this.soundAttacks[this.states[this.currentState].attackStrength]);
+  }
+
   handleHurtInit(time) {
     this.resetVelocities();
     this.hurtShake = 2;
@@ -724,6 +867,48 @@ export class Fighter {
     this.resetVelocities();
     this.hurtBy = undefined;
     playSound(this.soundLand);
+  }
+
+  handleThrowInit(time, camera) {
+    this.resetVelocities();
+    this.resetSlide();
+
+    // Both buttons are used up, so they don't come out as attacks afterwards
+    control.isMediumPunch(this.playerId);
+    control.isMediumKick(this.playerId);
+
+    // The victim always goes over the attacker. To throw them forward, the
+    // attacker first changes places with them and turns around
+    if (this.currentState === FighterState.THROW_FORWARD) {
+      this.position.x = this.opponent.position.x;
+      this.direction = -this.direction;
+    }
+
+    this.opponent.changeState(FighterState.THROWN, time);
+    this.holdOpponent(time, camera);
+    playSound(this.soundAttacks[FighterAttackStrength.MEDIUM]);
+  }
+
+  handleThrownInit() {
+    this.resetVelocities();
+    this.resetSlide();
+    this.hurtBy = undefined;
+  }
+
+  handleTossedInit(time, { x, y }) {
+    this.velocity = { x, y };
+
+    // A throw that ends after the round is over does no damage
+    if (!this.isInvincible) {
+      this.isKo = this.onAttackHit(
+        time,
+        this.opponent.playerId,
+        this.playerId,
+        undefined,
+        FighterAttackStrength.THROW,
+        false
+      );
+    }
   }
 
   handleBlockInit() {
@@ -893,6 +1078,19 @@ export class Fighter {
     if (this.position.y > STAGE_FLOOR) {
       this.position.y = STAGE_FLOOR;
       this.changeState(FighterState.JUMP_LAND, time);
+      return;
+    }
+
+    // Only one attack per jump
+    if (!jumpStates.includes(this.currentState)) {
+      return;
+    }
+
+    for (const [isPressed, state] of jumpAttackInputs) {
+      if (isPressed(this.playerId)) {
+        this.changeState(state, time);
+        return;
+      }
     }
   }
 
@@ -1016,7 +1214,61 @@ export class Fighter {
     this.hurtShake = 0;
     this.hurtShakeTimer = 0;
     this.hurtBy = undefined;
+    this.protectFromThrows(time);
     this.returnToNeutral(time);
+  }
+
+  // A fighter who just recovered can't be thrown right away
+  protectFromThrows(time) {
+    this.throwProtectionTimer = time.previous + THROW_PROTECTION;
+  }
+
+  holdOpponent(time, camera) {
+    const { opponent } = this;
+    const { frame, x, y, facing, velocity } =
+      this.throwHolds[this.currentState][this.animationFrame];
+
+    this.velocity.x = velocity ?? 0;
+
+    opponent.direction = this.direction * facing;
+    opponent.position.x = Math.min(
+      Math.max(
+        this.position.x + x * this.direction,
+        camera.position.x + FIGHTER_DEFAULT_WIDTH
+      ),
+      camera.position.x + SCREEN_WIDTH - FIGHTER_DEFAULT_WIDTH
+    );
+    opponent.position.y = STAGE_FLOOR + y;
+    opponent.setAnimationFrame(frame, time);
+  }
+
+  handleThrowState(time, _, camera) {
+    const { opponent } = this;
+
+    if (opponent.currentState === FighterState.THROWN) {
+      if (this.animationFrame < this.throwHolds[this.currentState].length) {
+        this.holdOpponent(time, camera);
+        return;
+      }
+
+      opponent.direction = this.direction; // The victim is behind the attacker now
+      opponent.changeState(
+        FighterState.TOSSED,
+        time,
+        THROW_VELOCITY[this.currentState]
+      );
+    }
+
+    // In a corner the victim lands on the attacker's feet, so make some room
+    const isTooClose =
+      Math.abs(opponent.position.x - this.position.x) <
+      this.boxes.push.width + 1;
+    this.velocity.x = isTooClose ? THROW_STEP_VELOCITY : 0;
+
+    if (!this.isAnimationCompleted()) {
+      return;
+    }
+    this.changeState(FighterState.IDLE, time);
   }
 
   handleKnockdownState(time) {
@@ -1043,6 +1295,7 @@ export class Fighter {
     if (!this.isAnimationCompleted()) {
       return;
     }
+    this.protectFromThrows(time);
     this.changeState(FighterState.IDLE, time);
   }
 
@@ -1077,6 +1330,7 @@ export class Fighter {
 
     this.hurtBy = undefined;
     this.direction = this.getDirection();
+    this.protectFromThrows(time);
 
     if (!this.shouldGuard()) {
       this.returnToNeutral(time);
@@ -1094,10 +1348,19 @@ export class Fighter {
     hitPosition,
     hurtLocation,
     hurtBy,
-    knocksDown = false
+    knocksDown = false,
+    attackHeight = undefined
   ) {
-    const isBlocked = this.isBlockingHit();
+    const isBlocked = this.isBlockingHit(attackHeight);
     const { velocity, friction } = FighterAttackBaseData[attackStrength].slide;
+
+    if (isBlocked) {
+      this.comboHits = 0;
+    } else {
+      this.comboHits = hurtStates.includes(this.currentState)
+        ? this.comboHits + 1
+        : 1;
+    }
 
     this.hurtBy = hurtBy;
     this.slideVelocity = velocity;
@@ -1154,7 +1417,7 @@ export class Fighter {
       this.resetSlide(true);
     }
 
-    if (this.hasCollidedWithOpponent()) {
+    if (!this.isInThrow() && this.hasCollidedWithOpponent()) {
       if (this.position.x <= this.opponent.position.x) {
         this.position.x = Math.max(
           this.opponent.position.x +
@@ -1163,15 +1426,7 @@ export class Fighter {
           camera.position.x + FIGHTER_DEFAULT_WIDTH
         );
 
-        if (
-          [
-            FighterState.IDLE,
-            FighterState.CROUCH,
-            FighterState.JUMP_UP,
-            FighterState.JUMP_BACKWARDS,
-            FighterState.JUMP_FORWARDS,
-          ].includes(this.opponent.currentState)
-        ) {
+        if (pushableStates.includes(this.opponent.currentState)) {
           this.opponent.position.x += PUSH_FRICTION * time.secondsPassed;
         }
       }
@@ -1185,15 +1440,7 @@ export class Fighter {
           camera.position.x + SCREEN_WIDTH - FIGHTER_DEFAULT_WIDTH
         );
 
-        if (
-          [
-            FighterState.IDLE,
-            FighterState.CROUCH,
-            FighterState.JUMP_UP,
-            FighterState.JUMP_BACKWARDS,
-            FighterState.JUMP_FORWARDS,
-          ].includes(this.opponent.currentState)
-        ) {
+        if (pushableStates.includes(this.opponent.currentState)) {
           this.opponent.position.x -= PUSH_FRICTION * time.secondsPassed;
         }
       }
@@ -1213,10 +1460,15 @@ export class Fighter {
   }
 
   updateAttackBoxCollided(time) {
-    const { attackStrength, attackType, knocksDown } =
+    const { attackStrength, attackType, attackHeight, knocksDown } =
       this.states[this.currentState];
 
-    if (!attackType || this.attackStruck || !this.opponent.canBeHit()) {
+    if (
+      !attackType ||
+      this.attackStruck ||
+      this.boxes.hit.width === 0 || // This frame has no hitbox
+      !this.opponent.canBeHit()
+    ) {
       return;
     }
 
@@ -1241,6 +1493,7 @@ export class Fighter {
       }
 
       this.attackStruck = true;
+      this.attackStruckTime = time.previous;
       stopSound(this.soundAttacks[attackStrength]);
 
       const hitPosition = {
@@ -1268,7 +1521,8 @@ export class Fighter {
         hitPosition,
         hurtLocation,
         FighterHurtBy.FIGHTER,
-        knocksDown
+        knocksDown,
+        attackHeight
       );
 
       return;
@@ -1301,24 +1555,91 @@ export class Fighter {
     this.resetSlide();
   }
 
+  // How far back a button press still counts for a special move. Undefined if
+  // the fighter has to finish the current move first
+  getEarliestSpecialPress(time) {
+    if (!normalAttackStates.includes(this.currentState)) {
+      return time.previous - MOVE_DELAY;
+    }
+
+    // A button pressed slightly early comes out as a normal attack first, so a
+    // special move can still replace it before it can hit
+    if (this.isAttackStartup()) {
+      return time.previous - MOVE_DELAY;
+    }
+
+    // Combos: a normal attack that just hit can be cancelled with a new press
+    const cancelEnd =
+      this.attackStruckTime + (FIGHTER_HURT_DELAY + CANCEL_WINDOW) * FRAME_TIME;
+    if (
+      this.attackStruck &&
+      time.previous <= cancelEnd &&
+      !jumpAttackStates.includes(this.currentState)
+    ) {
+      return this.attackStruckTime;
+    }
+  }
+
   updateSpecialMoves(time) {
+    const earliestPress = this.getEarliestSpecialPress(time);
+
+    if (earliestPress === undefined) {
+      return;
+    }
+
     for (const specialMove of this.specialMoves) {
-      const resultArgs = hasSpecialMoveBeenExecuted(
+      const { state } = specialMove;
+
+      if (!this.states[state].validFrom.includes(this.currentState)) {
+        continue;
+      }
+
+      const button = getSpecialMoveButton(
         specialMove,
         this.playerId,
-        time
+        earliestPress
       );
 
-      // A punch pressed slightly early comes out as a crouch punch first,
-      // so a special can still replace it before it can hit
-      const canStart =
-        !crouchAttackStates.includes(this.currentState) ||
-        this.isAttackStartup();
-
-      if (resultArgs && canStart) {
-        this.changeState(specialMove.state, time, resultArgs);
+      if (button) {
+        this.changeState(state, time, button);
+        return;
       }
     }
+  }
+
+  // Medium punch and medium kick together, while holding forward or back.
+  // If the opponent is out of reach, the first button's attack just comes out
+  updateThrow(time, camera) {
+    const isForward = control.isForward(this.playerId, this.direction);
+    const isBackward = control.isBackward(this.playerId, this.direction);
+
+    if (
+      !throwValidFrom.includes(this.currentState) ||
+      (normalAttackStates.includes(this.currentState) &&
+        !this.isAttackStartup()) ||
+      isForward === isBackward ||
+      this.direction !== this.getDirection()
+    ) {
+      return;
+    }
+
+    const areButtonsPressed = [Control.MEDIUM_PUNCH, Control.MEDIUM_KICK].every(
+      (button) =>
+        getButtonPressTime(this.playerId, button) >=
+        time.previous - THROW_INPUT_WINDOW
+    );
+    const isInReach =
+      Math.abs(this.opponent.position.x - this.position.x) <= THROW_DISTANCE;
+
+    if (!areButtonsPressed || !isInReach || !this.opponent.canBeThrown(time)) {
+      return;
+    }
+
+    this.changeState(
+      isForward ? FighterState.THROW_FORWARD : FighterState.THROW_BACKWARD,
+      time,
+      camera
+    );
   }
 
   updatePosition(time) {
@@ -1330,8 +1651,9 @@ export class Fighter {
   }
 
   update(time, ctx, camera) {
-    this.states[this.currentState].update(time, ctx);
+    this.states[this.currentState].update(time, ctx, camera);
     this.updateSpecialMoves(time);
+    this.updateThrow(time, camera);
     this.updateSlide(time);
     this.updatePosition(time);
     this.updateAnimation(time);
@@ -1341,10 +1663,14 @@ export class Fighter {
 
   draw(ctx, camera) {
     const [frameKey] = this.animations[this.currentState][this.animationFrame];
-    const [[[x, y, width, height], [originX, originY]]] =
+    const [[[x, y, width, height], [originX, originY], isMirrored = false]] =
       this.frames.get(frameKey);
 
-    ctx.scale(this.direction, 1);
+    // Some sprites are drawn facing left on the sheet
+    const drawDirection = isMirrored ? -this.direction : this.direction;
+    const drawOriginX = isMirrored ? width - originX : originX;
+
+    ctx.scale(drawDirection, 1);
     ctx.drawImage(
       this.image,
       x,
@@ -1352,8 +1678,8 @@ export class Fighter {
       width,
       height,
       Math.floor(
-        (this.position.x - this.hurtShake - camera.position.x) * this.direction
-      ) - originX,
+        (this.position.x - this.hurtShake - camera.position.x) * drawDirection
+      ) - drawOriginX,
       Math.floor(this.position.y - camera.position.y) - originY,
       width,
       height

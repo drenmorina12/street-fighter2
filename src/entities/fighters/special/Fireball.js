@@ -42,11 +42,15 @@ const animations = {
   ],
 };
 
+// Where the fireball appears, seen from the fighter
+const SPAWN_OFFSET = { x: 76, y: -57 };
+
 export class Fireball {
   image = document.querySelector("img[alt='ken']");
 
   animationFrame = 0;
   state = FireballState.ACTIVE;
+  hasLaunched = false;
 
   constructor(args, time, entityList) {
     const [fighter, strength] = args;
@@ -56,8 +60,8 @@ export class Fireball {
     this.velocity = fireballVelocity[strength];
     this.direction = this.fighter.direction;
     this.position = {
-      x: this.fighter.position.x + 76 * this.direction,
-      y: this.fighter.position.y - 57,
+      x: this.fighter.position.x + SPAWN_OFFSET.x * this.direction,
+      y: this.fighter.position.y + SPAWN_OFFSET.y,
     };
     this.animationTimer = time.previous;
   }
@@ -130,6 +134,38 @@ export class Fireball {
     );
   }
 
+  // The fireball appears at arm's length, so an opponent standing closer than
+  // that is already behind it. Move it back to them and return true if so
+  hasHitAtLaunch() {
+    if (this.hasLaunched) {
+      return false;
+    }
+    this.hasLaunched = true;
+
+    const [x, y, width, height] = frames.get(
+      animations[this.state][this.animationFrame][0]
+    )[1];
+    const launchBox = getActualBoxDimensions(this.position, this.direction, {
+      x: -SPAWN_OFFSET.x,
+      y,
+      width: SPAWN_OFFSET.x + x + width,
+      height,
+    });
+
+    if (!this.hasCollidedWithOpponent(launchBox)) {
+      return false;
+    }
+
+    const distance =
+      (this.fighter.opponent.position.x - this.fighter.position.x) *
+      this.direction;
+
+    this.position.x =
+      this.fighter.position.x +
+      Math.min(SPAWN_OFFSET.x, distance) * this.direction;
+    return true;
+  }
+
   updateMovement(time, camera) {
     if (this.state !== FireballState.ACTIVE) {
       return;
@@ -144,7 +180,9 @@ export class Fireball {
       this.entityList.remove(this);
     }
 
-    const hasCollided = this.hasCollided();
+    const hasCollided = this.hasHitAtLaunch()
+      ? FireballCollidedState.OPPONENT
+      : this.hasCollided();
     if (!hasCollided) {
       return;
     }

@@ -1,18 +1,13 @@
-import { Fighter } from "./Fighter.js";
+import { Shoto } from "./Shoto.js";
 import {
   FighterState,
   PushBox,
   FrameDelay,
   HurtBox,
   FIGHTER_HURT_DELAY,
-  SpecialMoveDirection,
-  SpecialMoveButton,
 } from "../../constants/fighter.js";
-import { playSound } from "../../engine/soundHandler.js";
-import { Fireball } from "./special/Fireball.js";
-import { Control } from "../../constants/control.js";
 
-export class Ken extends Fighter {
+export class Ken extends Shoto {
   image = document.querySelector('img[alt="ken"]');
   voiceHadouken = document.querySelector("audio#sound-ken-voice-hadouken");
 
@@ -184,6 +179,63 @@ export class Ken extends Fighter {
     ["victory-2", [[[71, 3625, 60, 89], [30, 86]], PushBox.IDLE, HurtBox.IDLE]],
     ["victory-3", [[[140, 3617, 60, 97], [30, 94]], PushBox.IDLE, HurtBox.IDLE]],
     ["victory-4", [[[207, 3601, 57, 113], [28, 110]], PushBox.IDLE, HurtBox.IDLE]],
+
+    // Jump Light Punch
+    ["jump-light-punch-1", [[[1, 1487, 52, 69], [26, 103]], PushBox.JUMP, HurtBox.JUMP_ATTACK]],
+    ["jump-light-punch-2", [[[54, 1487, 81, 71], [26, 103]], PushBox.JUMP, HurtBox.JUMP_ATTACK, [10, -80, 46, 38]]],
+
+    // Jump Medium/Heavy Punch
+    ["jump-medium-punch-1", [[[189, 1487, 69, 77], [34, 103]], PushBox.JUMP, HurtBox.JUMP_ATTACK]],
+    ["jump-medium-punch-2", [[[259, 1487, 88, 58], [34, 103]], PushBox.JUMP, HurtBox.JUMP_ATTACK, [12, -86, 46, 42]]],
+
+    // Jump Light Kick
+    ["jump-light-kick-1", [[[466, 2092, 61, 76], [30, 103]], PushBox.JUMP, HurtBox.JUMP_ATTACK]],
+    ["jump-light-kick-2", [[[584, 2092, 77, 67], [34, 103]], PushBox.JUMP, HurtBox.JUMP_ATTACK, [0, -66, 44, 34]]],
+
+    // Jump Medium Kick
+    ["jump-medium-kick-1", [[[724, 2092, 63, 72], [30, 103]], PushBox.JUMP, HurtBox.JUMP_ATTACK]],
+    ["jump-medium-kick-2", [[[788, 2092, 110, 58], [34, 103]], PushBox.JUMP, HurtBox.JUMP_ATTACK, [14, -72, 62, 36]]],
+
+    // Jump Heavy Kick
+    ["jump-heavy-kick-1", [[[199, 2080, 53, 94], [26, 106]], PushBox.JUMP, HurtBox.SPIN]],
+    ["jump-heavy-kick-2", [[[253, 2084, 94, 103], [30, 104]], PushBox.JUMP, HurtBox.SPIN, [8, -70, 60, 36]]],
+    ["jump-heavy-kick-3", [[[348, 2089, 58, 95], [28, 101]], PushBox.JUMP, HurtBox.SPIN]],
+
+    // Shoryuken (no hurtboxes until after the take-off, and none for the feet while rising)
+    ["shoryuken-1", [[[11, 2970, 62, 79], [30, 76]], PushBox.IDLE, []]],
+    ["shoryuken-2", [[[86, 2961, 68, 89], [34, 86]], PushBox.IDLE, [], [8, -78, 38, 40]]],
+    ["shoryuken-3", [[[155, 2923, 59, 125], [30, 122]], PushBox.JUMP, [], [0, -122, 40, 80]]],
+    ["shoryuken-4", [[[217, 2835, 53, 119], [26, 122]], PushBox.JUMP, [[-14, -102, 26, 18], [-20, -86, 42, 40]], [-4, -122, 30, 50]]],
+    ["shoryuken-5", [[[286, 2842, 49, 117], [24, 120]], PushBox.JUMP, [[-4, -100, 26, 18], [-20, -84, 42, 40], [-22, -46, 44, 36]]]],
+    ["shoryuken-6", [[[348, 2952, 59, 98], [30, 106]], PushBox.JUMP, [[-10, -104, 22, 18], [-20, -88, 42, 42], [-20, -48, 42, 38]]]],
+
+    // Tatsumaki
+    ["tatsumaki-1", [[[1, 3072, 69, 104], [34, 101]], PushBox.IDLE, [[-14, -100, 24, 18], [-20, -84, 40, 42], [-18, -44, 42, 42]]]],
+    ["tatsumaki-2", [[[71, 3064, 61, 83], [30, 103]], PushBox.JUMP, HurtBox.SPIN]],
+    ["tatsumaki-3", [[[137, 3061, 49, 64], [25, 103]], PushBox.JUMP, HurtBox.SPIN]],
+    ["tatsumaki-4", [[[199, 3056, 58, 74], [28, 103]], PushBox.JUMP, HurtBox.SPIN]],
+    ["tatsumaki-spin-1", [[[302, 3051, 95, 100], [30, 103]], PushBox.JUMP, HurtBox.SPIN, [14, -72, 52, 24]]],
+    ["tatsumaki-spin-2", [[[409, 3051, 56, 97], [28, 103]], PushBox.JUMP, HurtBox.SPIN]],
+    ["tatsumaki-spin-3", [[[479, 3052, 95, 93], [65, 103]], PushBox.JUMP, HurtBox.SPIN, [-66, -72, 52, 24]]],
+    ["tatsumaki-spin-4", [[[619, 3053, 58, 93], [28, 103]], PushBox.JUMP, HurtBox.SPIN]],
+    ["tatsumaki-5", [[[692, 3053, 54, 100], [27, 103]], PushBox.JUMP, HurtBox.SPIN]],
+    ["tatsumaki-6", [[[752, 3057, 53, 97], [26, 103]], PushBox.JUMP, HurtBox.SPIN]],
+
+    // Throws (no hurtboxes, a throw can't be interrupted)
+    ["throw-1", [[[1, 2650, 82, 90], [40, 87]], PushBox.IDLE]],
+    ["throw-2", [[[91, 2648, 84, 92], [42, 89]], PushBox.IDLE]],
+    ["throw-3", [[[182, 2655, 65, 85], [32, 82]], PushBox.IDLE]],
+    ["throw-4", [[[248, 2663, 84, 76], [40, 73]], PushBox.IDLE]],
+    ["throw-5", [[[346, 2679, 69, 60], [34, 57]], PushBox.IDLE]],
+    ["roll-throw-1", [[[440, 2656, 71, 83], [34, 80]], PushBox.IDLE]],
+    ["roll-throw-2", [[[866, 2664, 76, 63], [36, 60]], PushBox.IDLE]],
+    ["roll-throw-3", [[[950, 2675, 116, 57], [50, 54]], PushBox.IDLE]],
+    ["roll-throw-4", [[[1071, 2691, 95, 50], [40, 47]], PushBox.IDLE]],
+    ["roll-throw-5", [[[1172, 2671, 74, 69], [36, 66]], PushBox.IDLE]],
+    ["roll-1", [[[523, 2680, 89, 60], [34, 57]], PushBox.IDLE]],
+    ["roll-2", [[[618, 2651, 75, 68], [34, 65]], PushBox.IDLE]],
+    ["roll-3", [[[694, 2654, 89, 60], [44, 57]], PushBox.IDLE]],
+    ["roll-4", [[[785, 2663, 75, 68], [36, 65]], PushBox.IDLE]],
   ]);
 
   animations = {
@@ -454,6 +506,116 @@ export class Ken extends Fighter {
       ["victory-3", 6],
       ["victory-4", FrameDelay.FREEZE],
     ],
+    [FighterState.JUMP_LIGHT_PUNCH]: [
+      ["jump-light-punch-1", 3],
+      ["jump-light-punch-2", 24],
+      ["jump-light-punch-1", FrameDelay.FREEZE],
+    ],
+    [FighterState.JUMP_MEDIUM_PUNCH]: [
+      ["jump-medium-punch-1", 4],
+      ["jump-medium-punch-2", 16],
+      ["jump-medium-punch-1", FrameDelay.FREEZE],
+    ],
+    [FighterState.JUMP_HEAVY_PUNCH]: [
+      ["jump-medium-punch-1", 6],
+      ["jump-medium-punch-2", 12],
+      ["jump-medium-punch-1", FrameDelay.FREEZE],
+    ],
+    [FighterState.JUMP_LIGHT_KICK]: [
+      ["jump-light-kick-1", 3],
+      ["jump-light-kick-2", 24],
+      ["jump-light-kick-1", FrameDelay.FREEZE],
+    ],
+    [FighterState.JUMP_MEDIUM_KICK]: [
+      ["jump-medium-kick-1", 4],
+      ["jump-medium-kick-2", 16],
+      ["jump-medium-kick-1", FrameDelay.FREEZE],
+    ],
+    [FighterState.JUMP_HEAVY_KICK]: [
+      ["jump-heavy-kick-1", 6],
+      ["jump-heavy-kick-2", 12],
+      ["jump-heavy-kick-3", FrameDelay.FREEZE],
+    ],
+    [FighterState.SHORYUKEN]: [
+      ["shoryuken-1", 2],
+      ["shoryuken-2", 2],
+      ["shoryuken-3", 6],
+      ["shoryuken-4", 12],
+      ["shoryuken-5", 8],
+      ["shoryuken-6", FrameDelay.FREEZE],
+    ],
+    [FighterState.TATSUMAKI]: [
+      ["tatsumaki-1", 3],
+      ["tatsumaki-2", 2],
+      ["tatsumaki-3", 2],
+      ["tatsumaki-4", 2],
+      ["tatsumaki-spin-1", 3],
+      ["tatsumaki-spin-2", 3],
+      ["tatsumaki-spin-3", 3],
+      ["tatsumaki-spin-4", 3],
+      ["tatsumaki-5", 5],
+      ["tatsumaki-6", FrameDelay.FREEZE],
+    ],
+    [FighterState.AIR_TATSUMAKI]: [
+      ["tatsumaki-3", 2],
+      ["tatsumaki-4", 2],
+      ["tatsumaki-spin-1", 3],
+      ["tatsumaki-spin-2", 3],
+      ["tatsumaki-spin-3", 3],
+      ["tatsumaki-spin-4", 3],
+    ],
+    [FighterState.SPECIAL_LAND]: [
+      ["jump-land", 10],
+      ["jump-land", FrameDelay.TRANSITION],
+    ],
+    [FighterState.THROW_FORWARD]: [
+      ["throw-1", 8],
+      ["throw-2", 6],
+      ["throw-3", 6],
+      ["throw-4", 6],
+      ["throw-5", 18],
+      ["throw-5", FrameDelay.TRANSITION],
+    ],
+    [FighterState.THROW_BACKWARD]: [
+      ["roll-throw-1", 8],
+      ["roll-1", 5],
+      ["roll-2", 5],
+      ["roll-3", 5],
+      ["roll-4", 5],
+      ["roll-throw-2", 7],
+      ["roll-throw-3", 14],
+      ["roll-throw-4", 8],
+      ["roll-throw-5", 8],
+      ["roll-throw-5", FrameDelay.TRANSITION],
+    ],
+    [FighterState.THROWN]: [
+      ["hit-stomach-2", FrameDelay.FREEZE],
+      ["hit-stomach-3", FrameDelay.FREEZE],
+      ["lying-1", FrameDelay.FREEZE],
+      ["knockdown-2", FrameDelay.FREEZE],
+      ["knockdown-1", FrameDelay.FREEZE],
+    ],
+    [FighterState.TOSSED]: [
+      ["lying-1", 6],
+      ["knockdown-2", FrameDelay.FREEZE],
+    ],
+  };
+
+  throwHolds = {
+    [FighterState.THROW_FORWARD]: [
+      { frame: 0, x: 44, y: 0, facing: -1 },
+      { frame: 1, x: 28, y: -24, facing: -1 },
+      { frame: 2, x: 2, y: -44, facing: 1 },
+      { frame: 3, x: -42, y: -38, facing: 1 },
+    ],
+    [FighterState.THROW_BACKWARD]: [
+      { frame: 0, x: 42, y: 0, facing: -1 },
+      { frame: 1, x: 22, y: -34, facing: -1, velocity: -130 },
+      { frame: 2, x: -18, y: -26, facing: 1, velocity: -130 },
+      { frame: 3, x: -34, y: -6, facing: 1, velocity: -130 },
+      { frame: 4, x: 30, y: -6, facing: -1, velocity: -130 },
+      { frame: 3, x: 2, y: -52, facing: 1 },
+    ],
   };
 
   initialVelocity = {
@@ -465,67 +627,4 @@ export class Ken extends Fighter {
     },
     jump: -420,
   };
-
-  specialMoves = [
-    {
-      state: FighterState.SPECIAL_1,
-      sequence: [
-        SpecialMoveDirection.DOWN,
-        SpecialMoveDirection.FORWARD,
-        SpecialMoveButton.ANY_PUNCH,
-      ],
-      cursor: 0,
-    },
-  ];
-
-  gravity = 1000;
-
-  fireball = { fired: false, strength: undefined };
-
-  constructor(playerId, onAttackHit, entityList) {
-    super(playerId, onAttackHit, entityList);
-
-    this.states[FighterState.SPECIAL_1] = {
-      init: this.handleHadoukenInit.bind(this),
-      update: this.handleHadoukenState.bind(this),
-      shadow: [1.6, 1, 22, 0],
-      validFrom: [
-        FighterState.IDLE,
-        FighterState.WALK_FORWARDS,
-        FighterState.IDLE_TURN,
-        FighterState.CROUCH,
-        FighterState.CROUCH_DOWN,
-        FighterState.CROUCH_UP,
-        FighterState.CROUCH_TURN,
-        FighterState.CROUCH_LIGHT_PUNCH,
-        FighterState.CROUCH_MEDIUM_PUNCH,
-        FighterState.CROUCH_HEAVY_PUNCH,
-      ],
-    };
-    this.states[FighterState.IDLE].validFrom.push(FighterState.SPECIAL_1);
-  }
-
-  handleHadoukenInit(_, strength) {
-    this.resetVelocities();
-    playSound(this.voiceHadouken);
-    this.fireball = { fired: false, strength };
-  }
-
-  handleHadoukenState(time) {
-    if (!this.fireball.fired && this.animationFrame === 3) {
-      this.fireball.fired = true;
-      this.entityList.add.call(
-        this.entityList,
-        Fireball,
-        time,
-        this,
-        this.fireball.strength
-      );
-    }
-
-    if (!this.isAnimationCompleted()) {
-      return;
-    }
-    this.changeState(FighterState.IDLE, time);
-  }
 }

@@ -3,6 +3,7 @@ import { Ken, Ryu } from "../entities/fighters/index.js";
 import { KenStage } from "../entities/stage/KenStage.js";
 import { StatusBar } from "../entities/overlays/StatusBar.js";
 import { Announcer } from "../entities/overlays/Announcer.js";
+import { ComboCounter } from "../entities/overlays/ComboCounter.js";
 import { FpsCounter } from "../entities/overlays/FpsCounter.js";
 import { STAGE_MID_POINT, STAGE_PADDING } from "../constants/stage.js";
 import { gameState, resetRoundState } from "../state/gameState.js";
@@ -102,9 +103,11 @@ export class BattleScene {
     );
     const isKo = victim.hitPoints === 0;
 
-    this.hurtTimer =
-      time.previous +
-      (isKo ? KO_FREEZE_DELAY : FIGHTER_HURT_DELAY * FRAME_TIME);
+    if (isKo) {
+      this.hurtTimer = time.previous + KO_FREEZE_DELAY;
+    } else if (strength !== FighterAttackStrength.THROW) {
+      this.hurtTimer = time.previous + FIGHTER_HURT_DELAY * FRAME_TIME;
+    }
     this.fighterDrawOrder = [victimId, attackerId]; // The attacker is drawn last, on top of the victim
     if (!position) {
       return isKo;
@@ -138,6 +141,7 @@ export class BattleScene {
     this.shadows = this.fighters.map((fighter) => new Shadow(fighter));
     this.overlays = [
       new StatusBar(),
+      new ComboCounter(this.fighters),
       new Announcer(this.match),
       new FpsCounter(),
     ];
