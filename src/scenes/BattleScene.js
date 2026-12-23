@@ -5,7 +5,6 @@ import { StatusBar } from "../entities/overlays/StatusBar.js";
 import { Announcer } from "../entities/overlays/Announcer.js";
 import { ComboCounter } from "../entities/overlays/ComboCounter.js";
 import { FpsCounter } from "../entities/overlays/FpsCounter.js";
-import { MatchOverMenu } from "../entities/overlays/MatchOverMenu.js";
 import { PauseMenu } from "../entities/overlays/PauseMenu.js";
 import { STAGE_MID_POINT, STAGE_PADDING } from "../constants/stage.js";
 import { gameState, resetRoundState } from "../state/gameState.js";
@@ -46,7 +45,7 @@ export class BattleScene {
   hurtTimer = undefined;
   fighterDrawOrder = [0, 1];
   computer = undefined;
-  menu = undefined; // The pause menu or the one after the match
+  menu = undefined; // The pause menu
 
   isPaused = false;
   lastTime = undefined; // When the fight was last updated
@@ -54,7 +53,8 @@ export class BattleScene {
   timePaused = 0; // In total (ms)
 
   // Without a difficulty, two players fight each other. The actions are for the
-  // menus: onRestart, onSelect, onSettings and onQuit
+  // pause menu: onRestart, onSelect, onSettings and onQuit. After the match,
+  // onMatchOver gets the id of the winner, or undefined after a draw
   constructor(difficulty, actions = {}) {
     this.actions = actions;
     gameState.difficulty = difficulty;
@@ -220,11 +220,6 @@ export class BattleScene {
     resumeMusic();
   };
 
-  startRematch = () => {
-    this.menu = undefined;
-    this.match.requestRematch();
-  };
-
   // The time without the pauses, so everything continues where it stopped
   getGameTime({ previous, secondsPassed }) {
     if (this.pauseTime !== undefined) {
@@ -249,11 +244,8 @@ export class BattleScene {
 
     this.updateBattle(this.getGameTime(time), ctx);
 
-    if (!this.menu && this.match.isMenuOpen()) {
-      this.menu = new MatchOverMenu({
-        ...this.actions,
-        onRematch: this.startRematch,
-      });
+    if (this.match.isFinished()) {
+      this.actions.onMatchOver?.(this.match.getMatchWinnerId());
     }
   }
 

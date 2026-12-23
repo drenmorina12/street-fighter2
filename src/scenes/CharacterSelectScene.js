@@ -17,7 +17,7 @@ import { LEFT_FIGHTER, RIGHT_FIGHTER } from "../entities/overlays/StatusBar.js";
 import { drawFrame } from "../utils/context.js";
 import { drawCenteredText, getTextWidth } from "../utils/font.js";
 import { playMenuSound } from "../utils/menuSounds.js";
-import { getSecondCostume } from "../utils/recolor.js";
+import { getSecondCostume, getSecondPortraits } from "../utils/recolor.js";
 
 const CENTER_X = SCREEN_WIDTH / 2;
 const FRAME_COLOR = "#A0A0A0";
@@ -125,7 +125,7 @@ export class CharacterSelectScene {
 
   async updatePreview(side) {
     const { edge, direction } = sideLayouts[side.id];
-    const { id, secondCostume } = roster[side.selected];
+    const { id } = roster[side.selected];
 
     side.preview = undefined;
     side.secondCostume = undefined;
@@ -145,7 +145,7 @@ export class CharacterSelectScene {
 
     const images = await Promise.all([
       getSecondCostume(fighter),
-      getSecondCostume({ image: this.sheet, secondCostume }),
+      getSecondPortraits(this.sheet, roster[side.selected]),
     ]);
     // Unless the cursor has moved on
     if (side.preview === preview) {

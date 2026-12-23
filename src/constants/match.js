@@ -33,7 +33,7 @@ export const COUNTDOWN_STEP_DURATION = 500;
 export const FIGHT_TEXT_DURATION = 800;
 export const ROUND_OVER_MIN_DURATION = 2200;
 export const RESULT_DURATION = 3500;
-export const MATCH_MENU_DELAY = 1000;
+export const MATCH_OVER_DURATION = 2000; // Then comes the win screen
 
 // The announcer says one word per file. These are the times until the next word
 export const ROUND_VOICE_DURATION = 800;

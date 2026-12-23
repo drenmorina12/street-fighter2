@@ -242,7 +242,6 @@ export class Announcer {
     this.drawText(ctx, `TIME ${bonus.time}  VITAL ${bonus.vital}`, bonusY);
   }
 
-  // The menu below it is drawn by the scene
   drawMatchOver(ctx) {
     const winnerId = this.match.getMatchWinnerId();
 

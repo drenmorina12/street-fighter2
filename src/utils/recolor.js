@@ -8,7 +8,7 @@ const toPixel = (color) =>
     ((color >> 16) & 0xff)) >>>
   0;
 
-async function recolorImage(image, colors) {
+async function recolorImage(image, colors, keptAreas) {
   const canvas = document.createElement("canvas");
   canvas.width = image.naturalWidth;
   canvas.height = image.naturalHeight;
@@ -16,6 +16,11 @@ async function recolorImage(image, colors) {
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   ctx.drawImage(image, 0, 0);
 
+  const kept = keptAreas.map(([x, y, width, height]) => ({
+    x,
+    y,
+    data: ctx.getImageData(x, y, width, height),
+  }));
   const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
   const pixels = new Uint32Array(imageData.data.buffer);
   const swaps = new Map(
@@ -28,20 +33,33 @@ async function recolorImage(image, colors) {
     }
   }
 
-  return createImageBitmap(imageData);
+  ctx.putImageData(imageData, 0, 0);
+  for (const { x, y, data } of kept) {
+    ctx.putImageData(data, x, y);
+  }
+
+  return createImageBitmap(canvas);
 }
 
-// The sprites or portraits of a fighter in their second costume, for when both
-// players pick the same one. Takes a moment, so it's only done once
-export function getSecondCostume({ image, secondCostume }) {
+// The sprites of a fighter in their second costume, for when both players pick
+// the same one. Takes a moment, so it's only done once
+export function getSecondCostume({ image, secondCostume, keptAreas = [] }) {
   if (!recoloredImages.has(image)) {
     recoloredImages.set(image, new Map());
   }
 
   const costumes = recoloredImages.get(image);
   if (!costumes.has(secondCostume)) {
-    costumes.set(secondCostume, recolorImage(image, secondCostume));
+    costumes.set(secondCostume, recolorImage(image, secondCostume, keptAreas));
   }
 
   return costumes.get(secondCostume);
 }
+
+// The same for the portraits of someone in the roster
+export const getSecondPortraits = (image, { secondCostume, keptAreas }) =>
+  getSecondCostume({
+    image,
+    secondCostume,
+    keptAreas: keptAreas?.[image.alt],
+  });

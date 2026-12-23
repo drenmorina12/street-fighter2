@@ -2,7 +2,7 @@ import {
   FINAL_ROUND,
   FADE_DURATION,
   INTRO_DURATION,
-  MATCH_MENU_DELAY,
+  MATCH_OVER_DURATION,
   MatchPhase,
   MAX_ROUNDS,
   RESULT_DURATION,
@@ -14,7 +14,7 @@ import {
 } from "../constants/match.js";
 import { HEALTH_MAX_HIT_POINTS, TIME_DELAY } from "../constants/battle.js";
 import { FighterState } from "../constants/fighter.js";
-import { gameState, resetMatchState } from "../state/gameState.js";
+import { gameState } from "../state/gameState.js";
 import { lockControls } from "./InputHandler.js";
 
 // Runs the match: round intro, fight, KO or time over, result, next round
@@ -27,14 +27,13 @@ export class Match {
   winnerId = undefined; // Winner of the last round, undefined after a draw
   bonus = undefined;
   timeTimer = 0;
-  isRematchWanted = false;
 
   phases = {
     [MatchPhase.INTRO]: this.updateIntro.bind(this),
     [MatchPhase.FIGHT]: this.updateFight.bind(this),
     [MatchPhase.ROUND_OVER]: this.updateRoundOver.bind(this),
     [MatchPhase.RESULT]: this.updateResult.bind(this),
-    [MatchPhase.MATCH_OVER]: this.updateMatchOver.bind(this),
+    [MatchPhase.MATCH_OVER]: () => {}, // The scene ends it
     [MatchPhase.FADE_OUT]: this.updateFadeOut.bind(this),
   };
 
@@ -160,31 +159,15 @@ export class Match {
     );
   }
 
-  isMenuOpen = () =>
-    this.phase === MatchPhase.MATCH_OVER && this.elapsed >= MATCH_MENU_DELAY;
-
-  requestRematch = () => {
-    this.isRematchWanted = true;
-  };
-
-  updateMatchOver(time) {
-    if (this.isRematchWanted) {
-      this.isRematchWanted = false;
-      this.setPhase(MatchPhase.FADE_OUT, time);
-    }
-  }
+  isFinished = () =>
+    this.phase === MatchPhase.MATCH_OVER && this.elapsed >= MATCH_OVER_DURATION;
 
   updateFadeOut(time) {
     if (this.elapsed < FADE_DURATION) {
       return;
     }
 
-    if (this.isMatchOver()) {
-      resetMatchState();
-    } else {
-      gameState.round += 1;
-    }
-
+    gameState.round += 1;
     this.scene.startRound();
     this.setPhase(MatchPhase.INTRO, time);
   }

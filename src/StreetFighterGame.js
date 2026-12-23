@@ -9,11 +9,13 @@ import { BattleScene } from "./scenes/BattleScene.js";
 import { CharacterSelectScene } from "./scenes/CharacterSelectScene.js";
 import { ControlsScene } from "./scenes/ControlsScene.js";
 import { CreditsScene } from "./scenes/CreditsScene.js";
+import { IntroScene } from "./scenes/IntroScene.js";
 import { MainMenuScene } from "./scenes/MainMenuScene.js";
 import { SettingsScene } from "./scenes/SettingsScene.js";
 import { VersusScene } from "./scenes/VersusScene.js";
+import { WinScene } from "./scenes/WinScene.js";
 import { gameState, resetMatchState } from "./state/gameState.js";
-import { loadSettings } from "./state/settings.js";
+import { loadSettings, settings } from "./state/settings.js";
 
 // TO-DO:
 // Fix Input history to properly store button pressed
@@ -31,7 +33,12 @@ export class StreetFighterGame {
 
   constructor() {
     loadSettings();
-    this.openMainMenu();
+
+    if (settings.showIntro) {
+      this.setScene(new IntroScene({ onDone: this.openMainMenu }));
+    } else {
+      this.openMainMenu();
+    }
   }
 
   setScene(scene) {
@@ -96,12 +103,27 @@ export class StreetFighterGame {
     this.scene.stop?.(); // Before the new one starts its music
     this.scene = undefined;
     resetMatchState(fighterIds);
+
+    const onRestart = () => this.startBattle({ fighterIds, difficulty });
+    const onSelect = () => this.openCharacterSelect(difficulty !== undefined);
+    const onQuit = this.openMainMenu;
+
     this.setScene(
       new BattleScene(difficulty, {
-        onRestart: () => this.startBattle({ fighterIds, difficulty }),
-        onSelect: () => this.openCharacterSelect(difficulty !== undefined),
+        onRestart,
+        onSelect,
         onSettings: this.openSettings,
-        onQuit: this.openMainMenu,
+        onQuit,
+        onMatchOver: (winnerId) =>
+          this.setScene(
+            new WinScene({
+              fighterIds,
+              winnerId,
+              onRematch: onRestart,
+              onSelect,
+              onQuit,
+            })
+          ),
       })
     );
   };

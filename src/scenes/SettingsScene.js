@@ -16,11 +16,6 @@ export class SettingsScene {
   constructor({ onControls, onClose }) {
     this.onClose = onClose;
 
-    const toggleFps = () => {
-      settings.showFps = !settings.showFps;
-      saveSettings();
-    };
-
     this.menu = new Menu(
       [
         this.getVolumeOption("MUSIC", "musicVolume"),
@@ -31,17 +26,27 @@ export class SettingsScene {
           onConfirm: toggleFullScreen,
           onChange: toggleFullScreen,
         },
-        {
-          text: "SHOW FPS",
-          getValue: () => getOnOff(settings.showFps),
-          onConfirm: toggleFps,
-          onChange: toggleFps,
-        },
+        this.getToggleOption("INTRO", "showIntro"),
+        this.getToggleOption("SHOW FPS", "showFps"),
         { text: "CONTROLS", getValue: () => ">", onConfirm: onControls },
         { text: "BACK", getValue: () => "", onConfirm: onClose },
       ],
-      { y: 74, lineHeight: 20, width: 236 }
+      { y: 68, lineHeight: 20, width: 236 }
     );
+  }
+
+  getToggleOption(text, name) {
+    const toggle = () => {
+      settings[name] = !settings[name];
+      saveSettings();
+    };
+
+    return {
+      text,
+      getValue: () => getOnOff(settings[name]),
+      onConfirm: toggle,
+      onChange: toggle,
+    };
   }
 
   getVolumeOption(text, name) {

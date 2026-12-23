@@ -4,7 +4,7 @@ import { roster } from "../constants/roster.js";
 import { isMenuPressed } from "../engine/MenuInput.js";
 import { LEFT_FIGHTER, RIGHT_FIGHTER } from "../entities/overlays/StatusBar.js";
 import { drawFrame } from "../utils/context.js";
-import { getSecondCostume } from "../utils/recolor.js";
+import { getSecondPortraits } from "../utils/recolor.js";
 
 const DURATION = 2200; // ms
 const BACKGROUND_COLOR = "#0000A8";
@@ -38,8 +38,7 @@ export class VersusScene {
   }
 
   async changeCostume(side) {
-    const { secondCostume } = side.fighter;
-    side.image = await getSecondCostume({ image: this.image, secondCostume });
+    side.image = await getSecondPortraits(this.image, side.fighter);
   }
 
   update(time) {

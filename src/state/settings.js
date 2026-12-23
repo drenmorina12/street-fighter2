@@ -11,6 +11,7 @@ const defaultControls = structuredClone(controls);
 export const settings = {
   musicVolume: NORMAL_VOLUME,
   soundVolume: NORMAL_VOLUME,
+  showIntro: true,
   showFps: true,
 };
 
@@ -21,6 +22,7 @@ const isBoolean = (value) => typeof value === "boolean";
 const validators = {
   musicVolume: isVolume,
   soundVolume: isVolume,
+  showIntro: isBoolean,
   showFps: isBoolean,
 };
 
