@@ -201,6 +201,8 @@ How to do each move is in the README.
 
 ### **New Characters**
 
+Voices for everyone except Zangief are already in `sounds/` (`voice-<name>-*.wav`), along with shared grunts, a hurt voice and a laugh.
+
 - [ ] E. Honda
 - [ ] Blanka
 - [ ] Guile
@@ -209,6 +211,8 @@ How to do each move is in the README.
 - [ ] Dhalsim
 
 ### **New Stages**
+
+The announcer's country names (`announcer-japan.wav` etc.) and sounds for breaking objects (`break-*.wav`) are already in `sounds/`.
 
 - [ ] Ryu's stage (Japan)
 - [ ] Guile's stage (USA)
@@ -221,4 +225,4 @@ How to do each move is in the README.
 - [ ] Particle effects
 - [ ] Improved visual effects
 - [ ] Better UI animations
-- [ ] Announcer voice and KO sounds
+- [x] Announcer voice, KO scream, crowd cheering and fall sound

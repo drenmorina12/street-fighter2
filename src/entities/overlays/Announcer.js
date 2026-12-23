@@ -1,15 +1,22 @@
 import {
+  ANNOUNCER_VOLUME,
+  CHEERING_VOLUME,
   COUNTDOWN,
   COUNTDOWN_STEP_DURATION,
   FADE_DURATION,
   FIGHT_TEXT_DURATION,
+  FINAL_VOICE_DURATION,
   MatchPhase,
+  PERFECT_VOICE_DURATION,
   REMATCH_BLINK_DURATION,
   REMATCH_DELAY,
   ROUND_TEXT_DURATION,
+  ROUND_VOICE_DURATION,
   RoundEnd,
+  YOU_VOICE_DURATION,
 } from "../../constants/match.js";
 import { SCREEN_HEIGHT, SCREEN_WIDTH } from "../../constants/game.js";
+import { playSound } from "../../engine/soundHandler.js";
 import { gameState } from "../../state/gameState.js";
 import { drawFrame } from "../../utils/context.js";
 import { drawCenteredText } from "../../utils/font.js";
@@ -21,7 +28,8 @@ const CENTER_X = SCREEN_WIDTH / 2;
 const TEXT_BAND_Y = 51;
 const TEXT_BAND_OPACITY = 0.6;
 
-// The big messages in the middle of the screen, and the fade between rounds
+// The big messages in the middle of the screen, the voice that says them, and
+// the fade between rounds
 export class Announcer {
   image = document.querySelector('img[alt="misc"]');
 
@@ -39,11 +47,110 @@ export class Announcer {
     ["3", [136, 168, 13, 19]],
   ]);
 
+  // prettier-ignore
+  voices = {
+    round: document.querySelector("audio#sound-announcer-round"),
+    final: document.querySelector("audio#sound-announcer-final"),
+    1: document.querySelector("audio#sound-announcer-1"),
+    2: document.querySelector("audio#sound-announcer-2"),
+    3: document.querySelector("audio#sound-announcer-3"),
+    fight: document.querySelector("audio#sound-announcer-fight"),
+    perfect: document.querySelector("audio#sound-announcer-perfect"),
+    you: document.querySelector("audio#sound-announcer-you"),
+    win: document.querySelector("audio#sound-announcer-win"),
+  };
+  soundCheering = document.querySelector("audio#sound-crowd-cheering");
+
+  soundPhase = undefined;
+  sounds = []; // Sounds of this phase that still have to play
+
   constructor(match) {
     this.match = match;
   }
 
-  update() {}
+  getIntroSounds() {
+    const { voices } = this;
+    const [first, second, delay] = this.match.isFinalRound()
+      ? [voices.final, voices.round, FINAL_VOICE_DURATION]
+      : [voices.round, voices[gameState.round], ROUND_VOICE_DURATION];
+
+    return [
+      { time: FADE_DURATION, sound: first },
+      { time: FADE_DURATION + delay, sound: second },
+      ...COUNTDOWN.map((number, step) => ({
+        time:
+          FADE_DURATION + ROUND_TEXT_DURATION + step * COUNTDOWN_STEP_DURATION,
+        sound: voices[number],
+      })),
+    ];
+  }
+
+  getResultSounds() {
+    const { winnerId, bonus } = this.match;
+    const sounds = [];
+
+    if (winnerId === undefined) {
+      return sounds;
+    }
+
+    if (bonus.isPerfect) {
+      sounds.push({ time: 0, sound: this.voices.perfect });
+    }
+
+    // The crowd cheers for the winner of the match
+    if (
+      this.match.isMatchOver() &&
+      winnerId === this.match.getMatchWinnerId()
+    ) {
+      sounds.push({
+        time: PERFECT_VOICE_DURATION,
+        sound: this.soundCheering,
+        volume: CHEERING_VOLUME,
+      });
+    }
+
+    return sounds;
+  }
+
+  // The sounds of a phase in order, with their time since the phase started
+  getSounds(phase) {
+    switch (phase) {
+      case MatchPhase.INTRO:
+        return this.getIntroSounds();
+      case MatchPhase.FIGHT:
+        return [{ time: 0, sound: this.voices.fight }];
+      case MatchPhase.RESULT:
+        return this.getResultSounds();
+      case MatchPhase.MATCH_OVER:
+        if (this.match.getMatchWinnerId() === undefined) return [];
+        return [
+          { time: 0, sound: this.voices.you },
+          { time: YOU_VOICE_DURATION, sound: this.voices.win },
+        ];
+      default:
+        return [];
+    }
+  }
+
+  update() {
+    const { phase, elapsed } = this.match;
+
+    if (phase !== this.soundPhase) {
+      this.soundPhase = phase;
+      this.sounds = this.getSounds(phase);
+    }
+
+    // Several can be due at once if the browser tab was hidden for a while.
+    // Only the last one still fits what is on the screen
+    let next;
+    while (this.sounds.length > 0 && this.sounds[0].time <= elapsed) {
+      next = this.sounds.shift();
+    }
+
+    if (next) {
+      playSound(next.sound, next.volume ?? ANNOUNCER_VOLUME);
+    }
+  }
 
   drawFrame(ctx, frameKey, centerX, y, scale = 1) {
     const frame = this.frames.get(frameKey);

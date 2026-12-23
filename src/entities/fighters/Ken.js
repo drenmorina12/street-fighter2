@@ -12,6 +12,7 @@ export class Ken extends Shoto {
   voiceHadouken = document.querySelector("audio#sound-ken-voice-hadouken");
   voiceShoryuken = document.querySelector("audio#sound-ken-voice-shoryuken");
   voiceTatsumaki = document.querySelector("audio#sound-ken-voice-tatsumaki");
+  voiceKo = document.querySelector("audio#sound-ken-voice-ko");
 
   // prettier-ignore
   frames = new Map([

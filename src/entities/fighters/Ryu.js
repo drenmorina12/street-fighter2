@@ -12,6 +12,7 @@ export class Ryu extends Shoto {
   voiceHadouken = document.querySelector("audio#sound-ryu-voice-hadouken");
   voiceShoryuken = document.querySelector("audio#sound-ryu-voice-shoryuken");
   voiceTatsumaki = document.querySelector("audio#sound-ryu-voice-tatsumaki");
+  voiceKo = document.querySelector("audio#sound-ryu-voice-ko");
 
   // prettier-ignore
   frames = new Map([

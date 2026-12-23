@@ -16,6 +16,8 @@ import {
   BLOCK_ATTACK_DISTANCE,
   BLOCK_FIREBALL_DISTANCE,
   BLOCK_SOUND_VOLUME,
+  FALL_SOUND_VOLUME,
+  LOUD_VOICE_VOLUME,
   blockValidFrom,
   crouchAttackStates,
   crouchAttackValidFrom,
@@ -573,6 +575,7 @@ export class Fighter {
 
   soundBlock = document.querySelector("audio#sound-fighter-block");
   soundLand = document.querySelector("audio#sound-fighter-land");
+  soundFall = document.querySelector("audio#sound-fighter-fall");
 
   constructor(playerId, onAttackHit, entityList) {
     this.playerId = playerId;
@@ -868,7 +871,7 @@ export class Fighter {
   handleLyingInit() {
     this.resetVelocities();
     this.hurtBy = undefined;
-    playSound(this.soundLand);
+    playSound(this.soundFall, FALL_SOUND_VOLUME);
   }
 
   handleThrowInit(time, camera) {
@@ -902,14 +905,22 @@ export class Fighter {
 
     // A throw that ends after the round is over does no damage
     if (!this.isInvincible) {
-      this.isKo = this.onAttackHit(
-        time,
-        this.opponent.playerId,
-        this.playerId,
-        undefined,
-        FighterAttackStrength.THROW,
-        false
-      );
+      this.takeDamage(time, undefined, FighterAttackStrength.THROW, false);
+    }
+  }
+
+  takeDamage(time, hitPosition, attackStrength, isBlocked) {
+    this.isKo = this.onAttackHit(
+      time,
+      this.opponent.playerId,
+      this.playerId,
+      hitPosition,
+      attackStrength,
+      isBlocked
+    );
+
+    if (this.isKo) {
+      playSound(this.voiceKo, LOUD_VOICE_VOLUME);
     }
   }
 
@@ -1373,14 +1384,7 @@ export class Fighter {
     } else {
       playSound(this.soundHits[attackStrength][attackType]);
     }
-    this.isKo = this.onAttackHit(
-      time,
-      this.opponent.playerId,
-      this.playerId,
-      hitPosition,
-      attackStrength,
-      isBlocked
-    );
+    this.takeDamage(time, hitPosition, attackStrength, isBlocked);
 
     if (isBlocked) {
       this.changeState(

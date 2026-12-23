@@ -27,7 +27,7 @@ export const KO_FREEZE_DELAY = 45 * FRAME_TIME;
 
 // Durations in milliseconds
 export const FADE_DURATION = 400;
-export const ROUND_TEXT_DURATION = 1000;
+export const ROUND_TEXT_DURATION = 1500; // Long enough to say "Final round"
 export const COUNTDOWN = [3, 2, 1]; // Empty this to go straight to "FIGHT!"
 export const COUNTDOWN_STEP_DURATION = 500;
 export const FIGHT_TEXT_DURATION = 800;
@@ -35,6 +35,15 @@ export const ROUND_OVER_MIN_DURATION = 2200;
 export const RESULT_DURATION = 3500;
 export const REMATCH_DELAY = 1000;
 export const REMATCH_BLINK_DURATION = 500;
+
+// The announcer says one word per file. These are the times until the next word
+export const ROUND_VOICE_DURATION = 800;
+export const FINAL_VOICE_DURATION = 700;
+export const YOU_VOICE_DURATION = 500;
+export const PERFECT_VOICE_DURATION = 500;
+
+export const ANNOUNCER_VOLUME = 0.07;
+export const CHEERING_VOLUME = 0.05;
 
 export const INTRO_DURATION =
   FADE_DURATION +

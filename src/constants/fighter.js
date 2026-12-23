@@ -82,7 +82,10 @@ export const BLOCK_DAMAGE_MULTIPLIER = 0.25;
 export const BLOCK_SCORE_MULTIPLIER = 0.5;
 export const BLOCK_ATTACK_DISTANCE = 130; // Just past the longest attack
 export const BLOCK_FIREBALL_DISTANCE = 120;
-export const BLOCK_SOUND_VOLUME = 0.05; // The file is twice as loud as the others
+
+// These files are twice as loud as the other effects
+export const BLOCK_SOUND_VOLUME = 0.05;
+export const FALL_SOUND_VOLUME = 0.05;
 
 // Frames of block-stun, counted after the hit freeze (FIGHTER_HURT_DELAY)
 export const BLOCK_STUN_DURATION = {
@@ -172,7 +175,7 @@ export const THROW_VELOCITY = {
   [FighterState.THROW_BACKWARD]: { x: -190, y: -260 },
 };
 
-// The Shoryuken and Tatsumaki voice files are louder than the Hadouken one
+// The other voice files are louder than the Hadouken one
 export const LOUD_VOICE_VOLUME = 0.07;
 
 // Special moves: how far they go depends on the button
