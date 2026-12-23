@@ -15,6 +15,8 @@ This is a browser-based 2D fighting game inspired by Street Fighter II. The game
 - ✅ Crouching, with six crouch attacks
 - ✅ High and low blocking (hold back)
 - ✅ One player against the computer (easy, medium or hard), or two players
+- ✅ Main menu, character select, pause menu and settings
+- ✅ Same fighter on both sides, with a second costume colour
 - ✅ Best of three matches with KOs, a timer, victory poses and rematches
 - ✅ Special moves: **Hadouken**, **Shoryuken** and **Tatsumaki**
 - ✅ Throws
@@ -36,11 +38,12 @@ npm install     # first time only
 npm run dev     # starts the game and opens it in your browser
 ```
 
-Then pick a mode in the menu with up and down, and press Enter or any attack. The page reloads when you save a file.
+The page reloads when you save a file.
 
-- **1 player:** you play Ken, on the left. The computer plays Ryu.
-- **2 players:** one plays Ken, the other one Ryu.
-- **Esc** goes back to the menu at any time.
+- **In the menus:** move with the arrow keys or your own keys, confirm with Enter or any attack, go back with Esc.
+- **1 player:** pick your fighter, then the computer's, then how good it is. You play on the left.
+- **2 players:** both pick at the same time. Player 1 (left) confirms with Space or an attack, player 2 (right) with Enter or an attack.
+- **Esc** pauses a match. Going to another window does too.
 
 To make a version you can publish:
 
@@ -53,13 +56,14 @@ npm run preview # plays the built version locally
 
 ## ⌨️ Controls
 
-|                               | Ken (starts left) | Ryu (starts right) | Controller (Xbox)     |
+|                               | Player 1 (left)   | Player 2 (right)   | Controller (Xbox)     |
 | ----------------------------- | ----------------- | ------------------ | --------------------- |
 | Move, jump, crouch            | A D, W, S         | ← →, ↑, ↓          | D-pad or left stick   |
 | Light / medium / heavy punch  | T / Y / U         | I / O / P          | X / Y / RB            |
 | Light / medium / heavy kick   | G / H / J         | K / L / ;          | A / B / LB            |
+| Pause                         | Esc               | Esc                | Start                 |
 
-The keys go by their position on a US keyboard. With two players, the first controller plays Ryu and the second one Ken. In a one player match, the first controller plays Ken.
+The keys go by their position on a US keyboard. The first controller is player 1, the second one player 2. Change any of these in the game under **Settings > Controls**.
 
 ---
 
@@ -95,11 +99,9 @@ You have 0.3 seconds for each step. For the Hadouken and Tatsumaki you can keep 
 ## 🎮 Customization
 
 ### 🔧 Change Key Bindings  
-You can update keyboard or controller mappings by editing:
+Use **Settings > Controls** in the game. Your browser remembers them, along with the volume.
 
-**File:** `src/config/controls.js`  
-Search for `Player 1` or `Player 2` to locate their respective bindings.  
-Modify keys or buttons as needed to match your preferences.
+To change the defaults for everyone, edit `src/config/controls.js`.
 
 ### 🟥 Toggle Hitbox Debug Mode  
 To display hitboxes for debugging purposes:
@@ -117,10 +119,9 @@ Change `difficultySettings` for one level, or `tactics` for all of them.
 
 Planned features:
 
-- Intro screen with character selection
-- Settings page for bindings, volume, etc.
 - Add more fighters
-- Responsive design and polish
+- Add more stages, and a stage select
+- Effects and polish
 
 ---
 

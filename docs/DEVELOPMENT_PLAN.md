@@ -45,31 +45,15 @@ Rounds, KOs, time over, draws, knockdowns, result screens and rematches. `src/en
 - **Reactions** can replace the current action. They only look at `view`, which shows what the opponent did one reaction time ago.
 - **Difficulty** only changes numbers, all in `src/constants/computer.js`. The logic is the same for every level.
 - **To add a move:** write a generator method, then add it to `tactics` with its range and weight.
-- **The menu** is `src/scenes/StartScene.js`. `StreetFighterGame.js` switches between it and the battle.
 
-### **M6: Real Game** ⏳ Next
+### **M6: Real Game** ✅ Done
 
-1. **Pause Menu** (1 day)
-
-   - Easiest - just an overlay
-   - Test with existing battle scene
-
-2. **Character Select** (2-3 days)
-
-   - Create new scene: `CharacterSelectScene.js`
-   - Grid of portraits
-   - Cursor navigation
-   - Pass selected characters to BattleScene
-
-3. **Main Menu** (1 day)
-
-   - Simple scene with buttons
-   - Navigate to other scenes
-
-4. **Settings Menu** (2 days)
-   - Volume sliders
-   - Control remapping UI
-   - Save to localStorage
+- **Scenes** are in `src/scenes/`, and `StreetFighterGame.js` switches between them. Settings open on top of the scene before them, so a paused match can continue.
+- **Menu input** goes through `isMenuPressed` in `src/engine/MenuInput.js`, not through the fighters' controls. A press counts for one frame, so a held button can't confirm the next menu too.
+- **Lists of options** use `src/entities/overlays/Menu.js`.
+- **Pausing:** `BattleScene.getGameTime` leaves out the time in the pause menu. Everything in a fight has to use the time it gets in `update`, never the real clock.
+- **Settings** are in `src/state/settings.js` and saved in the browser. Only changed controls are saved, so new defaults still reach everyone.
+- **To add a fighter:** add the class to `src/entities/fighters/index.js`, with a `portrait`, a `face` and a `secondCostume`.
 
 ### **After M6: More Content**
 
@@ -119,13 +103,13 @@ src/
 
   scenes/
     BattleScene.js        # Main gameplay
-    CharacterSelectScene.js  # To be created
-    StartScene.js         # Simple start menu, M6 replaces it
-    MainMenuScene.js      # To be created
+    MainMenuScene.js, CharacterSelectScene.js
+    SettingsScene.js, ControlsScene.js, CreditsScene.js
 
   engine/
     ComputerPlayer.js     # The computer opponent
     InputHandler.js       # Keyboard, gamepads and the computer's controls
+    MenuInput.js          # The same for the menus
 
   constants/
     computer.js           # Difficulty levels and tactics
@@ -217,6 +201,6 @@ src/
 
 ## 🎯 Current Status
 
-**Done:** M1 (Solid base), M2 (Full ground game), M3 (Complete match), M4 (Full movesets), M5 (Single player)  
-**Next:** M6 (Real game)  
+**Done:** M1 (Solid base), M2 (Full ground game), M3 (Complete match), M4 (Full movesets), M5 (Single player), M6 (Real game)  
+**Next:** New characters and stages  
 **See:** `PROJECT_ROADMAP.md`

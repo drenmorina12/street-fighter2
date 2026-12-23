@@ -1,7 +1,7 @@
 # Street Fighter 2 Clone - Project Roadmap
 
 **Last Updated:** December 23, 2026  
-**Status:** M1 to M5 done, M6 next
+**Status:** M1 to M6 done, new characters and stages next
 
 ---
 
@@ -14,7 +14,7 @@
 | **M3: Complete match**   | A best of three plays from "FIGHT" to a winner. First version worth sharing        | ✅ Done |
 | **M4: Full movesets**    | Jump attacks, Shoryuken, Tatsumaki, throws and combos work for both fighters       | ✅ Done |
 | **M5: Single player**    | You can play a full match against the computer                                     | ✅ Done |
-| **M6: Real game**        | Menus, character select and settings work                                          | ⏳ Next |
+| **M6: Real game**        | Menus, character select and settings work                                          | ✅ Done |
 
 New characters, stages and extra effects come after M6.
 
@@ -174,39 +174,43 @@ How to do each move is in the README.
 
 ---
 
-## 🎨 M6: Real Game
+## ✅ M6: Real Game
 
 ### **Main Menu**
 
-Replaces the simple start menu from M5, which already has both modes.
-
-- [ ] VS Mode (2 players)
-- [ ] Arcade Mode (vs CPU)
-- [ ] Settings
-- [ ] Credits
+- [x] 2 players
+- [x] 1 player (one match against the computer)
+- [x] Settings
+- [x] Credits
 
 ### **Character Select Screen**
 
-- [ ] Character grid with portraits
-- [ ] P1/P2 cursor navigation
-- [ ] Character preview animations
-- [ ] Stage selection
-- [ ] Difficulty selection (vs CPU)
+- [x] Faces to pick from, with a big portrait
+- [x] P1/P2 cursor navigation
+- [x] Character preview animations
+- [x] Difficulty selection (vs CPU)
+- [x] Same fighter on both sides, the right one in a second costume
+
+Stage selection comes with the second stage, see below.
 
 ### **Pause Menu**
 
-- [ ] Pause overlay (freeze game)
-- [ ] Resume option
-- [ ] Restart match
-- [ ] Return to character select
-- [ ] Quit to main menu
+- [x] Pause overlay (freeze game), also when the window loses focus
+- [x] Resume option
+- [x] Restart match
+- [x] Return to character select
+- [x] Settings
+- [x] Quit to main menu
+- [x] The same choices after a match, with a rematch
 
 ### **Settings Menu**
 
-- [ ] Volume controls (music, SFX)
-- [ ] Control remapping
-- [ ] Screen settings
-- [ ] Save/load settings
+- [x] Volume controls (music, sounds)
+- [x] Control remapping, for both keyboards and the gamepads
+- [x] Screen settings (full screen, FPS counter)
+- [x] Save/load settings
+
+**Known limit:** the first gamepad is player 1 now, on the left. Before M6 it was the fighter on the right.
 
 ---
 
@@ -227,6 +231,7 @@ Voices for everyone except Zangief are already in `sounds/` (`voice-<name>-*.wav
 
 The announcer's country names (`announcer-japan.wav` etc.) and sounds for breaking objects (`break-*.wav`) are already in `sounds/`.
 
+- [ ] Stage selection in the character select
 - [ ] Ryu's stage (Japan)
 - [ ] Guile's stage (USA)
 - [ ] Blanka's stage (Brazil)
