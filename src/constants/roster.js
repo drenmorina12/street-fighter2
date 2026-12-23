@@ -2,11 +2,15 @@ import { FighterId } from "./fighter.js";
 
 export const ROSTER_COLUMNS = 4;
 
-// Everyone on the character select, in the order of its grid. The ones without
-// a class in entities/fighters can't be picked yet.
-// - name, portrait: in character-select-world-warrior.png
+// Everyone on the character select, in the order of its grid. If the last row
+// isn't full, it goes in the middle. The ones without a class in
+// entities/fighters can't be picked yet.
+// - tag: the name next to the health bar, in misc.png
+// - face, name, portrait: in character-select-world-warrior.png
 // - versusName, versusPortrait: in champion-edition.png
 // - winPortrait, beatenPortraits: in portraits-world-warrior.png
+// - menuImage: the name of an image that has all of the above instead, for
+//   someone who isn't in those
 // - secondCostume: the colors of all portraits when the opponent is the same
 //   fighter, they match the second costume of the sprites
 // - keptAreas: faces in each image where the colors stay the same, for eyes,
@@ -15,6 +19,8 @@ export const ROSTER_COLUMNS = 4;
 export const roster = [
   {
     id: FighterId.RYU,
+    tag: [16, 56, 28, 9],
+    face: [158, 573, 32, 32],
     name: [40, 254, 47, 15],
     portrait: [15, 153, 96, 96],
     versusName: [423, 37, 47, 15],
@@ -51,6 +57,8 @@ export const roster = [
   },
   {
     id: "E.Honda",
+    tag: [240, 56, 64, 9],
+    face: [190, 573, 32, 32],
     name: [121, 254, 95, 15],
     portrait: [121, 153, 96, 96],
     versusName: [536, 37, 95, 15],
@@ -65,6 +73,8 @@ export const roster = [
   },
   {
     id: "Blanka",
+    tag: [56, 56, 57, 9],
+    face: [222, 573, 32, 32],
     name: [226, 254, 96, 15],
     portrait: [226, 153, 96, 96],
     versusName: [398, 54, 96, 15],
@@ -79,6 +89,8 @@ export const roster = [
   },
   {
     id: FighterId.GUILE,
+    tag: [88, 72, 42, 9],
+    face: [254, 573, 32, 32],
     name: [343, 254, 74, 15],
     portrait: [332, 153, 96, 96],
     versusName: [544, 54, 74, 15],
@@ -101,6 +113,8 @@ export const roster = [
   },
   {
     id: FighterId.KEN,
+    tag: [128, 56, 30, 9],
+    face: [158, 605, 32, 32],
     name: [38, 380, 50, 15],
     portrait: [15, 279, 96, 96],
     versusName: [423, 71, 50, 15],
@@ -129,6 +143,8 @@ export const roster = [
   },
   {
     id: "Chun Li",
+    tag: [168, 56, 61, 9],
+    face: [190, 605, 32, 32],
     name: [121, 380, 95, 15],
     portrait: [121, 279, 96, 96],
     versusName: [536, 71, 95, 15],
@@ -143,6 +159,8 @@ export const roster = [
   },
   {
     id: "Zangief",
+    tag: [16, 72, 62, 9],
+    face: [222, 605, 32, 32],
     name: [227, 380, 95, 15],
     portrait: [227, 279, 96, 96],
     versusName: [401, 88, 95, 15],
@@ -157,6 +175,8 @@ export const roster = [
   },
   {
     id: "Dhalsim",
+    tag: [144, 72, 65, 9],
+    face: [254, 605, 32, 32],
     name: [333, 380, 95, 15],
     portrait: [333, 279, 96, 96],
     versusName: [530, 88, 95, 15],
@@ -169,4 +189,36 @@ export const roster = [
     ],
     winQuote: ["I WILL MEDITATE", "AND THEN DESTROY YOU."],
   },
+  {
+    id: FighterId.CAMMY,
+    menuImage: "cammy-menu",
+    tag: [164, 108, 52, 9],
+    face: [290, 108, 32, 32],
+    name: [0, 108, 79, 15],
+    portrait: [5, 2, 96, 96],
+    versusName: [82, 108, 79, 15],
+    versusPortrait: [0, 2, 106, 104],
+    winPortrait: [0, 2, 106, 104],
+    beatenPortraits: [
+      [108, 2, 106, 104],
+      [216, 0, 101, 106],
+    ],
+    winQuote: ["YOU MUST ENJOY BEING BEAT,", "LET ME REMODEL YOUR FACE."],
+    secondCostume: [
+      [0xa0c080, 0x70c0e0],
+      [0x80a060, 0x40a0d0],
+      [0x608040, 0x3080b0],
+      [0x406020, 0x106090],
+      [0xf04000, 0xf00000],
+      [0x602000, 0x700000],
+      [0xf0e0c0, 0xf0f0c0],
+      [0xe0b070, 0xe0b060],
+      [0xd09060, 0xe09030],
+      [0xb06030, 0xc07020],
+      [0x804000, 0xa04010],
+    ],
+  },
 ];
+
+export const getRosterFighter = (fighterId) =>
+  roster.find(({ id }) => id === fighterId);

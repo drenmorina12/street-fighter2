@@ -81,7 +81,7 @@ export class Fireball {
   getHitBox = () => this.frames.get(this.getFrameKey())[1];
 
   hasCollidedWithOpponent(hitBox) {
-    if (!this.fighter.opponent.canBeHit()) {
+    if (!this.fighter.opponent.canBeHitByFireball()) {
       return;
     }
 

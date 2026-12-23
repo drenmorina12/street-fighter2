@@ -105,6 +105,7 @@ const normalAttackStates = [
 export class Fighter {
   frames = new Map();
   image = new Image();
+  facesLeft = false; // On the sheet. A frame can say otherwise with isMirrored
 
   animations = {};
   animationFrame = 0;
@@ -182,6 +183,8 @@ export class Fighter {
         FighterState.THROW_FORWARD,
         FighterState.THROW_BACKWARD,
         FighterState.SPECIAL_1,
+        FighterState.SPIRAL_ARROW,
+        FighterState.SPIN_KNUCKLE,
         FighterState.SPECIAL_LAND,
       ],
     },
@@ -491,6 +494,7 @@ export class Fighter {
         FighterState.TATSUMAKI,
         FighterState.AIR_TATSUMAKI,
         FighterState.FLASH_KICK,
+        FighterState.CANNON_SPIKE,
       ],
     },
     [FighterState.KNOCKDOWN]: {
@@ -633,6 +637,11 @@ export class Fighter {
 
   canBeHit = () =>
     !this.isInvincible && !invincibleStates.includes(this.currentState);
+
+  // Some moves go through fireballs
+  canBeHitByFireball() {
+    return this.canBeHit();
+  }
 
   // True once the fighter has nothing left to do after a round ends
   isSettled() {
@@ -1753,10 +1762,14 @@ export class Fighter {
 
   draw(ctx, camera) {
     const [frameKey] = this.animations[this.currentState][this.animationFrame];
-    const [[[x, y, width, height], [originX, originY], isMirrored = false]] =
-      this.frames.get(frameKey);
+    const [
+      [
+        [x, y, width, height],
+        [originX, originY],
+        isMirrored = this.facesLeft,
+      ],
+    ] = this.frames.get(frameKey);
 
-    // Some sprites are drawn facing left on the sheet
     const drawDirection = isMirrored ? -this.direction : this.direction;
     const drawOriginX = isMirrored ? width - originX : originX;
 

@@ -1,9 +1,10 @@
 import { SCREEN_WIDTH } from "../constants/game.js";
-import { roster } from "../constants/roster.js";
+import { getRosterFighter } from "../constants/roster.js";
 import { Menu } from "../entities/overlays/Menu.js";
 import { LEFT_FIGHTER, RIGHT_FIGHTER } from "../entities/overlays/StatusBar.js";
 import { drawFrame } from "../utils/context.js";
 import { drawCenteredText } from "../utils/font.js";
+import { getMenuImage } from "../utils/menuImage.js";
 import { getSecondPortraits } from "../utils/recolor.js";
 
 const CENTER_X = SCREEN_WIDTH / 2;
@@ -34,12 +35,16 @@ export class WinScene {
   elapsed = 0;
 
   constructor({ fighterIds, winnerId, onRematch, onSelect, onQuit }) {
-    this.sides = fighterIds.map((fighterId, id) => ({
-      id,
-      fighter: roster.find(({ id }) => id === fighterId),
-      isWinner: id === winnerId,
-      image: this.portraits,
-    }));
+    this.sides = fighterIds.map((fighterId, id) => {
+      const fighter = getRosterFighter(fighterId);
+
+      return {
+        id,
+        fighter,
+        isWinner: id === winnerId,
+        image: getMenuImage(fighter, this.portraits),
+      };
+    });
     this.quote = this.sides[winnerId]?.fighter.winQuote ?? DRAW_QUOTE;
 
     this.menu = new Menu(
@@ -58,7 +63,7 @@ export class WinScene {
   }
 
   async changeCostume(side) {
-    side.image = await getSecondPortraits(this.portraits, side.fighter);
+    side.image = await getSecondPortraits(side.image, side.fighter);
   }
 
   isMenuOpen = () => this.elapsed >= MENU_DELAY;
@@ -100,7 +105,7 @@ export class WinScene {
     );
     drawFrame(
       ctx,
-      this.names,
+      getMenuImage(side.fighter, this.names),
       name,
       Math.floor(centerX - name[2] / 2),
       NAME_Y

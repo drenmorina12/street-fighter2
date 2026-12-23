@@ -16,6 +16,7 @@ export const FighterId = {
   KEN: "Ken",
   RYU: "Ryu",
   GUILE: "Guile",
+  CAMMY: "Cammy",
 };
 
 export const FighterAttackType = {
@@ -164,6 +165,9 @@ export const FighterState = {
   TATSUMAKI: "tatsumaki",
   AIR_TATSUMAKI: "airTatsumaki",
   FLASH_KICK: "flashKick",
+  SPIRAL_ARROW: "spiralArrow",
+  CANNON_SPIKE: "cannonSpike",
+  SPIN_KNUCKLE: "spinKnuckle",
   SPECIAL_LAND: "specialLand",
   THROW_FORWARD: "throwForward",
   THROW_BACKWARD: "throwBackward",
@@ -213,6 +217,26 @@ export const AIR_TATSUMAKI_BOOST = {
   [Control.LIGHT_KICK]: 1,
   [Control.MEDIUM_KICK]: 1.2,
   [Control.HEAVY_KICK]: 1.4,
+};
+
+export const CANNON_SPIKE_VELOCITY = {
+  [Control.LIGHT_KICK]: { x: 50, y: -300 },
+  [Control.MEDIUM_KICK]: { x: 70, y: -360 },
+  [Control.HEAVY_KICK]: { x: 90, y: -410 },
+};
+
+export const SPIRAL_ARROW_VELOCITY = 300;
+export const SPIRAL_ARROW_SPINS = {
+  [Control.LIGHT_KICK]: 3,
+  [Control.MEDIUM_KICK]: 5,
+  [Control.HEAVY_KICK]: 7,
+};
+
+export const SPIN_KNUCKLE_VELOCITY = 200;
+export const SPIN_KNUCKLE_SPINS = {
+  [Control.LIGHT_PUNCH]: 2,
+  [Control.MEDIUM_PUNCH]: 3,
+  [Control.HEAVY_PUNCH]: 4,
 };
 
 export const FrameDelay = {
@@ -382,6 +406,8 @@ export const throwableStates = [
   FighterState.BLOCK_STAND,
   FighterState.BLOCK_CROUCH,
   FighterState.SPECIAL_1,
+  FighterState.SPIRAL_ARROW,
+  FighterState.SPIN_KNUCKLE,
   FighterState.SPECIAL_LAND,
   ...standingAttackStates,
   ...crouchAttackStates,
@@ -448,6 +474,9 @@ export const hurtStateValidFrom = [
   FighterState.TATSUMAKI,
   FighterState.AIR_TATSUMAKI,
   FighterState.FLASH_KICK,
+  FighterState.SPIRAL_ARROW,
+  FighterState.CANNON_SPIKE,
+  FighterState.SPIN_KNUCKLE,
   FighterState.SPECIAL_LAND,
   ...standingAttackStates,
   ...crouchAttackStates,

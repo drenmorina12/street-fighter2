@@ -7,9 +7,11 @@ import {
   TIME_FLASH_DELAY,
   TIME_FRAME_KEYS,
 } from "../../constants/battle.js";
+import { getRosterFighter } from "../../constants/roster.js";
 import { gameState } from "../../state/gameState.js";
 import { drawFrame } from "../../utils/context.js";
 import { drawText } from "../../utils/font.js";
+import { getMenuImage } from "../../utils/menuImage.js";
 import { FPS } from "../../constants/game.js";
 
 // Fighter 1 starts on the left of the screen, fighter 0 on the right
@@ -68,16 +70,11 @@ export class StatusBar {
     [`${TIME_FRAME_KEYS[1]}-7`, [128, 192, 14, 16]],
     [`${TIME_FRAME_KEYS[1]}-8`, [144, 192, 14, 16]],  
     [`${TIME_FRAME_KEYS[1]}-9`, [160, 192, 14, 16]], 
-    
-    // Name Tags
-    ["tag-ken", [128, 56, 30, 9]],
-    ["tag-ryu", [16, 56, 28, 9]],
-    ["tag-guile", [88, 72, 42, 9]],
   ]);
 
   constructor() {
     this.image = document.querySelector('img[alt="misc"]');
-    this.names = gameState.fighters.map(({ id }) => `tag-${id.toLowerCase()}`);
+    this.fighters = gameState.fighters.map(({ id }) => getRosterFighter(id));
   }
 
   updateTime(time) {
@@ -160,11 +157,13 @@ export class StatusBar {
   }
 
   drawNameTags(ctx) {
-    this.drawFrame(ctx, this.names[LEFT_FIGHTER], 32, 33);
+    for (const [id, fighter] of this.fighters.entries()) {
+      const image = getMenuImage(fighter, this.image);
+      const [, , width] = fighter.tag;
+      const x = id === LEFT_FIGHTER ? 32 : HEALTH_BARS_END - width;
 
-    const rightName = this.names[RIGHT_FIGHTER];
-    const [, , width] = this.frames.get(rightName);
-    this.drawFrame(ctx, rightName, HEALTH_BARS_END - width, 33);
+      drawFrame(ctx, image, fighter.tag, x, 33);
+    }
   }
 
   // One icon per round won, from the timer outwards

@@ -40,17 +40,19 @@ export class FighterPreview {
   }
 
   draw(ctx) {
-    const { animations, frames } = this.fighter;
+    const { animations, frames, facesLeft } = this.fighter;
     const [frameKey] = animations[this.state][this.animationFrame];
-    const [[frame, [originX, originY]]] = frames.get(frameKey);
+    const [[frame, [originX, originY], isMirrored = facesLeft]] =
+      frames.get(frameKey);
+    const drawOriginX = isMirrored ? originX - frame[2] : originX;
 
     drawFrame(
       ctx,
       this.image,
       frame,
-      this.x - originX * this.direction,
+      this.x - drawOriginX * this.direction,
       this.floorY - originY,
-      this.direction
+      isMirrored ? -this.direction : this.direction
     );
   }
 }

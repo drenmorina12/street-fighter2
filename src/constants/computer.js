@@ -25,8 +25,8 @@ export const TacticKind = {
 //   someone who walks in (0 to 1)
 // - adapts: how much more often it jumps for each fireball in a row
 // - weights: multiplies the weight of the tactics below, by kind
-// - hasStrongCombos: ends its combos in a Shoryuken or a Flash Kick if it is
-//   close enough
+// - hasStrongCombos: ends its combos in a rising attack, such as the Shoryuken,
+//   if it is close enough
 export const difficultySettings = {
   [Difficulty.EASY]: {
     reactionTime: 500,
@@ -111,6 +111,20 @@ export const guileTactics = [
   { action: "retreat", weight: 1.5, range: [0, 140], isPassive: true },
 ];
 
+// Cammy has no fireball, so she has to get close
+export const cammyTactics = [
+  { action: "walkIn", weight: 5, range: [90, Infinity], isAnswerToFireballs: true },
+  { action: "spiralArrow", weight: 1, range: [120, 270], kind: TacticKind.SPECIAL },
+  { action: "spinKnuckle", weight: 1, range: [100, 200], kind: TacticKind.SPECIAL },
+  { action: "jumpIn", weight: 2.5, range: [130, 210] },
+  { action: "poke", weight: 5, range: [0, 108] },
+  { action: "sweep", weight: 2, range: [0, 96] },
+  { action: "combo", weight: 2.5, range: [0, 95], kind: TacticKind.COMBO },
+  { action: "throwOpponent", weight: 2, range: [0, 80], kind: TacticKind.THROW },
+  { action: "guard", weight: 2, range: [0, 160], kind: TacticKind.GUARD, isPassive: true },
+  { action: "retreat", weight: 1, range: [0, 140], isPassive: true },
+];
+
 // How far ahead or behind on health it has to be to play safer or bolder
 export const HEALTH_LEAD = 40;
 export const PASSIVE_WEIGHT = { ahead: 1.5, behind: 0.5 };
@@ -148,6 +162,28 @@ export const guilePokes = [
   { button: Control.HEAVY_KICK, isLow: false, reach: 105 },
 ];
 
+export const cammyPokes = [
+  { button: Control.MEDIUM_KICK, isLow: false, reach: 72 },
+  { button: Control.MEDIUM_PUNCH, isLow: false, reach: 80 },
+  { button: Control.LIGHT_PUNCH, isLow: true, reach: 82 },
+  { button: Control.LIGHT_PUNCH, isLow: false, reach: 84 },
+  { button: Control.LIGHT_KICK, isLow: true, reach: 86 },
+  { button: Control.MEDIUM_PUNCH, isLow: true, reach: 88 },
+  { button: Control.MEDIUM_KICK, isLow: true, reach: 100 },
+  { button: Control.HEAVY_PUNCH, isLow: false, reach: 108 },
+];
+
+// Up to where the Spiral Arrow hits, from light to heavy
+export const SPIRAL_ARROW_REACH = [170, 230, Infinity];
+// From here it still arrives in time to hit back after a miss
+export const SPIRAL_ARROW_PUNISH_RANGE = [100, 230];
+
+// Cammy often stops just out of reach on her way in. A kick meant to stop her
+// misses, and she can hit back
+export const BAIT_DISTANCE = 125;
+export const BAIT_CHANCE = 0.6;
+export const BAIT_TIME = [150, 400];
+
 // Distances
 export const SWEEP_REACH = 88;
 export const COMBO_REACH = 62; // From further away, the second hit is too late
@@ -170,6 +206,10 @@ export const FIREBALL_JUMPS = [
   { isForward: false, speed: 0, earliest: 340, latest: 180 },
 ];
 export const FIREBALL_CONTACT_DISTANCE = 35;
+
+// Cammy can spin through a fireball instead, starting when it is this close (ms)
+export const SPIN_THROUGH_TIME = 170;
+export const SPIN_THROUGH_CHANCE = 0.6;
 export const MAX_FIREBALL_JUMP_CHANCE = 0.85;
 export const FIREBALL_ANSWER_RANGE = [130, 250];
 

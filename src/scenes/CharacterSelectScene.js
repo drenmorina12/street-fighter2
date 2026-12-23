@@ -16,6 +16,7 @@ import { FighterPreview } from "../entities/overlays/FighterPreview.js";
 import { LEFT_FIGHTER, RIGHT_FIGHTER } from "../entities/overlays/StatusBar.js";
 import { drawFrame } from "../utils/context.js";
 import { drawCenteredText, getTextWidth } from "../utils/font.js";
+import { getMenuImage } from "../utils/menuImage.js";
 import { playMenuSound } from "../utils/menuSounds.js";
 import { getSecondCostume, getSecondPortraits } from "../utils/recolor.js";
 
@@ -34,21 +35,42 @@ const NAME_Y = 206;
 const STATUS_HEIGHT = 16; // At the bottom of the portrait
 const UNAVAILABLE_ALPHA = 0.3;
 
-// The faces are already on the map
-const GRID_X = 128;
-const GRID_Y = 144;
 const FACE_SIZE = 32;
+const GRID_X = 128;
+const GRID_Y = 124;
+const GRID_ROWS = Math.ceil(roster.length / ROSTER_COLUMNS);
+
+// The map comes with a smaller grid
+const MAP_GRID = [128, 144, 128, 64];
+const MAP_COLOR = "#000066";
+
 const CURSOR_LABEL_HEIGHT = 4; // How far it's above the face
 
 const PREVIEW_X = 34; // From the edge of the screen
 const PREVIEW_FLOOR = 111; // Low enough to raise a fist
 
-const DIFFICULTY_PANEL = [122, 44, 140, 82];
+const DIFFICULTY_PANEL = [122, 36, 140, 82];
 
 const START_DELAY = 1100; // Long enough to see the victory pose (ms)
 const BLINK_DURATION = 150;
 
 const difficulties = Object.values(Difficulty);
+
+// In faces, how far the last row is moved to be in the middle
+function getRow(row) {
+  const start = row * ROSTER_COLUMNS;
+  const length = Math.min(ROSTER_COLUMNS, roster.length - start);
+
+  return { start, length, offset: (ROSTER_COLUMNS - length) / 2 };
+}
+
+// Where a face is on the grid, in faces
+function getGridPosition(index) {
+  const row = Math.floor(index / ROSTER_COLUMNS);
+  const { start, offset } = getRow(row);
+
+  return { row, column: index - start + offset };
+}
 
 // What each side of the screen looks like
 const sideLayouts = {
@@ -86,14 +108,19 @@ export class CharacterSelectScene {
       : [Step.FIGHTERS, Step.DONE];
     this.step = this.steps[0];
 
-    this.sides = fighterIds.map((fighterId, id) => ({
-      id,
-      selected: roster.findIndex(({ id }) => id === fighterId),
-      isReady: false,
-      preview: undefined, // Only for fighters that can be picked
-      secondCostume: undefined,
-      secondPortrait: undefined,
-    }));
+    this.sides = fighterIds.map((fighterId, id) => {
+      const selected = roster.findIndex(({ id }) => id === fighterId);
+
+      return {
+        id,
+        selected,
+        column: getGridPosition(selected).column,
+        isReady: false,
+        preview: undefined, // Only for fighters that can be picked
+        secondCostume: undefined,
+        secondPortrait: undefined,
+      };
+    });
     for (const side of this.sides) {
       this.updatePreview(side);
     }
@@ -145,13 +172,15 @@ export class CharacterSelectScene {
 
     const images = await Promise.all([
       getSecondCostume(fighter),
-      getSecondPortraits(this.sheet, roster[side.selected]),
+      getSecondPortraits(this.getSheet(side), roster[side.selected]),
     ]);
     // Unless the cursor has moved on
     if (side.preview === preview) {
       [side.secondCostume, side.secondPortrait] = images;
     }
   }
+
+  getSheet = ({ selected }) => getMenuImage(roster[selected], this.sheet);
 
   // The right side changes clothes if both want the same fighter
   isInSecondCostume = ({ id, selected }) =>
@@ -178,13 +207,21 @@ export class CharacterSelectScene {
       return;
     }
 
-    const rows = roster.length / ROSTER_COLUMNS;
-    const column = side.selected % ROSTER_COLUMNS;
-    const row = Math.floor(side.selected / ROSTER_COLUMNS);
+    const row = Math.floor(side.selected / ROSTER_COLUMNS) + moveY + GRID_ROWS;
+    const { start, length, offset } = getRow(row % GRID_ROWS);
+    const closest = Math.round(side.column - offset);
+    const index =
+      (Math.min(Math.max(closest, 0), length - 1) + moveX + length) % length;
 
-    side.selected =
-      ((row + moveY + rows) % rows) * ROSTER_COLUMNS +
-      ((column + moveX + ROSTER_COLUMNS) % ROSTER_COLUMNS);
+    if (start + index === side.selected) {
+      return;
+    }
+
+    // Going up or down through a shorter row doesn't change the column
+    if (moveX !== 0) {
+      side.column = index + offset;
+    }
+    side.selected = start + index;
     this.updatePreview(side);
     playMenuSound.move();
   }
@@ -307,21 +344,25 @@ export class CharacterSelectScene {
     drawCenteredText(ctx, this.image, text, centerX, y, scale);
   }
 
-  drawUnavailableFaces(ctx) {
-    ctx.fillStyle = SHADE_COLOR;
+  drawFaces(ctx) {
+    ctx.fillStyle = MAP_COLOR;
+    ctx.fillRect(...MAP_GRID);
 
-    for (const [index, { id }] of roster.entries()) {
-      if (!isFighterAvailable(id)) {
-        const { x, y } = this.getFacePosition(index);
+    for (const [index, fighter] of roster.entries()) {
+      const { x, y } = this.getFacePosition(index);
+
+      drawFrame(ctx, getMenuImage(fighter, this.sheet), fighter.face, x, y);
+      if (!isFighterAvailable(fighter.id)) {
+        ctx.fillStyle = SHADE_COLOR;
         ctx.fillRect(x + 1, y + 1, FACE_SIZE - 2, FACE_SIZE - 2);
       }
     }
   }
 
-  getFacePosition = (index) => ({
-    x: GRID_X + (index % ROSTER_COLUMNS) * FACE_SIZE,
-    y: GRID_Y + Math.floor(index / ROSTER_COLUMNS) * FACE_SIZE,
-  });
+  getFacePosition(index) {
+    const { row, column } = getGridPosition(index);
+    return { x: GRID_X + column * FACE_SIZE, y: GRID_Y + row * FACE_SIZE };
+  }
 
   // They take turns on the same face
   isCursorVisible(side) {
@@ -349,7 +390,8 @@ export class CharacterSelectScene {
     const { name, portrait } = roster[side.selected];
     const centerX = edge + (PORTRAIT_X + PORTRAIT_SIZE / 2) * direction;
     const image =
-      (this.isInSecondCostume(side) && side.secondPortrait) || this.sheet;
+      (this.isInSecondCostume(side) && side.secondPortrait) ||
+      this.getSheet(side);
 
     side.preview?.draw(ctx);
     ctx.globalAlpha = side.preview ? 1 : UNAVAILABLE_ALPHA;
@@ -364,7 +406,7 @@ export class CharacterSelectScene {
     ctx.globalAlpha = 1;
 
     const nameX = Math.floor(centerX - name[2] / 2);
-    drawFrame(ctx, this.sheet, name, nameX, NAME_Y);
+    drawFrame(ctx, this.getSheet(side), name, nameX, NAME_Y);
 
     const status = this.getStatus(side);
     if (status) {
@@ -417,7 +459,7 @@ export class CharacterSelectScene {
       Math.floor(CENTER_X - TITLE_FRAME[2] / 2),
       TITLE_Y
     );
-    this.drawUnavailableFaces(ctx);
+    this.drawFaces(ctx);
 
     for (const side of this.sides) {
       if (this.isVisible(side)) {

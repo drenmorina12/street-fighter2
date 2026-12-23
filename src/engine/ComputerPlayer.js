@@ -109,6 +109,9 @@ const busyStates = [
   FighterState.SHORYUKEN,
   FighterState.TATSUMAKI,
   FighterState.FLASH_KICK,
+  FighterState.SPIRAL_ARROW,
+  FighterState.CANNON_SPIKE,
+  FighterState.SPIN_KNUCKLE,
   FighterState.SPECIAL_LAND,
   FighterState.THROW_FORWARD,
   FighterState.THROW_BACKWARD,
@@ -118,10 +121,11 @@ const lastingSpecialStates = [
   FighterState.SHORYUKEN,
   FighterState.TATSUMAKI,
   FighterState.FLASH_KICK,
+  FighterState.CANNON_SPIKE,
 ];
 
 export const chance = (probability) => Math.random() < probability;
-const randomBetween = ([min, max]) => min + Math.random() * (max - min);
+export const randomBetween = ([min, max]) => min + Math.random() * (max - min);
 export const pickFrom = (list) => list[Math.floor(Math.random() * list.length)];
 
 const randomStrength = () => pickFrom([0, 1, 2]);
@@ -397,11 +401,18 @@ export class ComputerPlayer {
 
       if (isStrong && this.canUseRisingAttack()) {
         yield* this.risingAttack();
-      } else if (this.canUseFireball()) {
-        yield* this.fireball(HEAVY);
+      } else {
+        yield* this.endCombo();
       }
     }
     yield* this.finishMove();
+  }
+
+  // From too far away for the rising attack
+  *endCombo() {
+    if (this.canUseFireball()) {
+      yield* this.fireball(HEAVY);
+    }
   }
 
   *throwOpponent() {

@@ -1,9 +1,10 @@
 import { SCREEN_WIDTH } from "../constants/game.js";
 import { MenuAction } from "../constants/menu.js";
-import { roster } from "../constants/roster.js";
+import { getRosterFighter } from "../constants/roster.js";
 import { isMenuPressed } from "../engine/MenuInput.js";
 import { LEFT_FIGHTER, RIGHT_FIGHTER } from "../entities/overlays/StatusBar.js";
 import { drawFrame } from "../utils/context.js";
+import { getMenuImage } from "../utils/menuImage.js";
 import { getSecondPortraits } from "../utils/recolor.js";
 
 const DURATION = 2200; // ms
@@ -25,11 +26,12 @@ export class VersusScene {
   constructor({ fighterIds, onDone }) {
     this.onDone = onDone;
 
-    this.sides = fighterIds.map((fighterId, id) => ({
-      id,
-      fighter: roster.find(({ id }) => id === fighterId),
-      image: this.image,
-    }));
+    this.sides = fighterIds.map((fighterId, id) => {
+      const fighter = getRosterFighter(fighterId);
+      const sheet = getMenuImage(fighter, this.image);
+
+      return { id, fighter, sheet, image: sheet };
+    });
 
     const [right, left] = [this.sides[RIGHT_FIGHTER], this.sides[LEFT_FIGHTER]];
     if (right.fighter === left.fighter) {
@@ -38,7 +40,7 @@ export class VersusScene {
   }
 
   async changeCostume(side) {
-    side.image = await getSecondPortraits(this.image, side.fighter);
+    side.image = await getSecondPortraits(side.sheet, side.fighter);
   }
 
   update(time) {
@@ -52,9 +54,10 @@ export class VersusScene {
     }
   }
 
-  drawSide(ctx, { id, fighter, image }) {
+  drawSide(ctx, { id, fighter, sheet, image }) {
     const isLeft = id === LEFT_FIGHTER;
     const x = isLeft ? PORTRAIT_X : SCREEN_WIDTH - PORTRAIT_X - PORTRAIT_SIZE;
+    const [, , , portraitHeight] = fighter.versusPortrait;
     const [, , nameWidth] = fighter.versusName;
 
     // Everyone on the sheet looks to the right
@@ -63,7 +66,7 @@ export class VersusScene {
       image,
       fighter.versusPortrait,
       isLeft ? x : x + PORTRAIT_SIZE,
-      PORTRAIT_Y,
+      PORTRAIT_Y + PORTRAIT_SIZE - portraitHeight,
       isLeft ? 1 : -1
     );
     drawFrame(
@@ -75,7 +78,7 @@ export class VersusScene {
     );
     drawFrame(
       ctx,
-      this.image,
+      sheet,
       fighter.versusName,
       x + Math.floor((PORTRAIT_SIZE - nameWidth) / 2),
       NAME_Y
