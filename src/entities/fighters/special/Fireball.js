@@ -63,6 +63,10 @@ export class Fireball {
   }
 
   hasCollidedWithOpponent(hitBox) {
+    if (!this.fighter.opponent.canBeHit()) {
+      return;
+    }
+
     for (const [, hurtBox] of Object.entries(
       this.fighter.opponent.boxes.hurt
     )) {

@@ -4,21 +4,21 @@ import {
   HEALTH_MAX_HIT_POINTS,
   KO_ANIMATION,
   KO_FLASH_DELAY,
-  TIME_DELAY,
   TIME_FLASH_DELAY,
   TIME_FRAME_KEYS,
 } from "../../constants/battle.js";
 import { gameState } from "../../state/gameState.js";
 import { drawFrame } from "../../utils/context.js";
+import { drawText } from "../../utils/font.js";
 import { FPS } from "../../constants/game.js";
 
 // Fighter 1 starts on the left of the screen, fighter 0 on the right
-const LEFT_FIGHTER = 1;
-const RIGHT_FIGHTER = 0;
+export const LEFT_FIGHTER = 1;
+export const RIGHT_FIGHTER = 0;
+
+const WIN_ICON_SIZE = 16;
 
 export class StatusBar {
-  time = 99;
-  timeTimer = 0;
   timeFlashTimer = 0;
   useFlashFrames = false;
 
@@ -39,6 +39,7 @@ export class StatusBar {
   // prettier-ignore
   frames = new Map([
     ["health-bar", [16, 18, 145, 11]],
+    ["win-icon", [344, 16, 16, 16]],
 
     ["ko-white", [161, 16, 32, 14]],
     ["ko-red", [161, 1, 32, 14]],
@@ -67,47 +68,6 @@ export class StatusBar {
     [`${TIME_FRAME_KEYS[1]}-8`, [144, 192, 14, 16]],  
     [`${TIME_FRAME_KEYS[1]}-9`, [160, 192, 14, 16]], 
     
-    // Numeric
-    ["score-0", [17, 101, 10, 10]],
-    ["score-1", [29, 101, 10, 10]],
-    ["score-2", [41, 101, 10, 10]],
-    ["score-3", [53, 101, 10, 10]],
-    ["score-4", [65, 101, 10, 10]],
-    ["score-5", [77, 101, 10, 10]],
-    ["score-6", [89, 101, 10, 10]],
-    ["score-7", [101, 101, 10, 10]],
-    ["score-8", [113, 101, 10, 10]],
-    ["score-9", [125, 101, 10, 10]],
-
-    // Alpha
-    ["score-@", [17, 113, 10, 10]],
-    ["score-A", [29, 113, 11, 10]],
-    ["score-B", [41, 113, 10, 10]],
-    ["score-C", [53, 113, 10, 10]],
-    ["score-D", [65, 113, 10, 10]],
-    ["score-E", [77, 113, 10, 10]],
-    ["score-F", [89, 113, 10, 10]],
-    ["score-G", [101, 113, 10, 10]],
-    ["score-H", [113, 113, 10, 10]],
-    ["score-I", [125, 113, 9, 10]],
-    ["score-J", [136, 113, 10, 10]],
-    ["score-K", [149, 113, 10, 10]],
-    ["score-L", [161, 113, 10, 10]],
-    ["score-M", [173, 113, 10, 10]],
-    ["score-N", [185, 113, 10, 10]],
-    ["score-O", [197, 113, 10, 10]],
-    ["score-P", [17, 125, 10, 10]],
-    ["score-Q", [29, 125, 10, 10]],
-    ["score-R", [41, 125, 10, 10]],
-    ["score-S", [53, 125, 10, 10]],
-    ["score-T", [65, 125, 10, 10]],
-    ["score-U", [77, 125, 10, 10]],
-    ["score-V", [89, 125, 10, 10]],
-    ["score-W", [101, 125, 10, 10]],
-    ["score-X", [113, 125, 10, 10]],
-    ["score-Y", [125, 125, 10, 10]],
-    ["score-Z", [136, 125, 10, 10]],
-
     // Name Tags
     ["tag-ken", [128, 56, 30, 9]],
     ["tag-ryu", [16, 56, 28, 9]],
@@ -119,14 +79,8 @@ export class StatusBar {
   }
 
   updateTime(time) {
-    if (time.previous > this.timeTimer + TIME_DELAY) {
-      this.time -= 1;
-      this.timeTimer = time.previous;
-    }
-
     if (
-      this.time < 15 &&
-      this.time > -1 &&
+      gameState.time < 15 &&
       time.previous > this.timeFlashTimer + TIME_FLASH_DELAY
     ) {
       this.useFlashFrames = !this.useFlashFrames;
@@ -196,7 +150,7 @@ export class StatusBar {
   }
 
   drawTime(ctx) {
-    const timeString = String(Math.max(this.time, 0)).padStart(2, "00");
+    const timeString = String(gameState.time).padStart(2, "00");
     const flashFrame = TIME_FRAME_KEYS[Number(this.useFlashFrames)];
 
     this.drawFrame(ctx, `${flashFrame}-${timeString.charAt(0)}`, 178, 33);
@@ -208,10 +162,19 @@ export class StatusBar {
     this.drawFrame(ctx, this.names[RIGHT_FIGHTER], 322, 33);
   }
 
-  drawScoreLabel(ctx, label, x) {
-    for (const index in label) {
-      this.drawFrame(ctx, `score-${label.charAt(index)}`, x + index * 12, 1);
+  // One icon per round won, from the timer outwards
+  drawWinIcons(ctx) {
+    for (let i = 0; i < gameState.fighters[LEFT_FIGHTER].roundsWon; i++) {
+      this.drawFrame(ctx, "win-icon", 158 - i * (WIN_ICON_SIZE + 2), 33);
     }
+
+    for (let i = 0; i < gameState.fighters[RIGHT_FIGHTER].roundsWon; i++) {
+      this.drawFrame(ctx, "win-icon", 212 + i * (WIN_ICON_SIZE + 2), 33);
+    }
+  }
+
+  drawScoreLabel(ctx, label, x) {
+    drawText(ctx, this.image, label, x, 1);
   }
 
   drawScore(ctx, score, x) {
@@ -237,5 +200,6 @@ export class StatusBar {
     this.drawHealthBars(ctx);
     this.drawTime(ctx);
     this.drawNameTags(ctx);
+    this.drawWinIcons(ctx);
   }
 }

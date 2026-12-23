@@ -11,7 +11,15 @@ export function getContext() {
   return ctx;
 }
 
-export function drawFrame(ctx, image, dimensions, x, y, direction = 1) {
+export function drawFrame(
+  ctx,
+  image,
+  dimensions,
+  x,
+  y,
+  direction = 1,
+  scale = 1
+) {
   const [sourceX, sourceY, sourceWidth, sourceHeight] = dimensions;
 
   ctx.scale(direction, 1);
@@ -23,8 +31,8 @@ export function drawFrame(ctx, image, dimensions, x, y, direction = 1) {
     sourceHeight,
     x * direction,
     y,
-    sourceWidth,
-    sourceHeight
+    sourceWidth * scale,
+    sourceHeight * scale
   );
   ctx.setTransform(1, 0, 0, 1, 0, 0);
 }

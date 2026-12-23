@@ -8,6 +8,18 @@ const pressedKeys = new Set();
 const gamePads = new Map();
 const pressedButtons = new Set();
 
+// While locked, the fighters see every control as released
+let areControlsLocked = false;
+
+const attackControls = [
+  Control.LIGHT_PUNCH,
+  Control.MEDIUM_PUNCH,
+  Control.HEAVY_PUNCH,
+  Control.LIGHT_KICK,
+  Control.MEDIUM_KICK,
+  Control.HEAVY_KICK,
+];
+
 const mappedKeys = controls
   .map(({ keyboard }) => Object.values(keyboard))
   .flat();
@@ -120,47 +132,73 @@ export const isAxeGreater = (padId, axeId, value) =>
 export const isAxeLower = (padId, axeId, value) =>
   gamePads.get(padId)?.axes[axeId] <= value;
 
-export const isControlDown = (id, control) =>
-  isKeyDown(controls[id].keyboard[control]) ||
-  isButtonDown(id, controls[id].gamePad[control]);
-
-export const isControlPressed = (id, control) =>
+const isRawControlPressed = (id, control) =>
   isKeyPressed(controls[id].keyboard[control]) ||
   isButtonPressed(id, controls[id].gamePad[control]);
 
+// True if either player just pressed an attack, even while controls are locked
+export function isAnyAttackPressed() {
+  let isPressed = false;
+
+  // Check all of them, so every held button is marked as already pressed
+  for (const id of controls.keys()) {
+    for (const control of attackControls) {
+      isPressed = isRawControlPressed(id, control) || isPressed;
+    }
+  }
+
+  return isPressed;
+}
+
+export function lockControls(isLocked) {
+  areControlsLocked = isLocked;
+
+  if (!isLocked) {
+    isAnyAttackPressed(); // Attacks held since before the unlock don't come out
+  }
+}
+
+export const isControlDown = (id, control) =>
+  !areControlsLocked &&
+  (isKeyDown(controls[id].keyboard[control]) ||
+    isButtonDown(id, controls[id].gamePad[control]));
+
+export const isControlPressed = (id, control) =>
+  !areControlsLocked && isRawControlPressed(id, control);
+
 export const isLeft = (id) =>
-  isKeyDown(controls[id].keyboard[Control.LEFT]) ||
-  isButtonDown(id, controls[id].gamePad[Control.LEFT]) ||
-  isAxeLower(
-    id,
-    controls[id].gamePad[GamepadThumbstick.HORIZONTAL_AXE_ID],
-    -controls[id].gamePad[GamepadThumbstick.DEAD_ZONE]
-  );
+  isControlDown(id, Control.LEFT) ||
+  (!areControlsLocked &&
+    isAxeLower(
+      id,
+      controls[id].gamePad[GamepadThumbstick.HORIZONTAL_AXE_ID],
+      -controls[id].gamePad[GamepadThumbstick.DEAD_ZONE]
+    ));
 
 export const isRight = (id) =>
-  isKeyDown(controls[id].keyboard[Control.RIGHT]) ||
-  isButtonDown(id, controls[id].gamePad[Control.RIGHT]) ||
-  isAxeGreater(
-    id,
-    controls[id].gamePad[GamepadThumbstick.HORIZONTAL_AXE_ID],
-    controls[id].gamePad[GamepadThumbstick.DEAD_ZONE]
-  );
+  isControlDown(id, Control.RIGHT) ||
+  (!areControlsLocked &&
+    isAxeGreater(
+      id,
+      controls[id].gamePad[GamepadThumbstick.HORIZONTAL_AXE_ID],
+      controls[id].gamePad[GamepadThumbstick.DEAD_ZONE]
+    ));
 export const isUp = (id) =>
-  isKeyDown(controls[id].keyboard[Control.UP]) ||
-  isButtonDown(id, controls[id].gamePad[Control.UP]) ||
-  isAxeLower(
-    id,
-    controls[id].gamePad[GamepadThumbstick.VERTICAL_AXE_ID],
-    -controls[id].gamePad[GamepadThumbstick.DEAD_ZONE]
-  );
+  isControlDown(id, Control.UP) ||
+  (!areControlsLocked &&
+    isAxeLower(
+      id,
+      controls[id].gamePad[GamepadThumbstick.VERTICAL_AXE_ID],
+      -controls[id].gamePad[GamepadThumbstick.DEAD_ZONE]
+    ));
 export const isDown = (id) =>
-  isKeyDown(controls[id].keyboard[Control.DOWN]) ||
-  isButtonDown(id, controls[id].gamePad[Control.DOWN]) ||
-  isAxeGreater(
-    id,
-    controls[id].gamePad[GamepadThumbstick.VERTICAL_AXE_ID],
-    controls[id].gamePad[GamepadThumbstick.DEAD_ZONE]
-  );
+  isControlDown(id, Control.DOWN) ||
+  (!areControlsLocked &&
+    isAxeGreater(
+      id,
+      controls[id].gamePad[GamepadThumbstick.VERTICAL_AXE_ID],
+      controls[id].gamePad[GamepadThumbstick.DEAD_ZONE]
+    ));
 
 export const isForward = (id, direction) =>
   direction === FighterDirection.RIGHT ? isRight(id) : isLeft(id);

@@ -78,6 +78,10 @@ export const BLOCK_STUN_DURATION = {
   [FighterAttackStrength.HEAVY]: 16,
 };
 
+// Knockdowns: how fast the victim flies up and back
+export const KNOCKDOWN_VELOCITY = { x: -90, y: -220 };
+export const KO_VELOCITY = { x: -150, y: -300 };
+
 export const FighterState = {
   IDLE: "idle",
   WALK_FORWARDS: "walkForwards",
@@ -118,6 +122,10 @@ export const FighterState = {
   HURT_CROUCH_LIGHT: "hurt-crouch-light",
   HURT_CROUCH_MEDIUM: "hurt-crouch-medium",
   HURT_CROUCH_HEAVY: "hurt-crouch-heavy",
+  KNOCKDOWN: "knockdown",
+  LYING: "lying",
+  GET_UP: "getUp",
+  VICTORY: "victory",
 };
 
 export const FrameDelay = {
@@ -130,6 +138,7 @@ export const PushBox = {
   JUMP: [-16, -91, 32, 66],
   BEND: [-16, -58, 32, 58],
   CROUCH: [-16, -50, 32, 50],
+  LYING: [-16, -20, 32, 20],
 };
 
 export const HurtBox = {
@@ -206,6 +215,13 @@ export const crouchingStates = [
   FighterState.BLOCK_CROUCH_HIT,
   ...crouchAttackStates,
   ...hurtCrouchStates,
+];
+
+// A fighter who is down can't be hit
+export const invincibleStates = [
+  FighterState.KNOCKDOWN,
+  FighterState.LYING,
+  FighterState.GET_UP,
 ];
 
 // States that can still block an attack while holding back

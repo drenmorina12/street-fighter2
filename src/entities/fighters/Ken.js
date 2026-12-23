@@ -164,6 +164,26 @@ export class Ken extends Fighter {
     ["block-stand-hit", [[[73, 3178, 64, 93], [33, 90]], PushBox.IDLE, HurtBox.BACKWARDS]],
     ["block-crouch", [[[228, 3211, 55, 61], [25, 58]], PushBox.CROUCH, HurtBox.BLOCK_CROUCH]],
     ["block-crouch-hit", [[[290, 3208, 58, 64], [28, 61]], PushBox.CROUCH, HurtBox.BLOCK_CROUCH]],
+
+    // Knockdown (no hurtboxes, a fighter who is down can't be hit)
+    ["knockdown-1", [[[1, 3504, 82, 68], [36, 65]], PushBox.CROUCH]],
+    ["knockdown-2", [[[84, 3460, 102, 45], [46, 50]], PushBox.CROUCH]],
+    ["lying-1", [[[187, 3465, 78, 80], [40, 77]], PushBox.LYING]],
+    ["lying-2", [[[585, 3555, 123, 41], [60, 38]], PushBox.LYING]],
+    ["lying-3", [[[709, 3568, 128, 31], [62, 28]], PushBox.LYING]],
+
+    // Get Up
+    ["get-up-1", [[[838, 3565, 94, 34], [46, 31]], PushBox.LYING]],
+    ["get-up-2", [[[933, 3527, 57, 71], [28, 68]], PushBox.LYING]],
+    ["get-up-3", [[[1020, 3484, 47, 115], [24, 112]], PushBox.LYING]],
+    ["get-up-4", [[[1108, 3520, 80, 69], [40, 66]], PushBox.LYING]],
+    ["get-up-5", [[[1208, 3493, 54, 77], [27, 74]], PushBox.CROUCH]],
+
+    // Victory
+    ["victory-1", [[[1, 3631, 53, 83], [27, 80]], PushBox.IDLE, HurtBox.IDLE]],
+    ["victory-2", [[[71, 3625, 60, 89], [30, 86]], PushBox.IDLE, HurtBox.IDLE]],
+    ["victory-3", [[[140, 3617, 60, 97], [30, 94]], PushBox.IDLE, HurtBox.IDLE]],
+    ["victory-4", [[[207, 3601, 57, 113], [28, 110]], PushBox.IDLE, HurtBox.IDLE]],
   ]);
 
   animations = {
@@ -409,6 +429,31 @@ export class Ken extends Fighter {
     [FighterState.BLOCK_CROUCH]: [["block-crouch", FrameDelay.FREEZE]],
     [FighterState.BLOCK_STAND_HIT]: [["block-stand-hit", FrameDelay.FREEZE]],
     [FighterState.BLOCK_CROUCH_HIT]: [["block-crouch-hit", FrameDelay.FREEZE]],
+    [FighterState.KNOCKDOWN]: [
+      ["knockdown-1", FIGHTER_HURT_DELAY],
+      ["knockdown-1", 10],
+      ["knockdown-2", FrameDelay.FREEZE],
+    ],
+    [FighterState.LYING]: [
+      ["lying-1", 5],
+      ["lying-2", 5],
+      ["lying-3", 25],
+      ["lying-3", FrameDelay.TRANSITION],
+    ],
+    [FighterState.GET_UP]: [
+      ["get-up-1", 6],
+      ["get-up-2", 5],
+      ["get-up-3", 5],
+      ["get-up-4", 5],
+      ["get-up-5", 5],
+      ["get-up-5", FrameDelay.TRANSITION],
+    ],
+    [FighterState.VICTORY]: [
+      ["victory-1", 6],
+      ["victory-2", 6],
+      ["victory-3", 6],
+      ["victory-4", FrameDelay.FREEZE],
+    ],
   };
 
   initialVelocity = {

@@ -2,9 +2,11 @@ import { Camera } from "../engine/Camera.js";
 import { Ken, Ryu } from "../entities/fighters/index.js";
 import { KenStage } from "../entities/stage/KenStage.js";
 import { StatusBar } from "../entities/overlays/StatusBar.js";
+import { Announcer } from "../entities/overlays/Announcer.js";
 import { FpsCounter } from "../entities/overlays/FpsCounter.js";
 import { STAGE_MID_POINT, STAGE_PADDING } from "../constants/stage.js";
-import { gameState } from "../state/gameState.js";
+import { gameState, resetRoundState } from "../state/gameState.js";
+import { KO_FREEZE_DELAY } from "../constants/match.js";
 import {
   FighterAttackStrength,
   FighterId,
@@ -22,6 +24,7 @@ import {
 } from "../entities/fighters/shared/index.js";
 import { FRAME_TIME, SCREEN_WIDTH } from "../constants/game.js";
 import { EntityList } from "../engine/EntityList.js";
+import { Match } from "../engine/Match.js";
 import { pollControl } from "../engine/controlHistory.js";
 
 export class BattleScene {
@@ -33,9 +36,7 @@ export class BattleScene {
 
   constructor() {
     this.stage = new KenStage();
-    this.entities = new EntityList();
-
-    this.overlays = [new StatusBar(this.fighters), new FpsCounter()];
+    this.match = new Match(this);
 
     this.startRound();
   }
@@ -85,6 +86,7 @@ export class BattleScene {
     }
   }
 
+  // Returns true if the hit was a KO
   handleAttackHit(time, attackerId, victimId, position, strength, isBlocked) {
     const { score, damage } = FighterAttackBaseData[strength];
 
@@ -92,14 +94,20 @@ export class BattleScene {
       score * (isBlocked ? BLOCK_SCORE_MULTIPLIER : 1)
     );
 
-    gameState.fighters[victimId].hitPoints -= Math.floor(
-      damage * (isBlocked ? BLOCK_DAMAGE_MULTIPLIER : 1)
+    const victim = gameState.fighters[victimId];
+    victim.hitPoints = Math.max(
+      isBlocked ? 1 : 0, // Blocked hits can't KO
+      victim.hitPoints -
+        Math.floor(damage * (isBlocked ? BLOCK_DAMAGE_MULTIPLIER : 1))
     );
+    const isKo = victim.hitPoints === 0;
 
-    this.hurtTimer = time.previous + FIGHTER_HURT_DELAY * FRAME_TIME;
+    this.hurtTimer =
+      time.previous +
+      (isKo ? KO_FREEZE_DELAY : FIGHTER_HURT_DELAY * FRAME_TIME);
     this.fighterDrawOrder = [victimId, attackerId]; // The attacker is drawn last, on top of the victim
     if (!position) {
-      return;
+      return isKo;
     }
 
     this.entities.add(
@@ -109,9 +117,16 @@ export class BattleScene {
       position.y,
       attackerId
     );
+
+    return isKo;
   }
 
   startRound() {
+    resetRoundState();
+
+    this.hurtTimer = undefined;
+    this.fighterDrawOrder = [0, 1];
+    this.entities = new EntityList();
     this.fighters = this.getFighterEntities();
 
     this.camera = new Camera(
@@ -121,6 +136,11 @@ export class BattleScene {
     );
 
     this.shadows = this.fighters.map((fighter) => new Shadow(fighter));
+    this.overlays = [
+      new StatusBar(),
+      new Announcer(this.match),
+      new FpsCounter(),
+    ];
   }
 
   updateFighters(time, ctx) {
@@ -153,6 +173,7 @@ export class BattleScene {
     this.stage.update(time);
     this.entities.update(time, ctx, this.camera);
     this.camera.update(time, ctx);
+    this.match.update(time);
     this.updateOverlays(time, ctx);
   }
 

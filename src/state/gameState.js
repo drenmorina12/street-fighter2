@@ -1,9 +1,28 @@
 import { FighterId } from "../constants/fighter.js";
+import { ROUND_TIME } from "../constants/match.js";
+import { HEALTH_MAX_HIT_POINTS } from "../constants/battle.js";
 import { createDefaultFighterState } from "./fighterState.js";
 
 export const gameState = {
+  round: 1,
+  time: ROUND_TIME,
   fighters: [
     createDefaultFighterState(FighterId.RYU),
     createDefaultFighterState(FighterId.KEN),
   ],
 };
+
+export function resetRoundState() {
+  gameState.time = ROUND_TIME;
+
+  for (const fighter of gameState.fighters) {
+    fighter.hitPoints = HEALTH_MAX_HIT_POINTS;
+  }
+}
+
+export function resetMatchState() {
+  gameState.round = 1;
+  gameState.fighters = gameState.fighters.map(({ id }) =>
+    createDefaultFighterState(id)
+  );
+}

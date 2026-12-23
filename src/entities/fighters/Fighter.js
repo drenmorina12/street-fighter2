@@ -19,6 +19,9 @@ import {
   crouchAttackValidFrom,
   crouchingStates,
   hurtCrouchStates,
+  invincibleStates,
+  KNOCKDOWN_VELOCITY,
+  KO_VELOCITY,
 } from "../../constants/fighter.js";
 import { FireballState } from "../../constants/fireball.js";
 import {
@@ -74,6 +77,8 @@ export class Fighter {
   slideVelocity = 0;
   slideFriction = 0;
   blockStunTimer = 0;
+  isInvincible = false;
+  isKo = false;
 
   boxes = {
     push: { x: 0, y: 0, width: 0, height: 0 },
@@ -113,6 +118,7 @@ export class Fighter {
         FighterState.HURT_BODY_HEAVY,
         FighterState.BLOCK_STAND,
         FighterState.BLOCK_STAND_HIT,
+        FighterState.GET_UP,
       ],
     },
     [FighterState.WALK_FORWARDS]: {
@@ -346,6 +352,7 @@ export class Fighter {
     [FighterState.CROUCH_HEAVY_KICK]: {
       attackType: FighterAttackType.KICK,
       attackStrength: FighterAttackStrength.HEAVY,
+      knocksDown: true,
       init: this.handleAttackInit.bind(this),
       update: this.handleMediumKickState.bind(this),
       validFrom: crouchAttackValidFrom,
@@ -364,6 +371,27 @@ export class Fighter {
       init: this.handleHurtInit.bind(this),
       update: this.handleHurtState.bind(this),
       validFrom: hurtStateValidFrom,
+    },
+    [FighterState.KNOCKDOWN]: {
+      init: this.handleKnockdownInit.bind(this),
+      update: this.handleKnockdownState.bind(this),
+      validFrom: hurtStateValidFrom,
+    },
+    [FighterState.LYING]: {
+      init: this.handleLyingInit.bind(this),
+      update: this.handleLyingState.bind(this),
+      shadow: [1.7, 1, 0, 0],
+      validFrom: [FighterState.KNOCKDOWN],
+    },
+    [FighterState.GET_UP]: {
+      init: () => {},
+      update: this.handleGetUpState.bind(this),
+      validFrom: [FighterState.LYING],
+    },
+    [FighterState.VICTORY]: {
+      init: () => {},
+      update: () => {},
+      validFrom: [FighterState.IDLE],
     },
     [FighterState.BLOCK_STAND]: {
       init: this.handleBlockInit.bind(this),
@@ -439,8 +467,9 @@ export class Fighter {
       y: STAGE_FLOOR,
     };
 
+    // Fighter 1 starts on the left, facing right
     this.direction =
-      playerId === 0 ? FighterDirection.RIGHT : FighterDirection.LEFT;
+      playerId === 1 ? FighterDirection.RIGHT : FighterDirection.LEFT;
   }
 
   isAnimationCompleted = () =>
@@ -458,6 +487,20 @@ export class Fighter {
       this.opponent.boxes.push.width,
       this.opponent.boxes.push.height
     );
+
+  canBeHit = () =>
+    !this.isInvincible && !invincibleStates.includes(this.currentState);
+
+  // True once the fighter has nothing left to do after a round ends
+  isSettled() {
+    if (this.isKo) {
+      return (
+        this.currentState === FighterState.LYING && this.isAnimationCompleted()
+      );
+    }
+
+    return this.currentState === FighterState.IDLE;
+  }
 
   isCrouching = () => crouchingStates.includes(this.currentState);
 
@@ -665,6 +708,22 @@ export class Fighter {
     this.resetVelocities();
     this.hurtShake = 2;
     this.hurtShakeTimer = time.previous + FRAME_TIME;
+  }
+
+  handleKnockdownInit(time) {
+    const { x, y } = this.isKo ? KO_VELOCITY : KNOCKDOWN_VELOCITY;
+
+    this.handleHurtInit(time);
+    this.slideVelocity = 0;
+    this.slideFriction = 0;
+    this.direction = this.getDirection(); // Always fall away from the opponent
+    this.velocity = { x, y };
+  }
+
+  handleLyingInit() {
+    this.resetVelocities();
+    this.hurtBy = undefined;
+    playSound(this.soundLand);
   }
 
   handleBlockInit() {
@@ -960,6 +1019,33 @@ export class Fighter {
     this.returnToNeutral(time);
   }
 
+  handleKnockdownState(time) {
+    this.hurtShake = 0;
+    this.hurtShakeTimer = 0;
+    this.velocity.y += this.gravity * time.secondsPassed;
+
+    if (this.velocity.y > 0 && this.position.y >= STAGE_FLOOR) {
+      this.position.y = STAGE_FLOOR;
+      this.changeState(FighterState.LYING, time);
+    }
+  }
+
+  handleLyingState(time) {
+    if (this.isKo || !this.isAnimationCompleted()) {
+      return;
+    }
+
+    this.direction = this.getDirection();
+    this.changeState(FighterState.GET_UP, time);
+  }
+
+  handleGetUpState(time) {
+    if (!this.isAnimationCompleted()) {
+      return;
+    }
+    this.changeState(FighterState.IDLE, time);
+  }
+
   handleBlockStandState(time) {
     this.direction = this.getDirection();
 
@@ -1007,7 +1093,8 @@ export class Fighter {
     attackType,
     hitPosition,
     hurtLocation,
-    hurtBy
+    hurtBy,
+    knocksDown = false
   ) {
     const isBlocked = this.isBlockingHit();
     const { velocity, friction } = FighterAttackBaseData[attackStrength].slide;
@@ -1022,7 +1109,7 @@ export class Fighter {
         attackType
       ]
     );
-    this.onAttackHit(
+    this.isKo = this.onAttackHit(
       time,
       this.opponent.playerId,
       this.playerId,
@@ -1039,6 +1126,8 @@ export class Fighter {
         time,
         attackStrength
       );
+    } else if (this.isKo || knocksDown) {
+      this.changeState(FighterState.KNOCKDOWN, time);
     } else {
       this.changeState(this.getHitState(attackStrength, hurtLocation), time);
     }
@@ -1124,9 +1213,10 @@ export class Fighter {
   }
 
   updateAttackBoxCollided(time) {
-    const { attackStrength, attackType } = this.states[this.currentState];
+    const { attackStrength, attackType, knocksDown } =
+      this.states[this.currentState];
 
-    if (!attackType || this.attackStruck) {
+    if (!attackType || this.attackStruck || !this.opponent.canBeHit()) {
       return;
     }
 
@@ -1177,7 +1267,8 @@ export class Fighter {
         attackType,
         hitPosition,
         hurtLocation,
-        FighterHurtBy.FIGHTER
+        FighterHurtBy.FIGHTER,
+        knocksDown
       );
 
       return;
