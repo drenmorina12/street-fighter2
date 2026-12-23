@@ -17,6 +17,7 @@ export const LEFT_FIGHTER = 1;
 export const RIGHT_FIGHTER = 0;
 
 const WIN_ICON_SIZE = 16;
+const HEALTH_BARS_END = 352;
 
 export class StatusBar {
   timeFlashTimer = 0;
@@ -71,6 +72,7 @@ export class StatusBar {
     // Name Tags
     ["tag-ken", [128, 56, 30, 9]],
     ["tag-ryu", [16, 56, 28, 9]],
+    ["tag-guile", [88, 72, 42, 9]],
   ]);
 
   constructor() {
@@ -159,7 +161,10 @@ export class StatusBar {
 
   drawNameTags(ctx) {
     this.drawFrame(ctx, this.names[LEFT_FIGHTER], 32, 33);
-    this.drawFrame(ctx, this.names[RIGHT_FIGHTER], 322, 33);
+
+    const rightName = this.names[RIGHT_FIGHTER];
+    const [, , width] = this.frames.get(rightName);
+    this.drawFrame(ctx, rightName, HEALTH_BARS_END - width, 33);
   }
 
   // One icon per round won, from the timer outwards

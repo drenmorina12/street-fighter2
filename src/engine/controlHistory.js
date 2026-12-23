@@ -14,6 +14,28 @@ export const MOVE_DELAY = 200;
 // makes special moves harder, higher makes them come out by accident
 export const DIRECTION_DELAY = 300;
 
+// Charge moves: how long the direction has to be held, how long the charge lasts
+// after letting go, and how early the button can come before the last direction
+export const CHARGE_TIME = 800;
+const CHARGE_KEEP_TIME = 250;
+const CHARGE_EARLY_PRESS = 100;
+
+// What can be charged, and the direction that uses the charge
+const chargeEnds = {
+  [SpecialMoveDirection.BACKWARD]: SpecialMoveDirection.FORWARD,
+  [SpecialMoveDirection.DOWN]: SpecialMoveDirection.UP,
+};
+
+const createCharges = () => ({
+  [SpecialMoveDirection.BACKWARD]: { fullUntil: -Infinity },
+  [SpecialMoveDirection.DOWN]: { fullUntil: -Infinity },
+});
+
+// - heldSince: when the player started holding the direction
+// - fullUntil: the last time it was held for long enough
+// - usedAt: when the opposite direction was pressed with a full charge
+const charges = [createCharges(), createCharges()];
+
 export const controlHistory = [
   [
     {
@@ -75,14 +97,7 @@ const isSideways = ({ move }) =>
   move === SpecialMoveDirection.FORWARD ||
   move === SpecialMoveDirection.BACKWARD;
 
-function getCurrentControlSnapshot(time, id, direction) {
-  const polledControls = {
-    forward: control.isForward(id, direction),
-    backward: control.isBackward(id, direction),
-    down: control.isDown(id, direction),
-    up: control.isUp(id, direction),
-  };
-
+function getCurrentControlSnapshot(time, id, polledControls) {
   return {
     time: time.previous,
     move: getMoveDirection(polledControls),
@@ -103,8 +118,46 @@ function isLastSnapshotDifferent(snapshot, id) {
   return false;
 }
 
+// Diagonals charge both of their directions. This isn't in the history, because
+// a charge can take longer than what it remembers
+function updateCharges({ previous }, id, polledControls) {
+  for (const [direction, end] of Object.entries(chargeEnds)) {
+    const charge = charges[id][direction];
+
+    if (polledControls[end]) {
+      if (previous <= charge.fullUntil + CHARGE_KEEP_TIME) {
+        charge.usedAt = previous;
+        charge.fullUntil = -Infinity;
+      }
+      charge.heldSince = undefined;
+    } else if (polledControls[direction]) {
+      charge.heldSince ??= previous;
+      if (previous >= charge.heldSince + CHARGE_TIME) {
+        charge.fullUntil = previous;
+      }
+    } else {
+      charge.heldSince = undefined;
+    }
+  }
+}
+
+export const isCharged = (time, id, direction) =>
+  time <= charges[id][direction].fullUntil + CHARGE_KEEP_TIME;
+
 export function pollControl(time, id, direction) {
-  const currentControlSnapshot = getCurrentControlSnapshot(time, id, direction);
+  const polledControls = {
+    [SpecialMoveDirection.FORWARD]: control.isForward(id, direction),
+    [SpecialMoveDirection.BACKWARD]: control.isBackward(id, direction),
+    [SpecialMoveDirection.DOWN]: control.isDown(id),
+    [SpecialMoveDirection.UP]: control.isUp(id),
+  };
+  updateCharges(time, id, polledControls);
+
+  const currentControlSnapshot = getCurrentControlSnapshot(
+    time,
+    id,
+    polledControls
+  );
 
   if (!isLastSnapshotDifferent(currentControlSnapshot, id)) {
     return;
@@ -202,10 +255,19 @@ function haveDirectionsMatched(steps, id, pressTime, cancelledBy) {
     .some(({ move }) => move === SpecialMoveDirection.DOWN);
 }
 
+function isChargeUsed(charge, id, pressTime) {
+  const { usedAt } = charges[id][charge];
+
+  return (
+    pressTime >= usedAt - CHARGE_EARLY_PRESS &&
+    pressTime <= usedAt + DIRECTION_DELAY
+  );
+}
+
 // Returns the button that finished the special move, undefined if it wasn't done.
 // Buttons pressed before earliestPress don't count
 export function getSpecialMoveButton(specialMove, id, earliestPress) {
-  const { sequence, cancelledBy } = specialMove;
+  const { sequence, cancelledBy, charge } = specialMove;
   const directions = sequence.slice(0, -1);
   const buttons = specialMoveButtons[sequence.at(-1)];
 
@@ -214,7 +276,9 @@ export function getSpecialMoveButton(specialMove, id, earliestPress) {
 
     return (
       pressTime >= earliestPress &&
-      haveDirectionsMatched(directions, id, pressTime, cancelledBy)
+      (charge
+        ? isChargeUsed(charge, id, pressTime)
+        : haveDirectionsMatched(directions, id, pressTime, cancelledBy))
     );
   });
 }

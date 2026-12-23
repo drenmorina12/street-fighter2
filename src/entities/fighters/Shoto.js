@@ -17,7 +17,6 @@ import {
 } from "../../constants/fighter.js";
 import { STAGE_FLOOR } from "../../constants/stage.js";
 import { playSound } from "../../engine/soundHandler.js";
-import { Fireball } from "./special/Fireball.js";
 
 // Frames of the Tatsumaki animations
 const TATSUMAKI_SPIN = { first: 4, last: 7 };
@@ -71,8 +70,6 @@ export class Shoto extends Fighter {
 
   gravity = 1000;
 
-  fireball = { fired: false, strength: undefined };
-  specialButton = undefined;
   spinsLeft = 0;
 
   constructor(playerId, onAttackHit, entityList) {
@@ -80,7 +77,7 @@ export class Shoto extends Fighter {
 
     this.states[FighterState.SPECIAL_1] = {
       init: this.handleHadoukenInit.bind(this),
-      update: this.handleHadoukenState.bind(this),
+      update: this.handleFireballState.bind(this),
       shadow: [1.6, 1, 22, 0],
       validFrom: specialMoveValidFrom,
     };
@@ -108,72 +105,16 @@ export class Shoto extends Fighter {
       update: this.handleAirTatsumakiState.bind(this),
       validFrom: [...jumpStates, ...jumpAttackStates],
     };
-    this.states[FighterState.SPECIAL_LAND] = {
-      init: this.handleJumpLandInit.bind(this),
-      update: this.handleSpecialLandState.bind(this),
-      validFrom: [
-        FighterState.SHORYUKEN,
-        FighterState.TATSUMAKI,
-        FighterState.AIR_TATSUMAKI,
-      ],
-    };
-
-    this.states[FighterState.IDLE].validFrom.push(
-      FighterState.SPECIAL_1,
-      FighterState.SPECIAL_LAND
-    );
   }
 
-  // Hadouken
-
-  handleHadoukenInit(_, strength) {
-    this.resetVelocities();
+  handleHadoukenInit(time, button) {
+    this.handleSpecialInit(time, button);
     playSound(this.voiceHadouken);
-    this.fireball = { fired: false, strength };
   }
 
-  handleHadoukenState(time) {
-    if (!this.fireball.fired && this.animationFrame === 3) {
-      this.fireball.fired = true;
-      this.entityList.add.call(
-        this.entityList,
-        Fireball,
-        time,
-        this,
-        this.fireball.strength
-      );
-    }
-
-    if (!this.isAnimationCompleted()) {
-      return;
-    }
-    this.changeState(FighterState.IDLE, time);
-  }
-
-  // Shoryuken and Tatsumaki
-
-  handleShoryukenInit(_, button) {
-    this.resetVelocities();
-    this.attackStruck = false;
-    this.specialButton = button;
+  handleShoryukenInit(time, button) {
+    this.handleSpecialInit(time, button);
     playSound(this.voiceShoryuken, LOUD_VOICE_VOLUME);
-  }
-
-  // Falls until the feet touch the floor
-  handleSpecialFall(time) {
-    this.velocity.y += this.gravity * time.secondsPassed;
-
-    if (this.velocity.y > 0 && this.position.y >= STAGE_FLOOR) {
-      this.position.y = STAGE_FLOOR;
-      this.changeState(FighterState.SPECIAL_LAND, time);
-    }
-  }
-
-  handleSpecialLandState(time) {
-    if (!this.isAnimationCompleted()) {
-      return;
-    }
-    this.changeState(FighterState.IDLE, time);
   }
 
   // The first frames have no hurtboxes and the rising one has none for the
@@ -189,9 +130,8 @@ export class Shoto extends Fighter {
     this.handleSpecialFall(time);
   }
 
-  handleTatsumakiInit(_, button) {
-    this.resetVelocities();
-    this.attackStruck = false;
+  handleTatsumakiInit(time, button) {
+    this.handleSpecialInit(time, button);
     this.spinsLeft = TATSUMAKI_SPINS[button];
     playSound(this.voiceTatsumaki, LOUD_VOICE_VOLUME);
   }

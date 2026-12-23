@@ -86,6 +86,9 @@ const jumpAttackInputs = [
   [control.isHeavyKick, FighterState.JUMP_HEAVY_KICK],
 ];
 
+// The frame of the SPECIAL_1 animation that lets go of the fireball
+const FIREBALL_FRAME = 3;
+
 const pushableStates = [
   FighterState.IDLE,
   FighterState.CROUCH,
@@ -114,6 +117,9 @@ export class Fighter {
   velocity = { x: 0, y: 0 };
   initialVelocity = {};
   specialMoves = [];
+  specialButton = undefined; // The one that started the last special move
+  fireballClass = Fireball;
+  hasFired = false;
   attackStruck = false;
   attackStruckTime = 0;
 
@@ -173,6 +179,8 @@ export class Fighter {
         FighterState.GET_UP,
         FighterState.THROW_FORWARD,
         FighterState.THROW_BACKWARD,
+        FighterState.SPECIAL_1,
+        FighterState.SPECIAL_LAND,
       ],
     },
     [FighterState.WALK_FORWARDS]: {
@@ -472,6 +480,16 @@ export class Fighter {
       init: this.handleHurtInit.bind(this),
       update: this.handleHurtState.bind(this),
       validFrom: hurtStateValidFrom,
+    },
+    [FighterState.SPECIAL_LAND]: {
+      init: this.handleJumpLandInit.bind(this),
+      update: this.handleSpecialLandState.bind(this),
+      validFrom: [
+        FighterState.SHORYUKEN,
+        FighterState.TATSUMAKI,
+        FighterState.AIR_TATSUMAKI,
+        FighterState.FLASH_KICK,
+      ],
     },
     [FighterState.KNOCKDOWN]: {
       init: this.handleKnockdownInit.bind(this),
@@ -852,6 +870,13 @@ export class Fighter {
     playSound(this.soundAttacks[this.states[this.currentState].attackStrength]);
   }
 
+  handleSpecialInit(_, button) {
+    this.resetVelocities();
+    this.attackStruck = false;
+    this.hasFired = false;
+    this.specialButton = button;
+  }
+
   handleHurtInit(time) {
     this.resetVelocities();
     this.hurtShake = 2;
@@ -1209,6 +1234,35 @@ export class Fighter {
       return;
     }
     this.returnToNeutral(time);
+  }
+
+  handleFireballState(time) {
+    if (!this.hasFired && this.animationFrame === FIREBALL_FRAME) {
+      this.hasFired = true;
+      this.entityList.add(this.fireballClass, time, this, this.specialButton);
+    }
+
+    if (!this.isAnimationCompleted()) {
+      return;
+    }
+    this.changeState(FighterState.IDLE, time);
+  }
+
+  // Falls until the feet touch the floor
+  handleSpecialFall(time) {
+    this.velocity.y += this.gravity * time.secondsPassed;
+
+    if (this.velocity.y > 0 && this.position.y >= STAGE_FLOOR) {
+      this.position.y = STAGE_FLOOR;
+      this.changeState(FighterState.SPECIAL_LAND, time);
+    }
+  }
+
+  handleSpecialLandState(time) {
+    if (!this.isAnimationCompleted()) {
+      return;
+    }
+    this.changeState(FighterState.IDLE, time);
   }
 
   handleHurtState(time) {
@@ -1593,9 +1647,12 @@ export class Fighter {
     }
 
     for (const specialMove of this.specialMoves) {
-      const { state } = specialMove;
+      const { state, maxHeight = Infinity } = specialMove;
 
-      if (!this.states[state].validFrom.includes(this.currentState)) {
+      if (
+        !this.states[state].validFrom.includes(this.currentState) ||
+        STAGE_FLOOR - this.position.y > maxHeight
+      ) {
         continue;
       }
 

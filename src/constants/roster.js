@@ -78,7 +78,7 @@ export const roster = [
     winQuote: ["SEEING YOU IN ACTION", "IS A JOKE!"],
   },
   {
-    id: "Guile",
+    id: FighterId.GUILE,
     name: [343, 254, 74, 15],
     portrait: [332, 153, 96, 96],
     versusName: [544, 54, 74, 15],
@@ -90,6 +90,14 @@ export const roster = [
       [478, 641, 108, 112],
     ],
     winQuote: ["ARE YOU MAN ENOUGH", "TO FIGHT WITH ME?"],
+    secondCostume: [
+      [0xa8c888, 0x70c0f0],
+      [0x88a860, 0x4090f0],
+      [0x608840, 0x2060d0],
+      [0x508850, 0x2060d0],
+      [0x306030, 0x103090],
+      [0x104010, 0x102060],
+    ],
   },
   {
     id: FighterId.KEN,

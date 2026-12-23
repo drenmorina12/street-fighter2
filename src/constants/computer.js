@@ -23,9 +23,10 @@ export const TacticKind = {
 //   jumps over a fireball (0 to 1)
 // - punish: how often it hits back after a missed or blocked attack, and stops
 //   someone who walks in (0 to 1)
-// - adapts: how much more often it jumps for each Hadouken in a row
+// - adapts: how much more often it jumps for each fireball in a row
 // - weights: multiplies the weight of the tactics below, by kind
-// - hasStrongCombos: ends its combos in a Shoryuken if it is close enough
+// - hasStrongCombos: ends its combos in a Shoryuken or a Flash Kick if it is
+//   close enough
 export const difficultySettings = {
   [Difficulty.EASY]: {
     reactionTime: 500,
@@ -85,7 +86,7 @@ export const REACTION_VARIATION = 0.2;
 // means more often
 export const tactics = [
   { action: "walkIn", weight: 4, range: [90, Infinity], isAnswerToFireballs: true },
-  { action: "hadouken", weight: 3, range: [150, Infinity], kind: TacticKind.SPECIAL },
+  { action: "fireball", weight: 3, range: [150, Infinity], kind: TacticKind.SPECIAL },
   { action: "jumpIn", weight: 2, range: [130, 210] },
   { action: "tatsumaki", weight: 1, range: [70, 220], kind: TacticKind.SPECIAL },
   { action: "poke", weight: 4, range: [0, 105] },
@@ -93,6 +94,20 @@ export const tactics = [
   { action: "combo", weight: 2, range: [0, 100], kind: TacticKind.COMBO },
   { action: "throwOpponent", weight: 2, range: [0, 80], kind: TacticKind.THROW },
   { action: "guard", weight: 2, range: [0, 160], kind: TacticKind.GUARD, isPassive: true },
+  { action: "retreat", weight: 1.5, range: [0, 140], isPassive: true },
+];
+
+// Guile stays back and charges more often than Ken and Ryu
+export const guileTactics = [
+  { action: "walkIn", weight: 3, range: [90, Infinity], isAnswerToFireballs: true },
+  { action: "fireball", weight: 4, range: [110, Infinity], kind: TacticKind.SPECIAL },
+  { action: "jumpIn", weight: 1.5, range: [130, 210] },
+  { action: "sobat", weight: 1.5, range: [85, 118] },
+  { action: "poke", weight: 4, range: [0, 103] },
+  { action: "sweep", weight: 2, range: [0, 92] },
+  { action: "combo", weight: 2, range: [0, 95], kind: TacticKind.COMBO },
+  { action: "throwOpponent", weight: 2, range: [0, 80], kind: TacticKind.THROW },
+  { action: "guard", weight: 3, range: [0, 200], kind: TacticKind.GUARD, isPassive: true },
   { action: "retreat", weight: 1.5, range: [0, 140], isPassive: true },
 ];
 
@@ -121,6 +136,18 @@ export const pokes = [
   { button: Control.HEAVY_PUNCH, isLow: false, reach: 106 },
 ];
 
+export const guilePokes = [
+  { button: Control.MEDIUM_PUNCH, isLow: false, reach: 72 },
+  { button: Control.LIGHT_PUNCH, isLow: false, reach: 76 },
+  { button: Control.LIGHT_PUNCH, isLow: true, reach: 78 },
+  { button: Control.MEDIUM_PUNCH, isLow: true, reach: 80 },
+  { button: Control.HEAVY_PUNCH, isLow: false, reach: 86 },
+  { button: Control.LIGHT_KICK, isLow: true, reach: 98 },
+  { button: Control.LIGHT_KICK, isLow: false, reach: 102 },
+  { button: Control.MEDIUM_KICK, isLow: true, reach: 103 },
+  { button: Control.HEAVY_KICK, isLow: false, reach: 105 },
+];
+
 // Distances
 export const SWEEP_REACH = 88;
 export const COMBO_REACH = 62; // From further away, the second hit is too late
@@ -128,7 +155,7 @@ export const STRONG_COMBO_REACH = 45;
 export const PUNISH_REACH = 112;
 export const LONG_KICK_REACH = 106; // Crouching medium kick
 export const APPROACH_DISTANCE = 200; // Walking in from here gets noticed
-export const REVERSAL_REACH = 55; // For a Shoryuken right after blocking
+export const REVERSAL_REACH = 55; // For a rising attack right after blocking
 export const JAB_REACH = 82;
 export const THROW_REACH = 47;
 export const ANTI_AIR_DISTANCE = 105; // A jumper this close can't get away

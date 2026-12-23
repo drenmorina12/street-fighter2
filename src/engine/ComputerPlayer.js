@@ -54,15 +54,23 @@ import { gameState } from "../state/gameState.js";
 import { setComputerControls } from "./InputHandler.js";
 
 // Seen from the computer's fighter, turned into left and right when pressed
-const FORWARD = "forward";
-const BACK = "back";
+export const FORWARD = "forward";
+export const BACK = "back";
 
-const PUNCHES = [
+// Buttons, from light to heavy
+export const PUNCHES = [
   Control.LIGHT_PUNCH,
   Control.MEDIUM_PUNCH,
   Control.HEAVY_PUNCH,
 ];
-const KICKS = [Control.LIGHT_KICK, Control.MEDIUM_KICK, Control.HEAVY_KICK];
+export const KICKS = [
+  Control.LIGHT_KICK,
+  Control.MEDIUM_KICK,
+  Control.HEAVY_KICK,
+];
+
+const LIGHT = 0;
+const HEAVY = 2;
 
 const airStates = [
   ...jumpStates,
@@ -100,16 +108,23 @@ const busyStates = [
   FighterState.SPECIAL_1,
   FighterState.SHORYUKEN,
   FighterState.TATSUMAKI,
+  FighterState.FLASH_KICK,
   FighterState.SPECIAL_LAND,
   FighterState.THROW_FORWARD,
   FighterState.THROW_BACKWARD,
 ];
 
-const lastingSpecialStates = [FighterState.SHORYUKEN, FighterState.TATSUMAKI];
+const lastingSpecialStates = [
+  FighterState.SHORYUKEN,
+  FighterState.TATSUMAKI,
+  FighterState.FLASH_KICK,
+];
 
-const chance = (probability) => Math.random() < probability;
+export const chance = (probability) => Math.random() < probability;
 const randomBetween = ([min, max]) => min + Math.random() * (max - min);
-const pickFrom = (list) => list[Math.floor(Math.random() * list.length)];
+export const pickFrom = (list) => list[Math.floor(Math.random() * list.length)];
+
+const randomStrength = () => pickFrom([0, 1, 2]);
 
 function pickWeighted(options) {
   const total = options.reduce((sum, { weight }) => sum + weight, 0);
@@ -124,7 +139,16 @@ function pickWeighted(options) {
 //
 // Actions are generators: each yield is one frame, with the controls set by the
 // last press(). A reaction can replace the current action at any time.
+//
+// This one knows the moves of Ken and Ryu. For another fighter, make a class that
+// extends it and add that to createComputerPlayer
 export class ComputerPlayer {
+  tactics = tactics;
+  pokes = pokes;
+  crouchControls = [Control.DOWN];
+  waitingControls = []; // Held while it waits for the right moment
+  hasAirSpecial = true;
+
   time = 0;
   controls = [];
   action = undefined;
@@ -135,7 +159,7 @@ export class ComputerPlayer {
   view = undefined;
   seenMoveId = 0;
   seenFireballs = new WeakSet();
-  castTime = 0; // When the opponent started their last Hadouken
+  castTime = 0; // When the opponent started their last fireball
   lastAttackTime = -Infinity; // When it last noticed an attack
 
   fireballsInARow = 0; // Without any other attack in between
@@ -275,15 +299,48 @@ export class ComputerPlayer {
     yield* this.hold(BUTTON_TIME, ...directions.at(-1), button);
   }
 
-  *finishMove() {
-    yield* this.holdWhile(() => this.isInState(busyStates), 3000);
+  *finishMove(...controls) {
+    yield* this.holdWhile(() => this.isInState(busyStates), 3000, ...controls);
   }
 
   *attack(button, isLow) {
+    const controls = isLow ? this.crouchControls : [];
+
     if (isLow && !this.isInState([FighterState.CROUCH])) {
-      yield* this.hold(CROUCH_TIME, Control.DOWN);
+      yield* this.hold(CROUCH_TIME, ...controls);
     }
-    yield* this.hold(BUTTON_TIME, ...(isLow ? [Control.DOWN] : []), button);
+    yield* this.hold(BUTTON_TIME, ...controls, button);
+  }
+
+  // Special moves
+
+  canUseFireball = () => true;
+  canUseRisingAttack = () => true;
+
+  // Hadouken
+  *fireball(strength = randomStrength()) {
+    yield* this.motion(
+      [[Control.DOWN], [Control.DOWN, FORWARD], [FORWARD]],
+      PUNCHES[strength]
+    );
+    yield* this.finishMove();
+  }
+
+  // Shoryuken
+  *risingAttack(strength = randomStrength()) {
+    yield* this.motion(
+      [[FORWARD], [Control.DOWN], [Control.DOWN, FORWARD]],
+      PUNCHES[strength]
+    );
+    yield* this.finishMove();
+  }
+
+  *tatsumaki(strength = randomStrength()) {
+    yield* this.motion(
+      [[Control.DOWN], [Control.DOWN, BACK], [BACK]],
+      KICKS[strength]
+    );
+    yield* this.finishMove();
   }
 
   // Actions
@@ -299,30 +356,9 @@ export class ComputerPlayer {
     yield* this.hold(randomBetween([200, 500]), BACK);
   }
 
-  *hadouken(button = pickFrom(PUNCHES)) {
-    yield* this.motion(
-      [[Control.DOWN], [Control.DOWN, FORWARD], [FORWARD]],
-      button
-    );
-    yield* this.finishMove();
-  }
-
-  *shoryuken(button = pickFrom(PUNCHES)) {
-    yield* this.motion(
-      [[FORWARD], [Control.DOWN], [Control.DOWN, FORWARD]],
-      button
-    );
-    yield* this.finishMove();
-  }
-
-  *tatsumaki(button = pickFrom(KICKS)) {
-    yield* this.motion([[Control.DOWN], [Control.DOWN, BACK], [BACK]], button);
-    yield* this.finishMove();
-  }
-
   *poke() {
     const isStandingUseless = this.isOpponentCrouching();
-    const options = pokes.filter(
+    const options = this.pokes.filter(
       ({ isLow, reach }) =>
         reach >= this.getDistance() && (isLow || !isStandingUseless)
     );
@@ -347,17 +383,23 @@ export class ComputerPlayer {
   }
 
   *cancelIntoSpecial() {
-    yield* this.holdWhile(() => !this.fighter.attackStruck, 150);
+    yield* this.holdWhile(
+      () => !this.fighter.attackStruck,
+      150,
+      ...this.waitingControls
+    );
 
     if (this.fighter.attackStruck) {
-      const canShoryuken =
+      const isStrong =
         this.settings.hasStrongCombos &&
         this.hasHit() &&
         this.getDistance() <= STRONG_COMBO_REACH;
 
-      yield* canShoryuken
-        ? this.shoryuken()
-        : this.hadouken(Control.HEAVY_PUNCH);
+      if (isStrong && this.canUseRisingAttack()) {
+        yield* this.risingAttack();
+      } else if (this.canUseFireball()) {
+        yield* this.fireball(HEAVY);
+      }
     }
     yield* this.finishMove();
   }
@@ -396,7 +438,10 @@ export class ComputerPlayer {
   *jumpIn() {
     yield* this.jump(FORWARD);
 
-    if (chance(0.15 * this.settings.weights[TacticKind.SPECIAL])) {
+    if (
+      this.hasAirSpecial &&
+      chance(0.15 * this.settings.weights[TacticKind.SPECIAL])
+    ) {
       yield* this.hold(randomBetween([100, 250]));
       yield* this.tatsumaki();
       return;
@@ -497,8 +542,8 @@ export class ComputerPlayer {
       1000,
       ...guard
     );
-    if (this.getDistance() <= REVERSAL_REACH) {
-      yield* this.shoryuken(Control.LIGHT_PUNCH);
+    if (this.getDistance() <= REVERSAL_REACH && this.canUseRisingAttack()) {
+      yield* this.risingAttack(LIGHT);
       return;
     }
 
@@ -521,11 +566,12 @@ export class ComputerPlayer {
   *antiAir() {
     yield* this.holdWhile(
       () => this.getDistance() > ANTI_AIR_DISTANCE && this.isOpponentInAir(),
-      1000
+      1000,
+      ...this.waitingControls
     );
 
     if (this.getOpponentHeight() > LOW_HEIGHT) {
-      yield* this.shoryuken(Control.LIGHT_PUNCH);
+      yield* this.risingAttack(LIGHT);
     } else if (chance(this.settings.guard)) {
       yield* this.guard(200);
     }
@@ -559,7 +605,7 @@ export class ComputerPlayer {
   }
 
   // Jumps at someone who throws fireballs. From too far away for a jump attack
-  // it kicks after landing, they are often still busy with the Hadouken
+  // it kicks after landing, they are often still busy with the throw
   *jumpCloser() {
     const [, farthest] = JUMP_IN_RANGE;
 
@@ -633,7 +679,7 @@ export class ComputerPlayer {
     return Math.min(jumpFireball + habit, MAX_FIREBALL_JUMP_CHANCE);
   }
 
-  // The pose gives a Hadouken away, so the reaction time starts with that
+  // The pose gives a fireball away, so the reaction time starts with that
   getFireballReaction() {
     if (this.time < this.castTime + this.reactionTime) {
       return;
@@ -753,7 +799,7 @@ export class ComputerPlayer {
       randomBetween(this.settings.pause),
       ...(isBlocking ? [BACK, Control.DOWN] : [])
     );
-    yield* this.hold(0); // Lets go of everything, so the next press counts
+    yield* this.hold(0, ...this.waitingControls);
   }
 
   *decide() {
@@ -771,7 +817,7 @@ export class ComputerPlayer {
     }
 
     const distance = this.getDistance();
-    const options = tactics
+    const options = this.tactics
       .filter(({ range: [min, max] }) => distance >= min && distance <= max)
       .map((tactic) => ({ ...tactic, weight: this.getTacticWeight(tactic) }));
 

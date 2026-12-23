@@ -6,7 +6,7 @@ import {
   FighterHurtBy,
 } from "../../../constants/fighter.js";
 import {
-  fireballVelocity,
+  hadoukenVelocity,
   FireballState,
   FireballCollidedState,
 } from "../../../constants/fireball.js";
@@ -42,29 +42,43 @@ const animations = {
   ],
 };
 
-// Where the fireball appears, seen from the fighter
-const SPAWN_OFFSET = { x: 76, y: -57 };
+// - spawnOffset: where it appears, seen from the fighter
+// - velocity: depends on the button
+const hadouken = {
+  imageName: "ken",
+  frames,
+  animations,
+  spawnOffset: { x: 76, y: -57 },
+  velocity: hadoukenVelocity,
+};
 
 export class Fireball {
-  image = document.querySelector("img[alt='ken']");
-
   animationFrame = 0;
   state = FireballState.ACTIVE;
   hasLaunched = false;
 
-  constructor(args, time, entityList) {
-    const [fighter, strength] = args;
+  constructor(args, time, entityList, type = hadouken) {
+    const [fighter, button] = args;
+
+    this.image = document.querySelector(`img[alt="${type.imageName}"]`);
+    this.frames = type.frames;
+    this.animations = type.animations;
+    this.spawnOffset = type.spawnOffset;
 
     this.fighter = fighter;
     this.entityList = entityList;
-    this.velocity = fireballVelocity[strength];
+    this.velocity = type.velocity[button];
     this.direction = this.fighter.direction;
     this.position = {
-      x: this.fighter.position.x + SPAWN_OFFSET.x * this.direction,
-      y: this.fighter.position.y + SPAWN_OFFSET.y,
+      x: this.fighter.position.x + this.spawnOffset.x * this.direction,
+      y: this.fighter.position.y + this.spawnOffset.y,
     };
     this.animationTimer = time.previous;
   }
+
+  getFrameKey = () => this.animations[this.state][this.animationFrame][0];
+  getFrameDelay = () => this.animations[this.state][this.animationFrame][1];
+  getHitBox = () => this.frames.get(this.getFrameKey())[1];
 
   hasCollidedWithOpponent(hitBox) {
     if (!this.fighter.opponent.canBeHit()) {
@@ -97,9 +111,7 @@ export class Fireball {
     }
 
     for (const fireball of otherFireballs) {
-      const [x, y, width, height] = frames.get(
-        animations[fireball.state][fireball.animationFrame][0]
-      )[1];
+      const [x, y, width, height] = fireball.getHitBox();
       const otherActualHitBox = getActualBoxDimensions(
         fireball.position,
         fireball.direction,
@@ -118,9 +130,7 @@ export class Fireball {
   }
 
   hasCollided() {
-    const [x, y, width, height] = frames.get(
-      animations[this.state][this.animationFrame][0]
-    )[1];
+    const [x, y, width, height] = this.getHitBox();
     const actualHitBox = getActualBoxDimensions(this.position, this.direction, {
       x,
       y,
@@ -142,13 +152,11 @@ export class Fireball {
     }
     this.hasLaunched = true;
 
-    const [x, y, width, height] = frames.get(
-      animations[this.state][this.animationFrame][0]
-    )[1];
+    const [x, y, width, height] = this.getHitBox();
     const launchBox = getActualBoxDimensions(this.position, this.direction, {
-      x: -SPAWN_OFFSET.x,
+      x: -this.spawnOffset.x,
       y,
-      width: SPAWN_OFFSET.x + x + width,
+      width: this.spawnOffset.x + x + width,
       height,
     });
 
@@ -162,7 +170,7 @@ export class Fireball {
 
     this.position.x =
       this.fighter.position.x +
-      Math.min(SPAWN_OFFSET.x, distance) * this.direction;
+      Math.min(this.spawnOffset.x, distance) * this.direction;
     return true;
   }
 
@@ -189,9 +197,7 @@ export class Fireball {
 
     this.state = FireballState.COLLIDED;
     this.animationFrame = 0;
-    this.animationTimer =
-      time.previous +
-      animations[this.state][this.animationFrame][1] * FRAME_TIME;
+    this.animationTimer = time.previous + this.getFrameDelay() * FRAME_TIME;
 
     if (hasCollided !== FireballCollidedState.OPPONENT) {
       return;
@@ -213,16 +219,14 @@ export class Fireball {
     }
 
     this.animationFrame += 1;
-    if (this.animationFrame >= animations[this.state].length) {
+    if (this.animationFrame >= this.animations[this.state].length) {
       this.animationFrame = 0;
       if (this.state === FireballState.COLLIDED) {
         this.entityList.remove(this);
       }
     }
 
-    this.animationTimer =
-      time.previous +
-      animations[this.state][this.animationFrame][1] * FRAME_TIME;
+    this.animationTimer = time.previous + this.getFrameDelay() * FRAME_TIME;
   }
 
   update(time, _, camera) {
@@ -231,9 +235,8 @@ export class Fireball {
   }
 
   draw(ctx, camera) {
-    const [frameKey] = animations[this.state][this.animationFrame];
     const [[[x, y, width, height], [originX, originY]], collisionDimensions] =
-      frames.get(frameKey);
+      this.frames.get(this.getFrameKey());
 
     ctx.scale(this.direction, 1);
     ctx.drawImage(

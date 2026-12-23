@@ -28,7 +28,7 @@ import { FRAME_TIME, SCREEN_WIDTH } from "../constants/game.js";
 import { EntityList } from "../engine/EntityList.js";
 import { Match } from "../engine/Match.js";
 import { pollControl } from "../engine/controlHistory.js";
-import { ComputerPlayer } from "../engine/ComputerPlayer.js";
+import { createComputerPlayer } from "../engine/createComputerPlayer.js";
 import {
   isAnyAttackPressed,
   setComputerPlayers,
@@ -157,7 +157,7 @@ export class BattleScene {
     const { difficulty } = gameState;
     this.computer =
       difficulty &&
-      new ComputerPlayer(this.fighters[COMPUTER_ID], this, difficulty);
+      createComputerPlayer(this.fighters[COMPUTER_ID], this, difficulty);
 
     this.camera = new Camera(
       STAGE_MID_POINT + STAGE_PADDING - SCREEN_WIDTH / 2,

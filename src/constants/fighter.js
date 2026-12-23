@@ -15,6 +15,7 @@ export const FighterDirection = {
 export const FighterId = {
   KEN: "Ken",
   RYU: "Ryu",
+  GUILE: "Guile",
 };
 
 export const FighterAttackType = {
@@ -162,6 +163,7 @@ export const FighterState = {
   SHORYUKEN: "shoryuken",
   TATSUMAKI: "tatsumaki",
   AIR_TATSUMAKI: "airTatsumaki",
+  FLASH_KICK: "flashKick",
   SPECIAL_LAND: "specialLand",
   THROW_FORWARD: "throwForward",
   THROW_BACKWARD: "throwBackward",
@@ -184,6 +186,19 @@ export const SHORYUKEN_VELOCITY = {
   [Control.MEDIUM_PUNCH]: { x: 80, y: -370 },
   [Control.HEAVY_PUNCH]: { x: 110, y: -430 },
 };
+
+export const FLASH_KICK_VELOCITY = {
+  [Control.LIGHT_KICK]: { x: 40, y: -300 },
+  [Control.MEDIUM_KICK]: { x: 60, y: -360 },
+  [Control.HEAVY_KICK]: { x: 80, y: -410 },
+};
+
+// A kick pressed slightly late can still turn a jump into a Flash Kick, as long
+// as the feet aren't higher than this
+export const FLASH_KICK_MAX_HEIGHT = 40;
+
+// The Rolling Sobat, Guile's medium kick, hops towards the opponent
+export const SOBAT_VELOCITY = 70;
 
 export const TATSUMAKI_VELOCITY = { x: 200, y: -280 };
 export const TATSUMAKI_HEIGHT = 26; // Hits standing fighters, goes over crouching ones
@@ -432,6 +447,7 @@ export const hurtStateValidFrom = [
   FighterState.SHORYUKEN,
   FighterState.TATSUMAKI,
   FighterState.AIR_TATSUMAKI,
+  FighterState.FLASH_KICK,
   FighterState.SPECIAL_LAND,
   ...standingAttackStates,
   ...crouchAttackStates,
