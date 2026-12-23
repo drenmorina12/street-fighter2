@@ -53,7 +53,8 @@ Rounds, KOs, time over, draws, knockdowns, result screens and rematches. `src/en
 - **Lists of options** use `src/entities/overlays/Menu.js`.
 - **Pausing:** `BattleScene.getGameTime` leaves out the time in the pause menu. Everything in a fight has to use the time it gets in `update`, never the real clock.
 - **Settings** are in `src/state/settings.js` and saved in the browser. Only changed controls are saved, so new defaults still reach everyone.
-- **To add a fighter:** add the class to `src/entities/fighters/index.js`, with a `portrait`, a `face` and a `secondCostume`.
+- **The roster** is `src/constants/roster.js`: everyone on the character select, with the coordinates of their portraits and names.
+- **To add a fighter:** add the class with a `secondCostume` to `src/entities/fighters/index.js`, under the same id as in the roster. Then give the roster entry a `secondCostume` too, for the portraits. That unlocks them.
 
 ### **After M6: More Content**
 
@@ -103,7 +104,7 @@ src/
 
   scenes/
     BattleScene.js        # Main gameplay
-    MainMenuScene.js, CharacterSelectScene.js
+    MainMenuScene.js, CharacterSelectScene.js, VersusScene.js
     SettingsScene.js, ControlsScene.js, CreditsScene.js
 
   engine/
@@ -114,6 +115,7 @@ src/
   constants/
     computer.js           # Difficulty levels and tactics
     fighter.js            # Add new states here
+    roster.js             # Everyone on the character select
     battle.js             # Match/round configuration
 ```
 

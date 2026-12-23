@@ -185,11 +185,13 @@ How to do each move is in the README.
 
 ### **Character Select Screen**
 
-- [x] Faces to pick from, with a big portrait
+- [x] The original world map with all eight fighters, the missing six show "soon"
+- [x] Big portraits
 - [x] P1/P2 cursor navigation
 - [x] Character preview animations
 - [x] Difficulty selection (vs CPU)
 - [x] Same fighter on both sides, the right one in a second costume
+- [x] Versus screen before the match, any attack skips it
 
 Stage selection comes with the second stage, see below.
 
@@ -219,6 +221,8 @@ Stage selection comes with the second stage, see below.
 ### **New Characters**
 
 Voices for everyone except Zangief are already in `sounds/` (`voice-<name>-*.wav`), along with shared grunts, a hurt voice and a laugh.
+
+Their portraits and names are ready for the character select and the versus screen too (`src/constants/roster.js`), so only their fighting sprites are missing.
 
 - [ ] E. Honda
 - [ ] Blanka
