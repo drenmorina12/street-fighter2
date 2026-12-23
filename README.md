@@ -6,7 +6,7 @@ This is a browser-based 2D fighting game inspired by Street Fighter II. The game
 
 ## 🕹️ Features
 
-- ✅ Three playable characters: **Ryu**, **Ken** and **Guile**
+- ✅ Four playable characters: **Ryu**, **Ken**, **Guile** and **Cammy**
 - ✅ Controller & keyboard support
 - ✅ Fully animated basic attacks:
   - Light, Medium, and Heavy Punch
@@ -20,7 +20,7 @@ This is a browser-based 2D fighting game inspired by Street Fighter II. The game
 - ✅ Pause menu and settings
 - ✅ Same fighter on both sides, with a second costume colour
 - ✅ Best of three matches with KOs, a timer, victory poses and rematches
-- ✅ Special moves: **Hadouken**, **Shoryuken**, **Tatsumaki**, **Sonic Boom** and **Flash Kick**
+- ✅ Special moves: **Hadouken**, **Shoryuken**, **Tatsumaki**, **Sonic Boom**, **Flash Kick**, **Spiral Arrow**, **Cannon Spike** and **Spin Knuckle**
 - ✅ Throws
 - ✅ Combos with a hit counter
 - ✅ Camera system with sliding stage
@@ -103,6 +103,16 @@ You have 0.3 seconds for each step. For the Hadouken and Tatsumaki you can keep 
 
 Holding ↙ charges both and blocks at the same time. You can also charge during your other attacks: hold ↙, hit with a crouching medium punch, then → + punch for a combo. To change how long it takes, change `CHARGE_TIME` in `src/engine/controlHistory.js`.
 
+### Cammy
+
+| Move         | Input             | Good to know                                                                 |
+| ------------ | ----------------- | ---------------------------------------------------------------------------- |
+| Spiral Arrow | ↓ ↘ → + any kick  | Has to be blocked low. Stronger kicks slide further                          |
+| Cannon Spike | → ↓ ↘ + any kick  | Beats jump attacks. Don't end on →. You can't be hit on the way up           |
+| Spin Knuckle | ← ↓ → + any punch | Spins closer. The light one goes through fireballs until the punch comes out |
+
+She has no fireball, but she walks the fastest. For a combo, hit with a crouching medium kick, then do the Spiral Arrow.
+
 ---
 
 ## 🧠 Project Structure
@@ -133,7 +143,7 @@ Set the `ENABLE_DEBUG` constant to `true`:
 Reaction times, how often it blocks, and how much it likes each move:
 
 **File:** `src/constants/computer.js`  
-Change `difficultySettings` for one level, or `tactics` for all of them (`guileTactics` for Guile).
+Change `difficultySettings` for one level, or `tactics` for all of them (`guileTactics` for Guile, `cammyTactics` for Cammy).
 
 ## 🚧 TODO
 

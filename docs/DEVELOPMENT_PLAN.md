@@ -65,6 +65,15 @@ Rounds, KOs, time over, draws, knockdowns, result screens and rematches. `src/en
 - **Fireballs:** set `fireballClass` on the fighter. `SonicBoom.js` only has its own frames, sizes and speeds, the rest comes from `Fireball.js`.
 - **The computer:** `GuileComputer.js` extends `ComputerPlayer.js` with his own tactics and charging. `createComputerPlayer.js` picks the class for each fighter.
 
+**Cammy** ✅ Done
+
+- **Sheets that face left:** set `facesLeft` on the fighter. A single frame can still say otherwise with `isMirrored`.
+- **Menu art:** the shared images only have the original eight. `images/cammy-menu.png` has her portraits, face and names, and `menuImage` in the roster points to it. Every coordinate of that entry is in there then.
+- **Spins:** `repeatSpin` in `Fighter.js` plays the same frames again until `spinsLeft` is used up. The Tatsumaki uses it too.
+- **Rising attacks:** `handleSpecialRise` takes off once and then falls. The Shoryuken, Flash Kick and Cannon Spike share it.
+- **Through fireballs:** override `canBeHitByFireball`, see the light Spin Knuckle.
+- **The computer:** `CammyComputer.js` has no fireball to keep people away, so it stops just out of reach and hits back when they miss.
+
 **Per character (~1 week each):**
 
 1. Extract sprite coordinates
@@ -106,7 +115,7 @@ src/
     fighters/
       Fighter.js          # Base class - modify for new mechanics
       Shoto.js            # The special moves of Ken and Ryu
-      Ken.js, Ryu.js, Guile.js  # Character-specific data
+      Ken.js, Ryu.js, Guile.js, Cammy.js  # Character-specific data
       shared/             # Shared components (shadows, effects)
       special/            # Special move entities (fireballs)
 
@@ -118,7 +127,7 @@ src/
 
   engine/
     ComputerPlayer.js     # The computer opponent
-    GuileComputer.js      # The same, playing as Guile
+    GuileComputer.js, CammyComputer.js  # The same, playing as them
     InputHandler.js       # Keyboard, gamepads and the computer's controls
     MenuInput.js          # The same for the menus
 
@@ -213,6 +222,6 @@ src/
 
 ## 🎯 Current Status
 
-**Done:** M1 (Solid base), M2 (Full ground game), M3 (Complete match), M4 (Full movesets), M5 (Single player), M6 (Real game), Guile  
+**Done:** M1 (Solid base), M2 (Full ground game), M3 (Complete match), M4 (Full movesets), M5 (Single player), M6 (Real game), Guile, Cammy  
 **Next:** More characters and stages  
 **See:** `PROJECT_ROADMAP.md`

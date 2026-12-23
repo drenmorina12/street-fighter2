@@ -1,7 +1,7 @@
 # Street Fighter 2 Clone - Project Roadmap
 
 **Last Updated:** December 23, 2026  
-**Status:** M1 to M6 done, Guile added, more characters and stages next
+**Status:** M1 to M6 done, Guile and Cammy added, more characters and stages next
 
 ---
 
@@ -227,9 +227,15 @@ Stage selection comes with the second stage, see below.
 
 Voices for everyone except Zangief are already in `sounds/` (`voice-<name>-*.wav`), along with shared grunts, a hurt voice and a laugh.
 
-Their portraits, names and win quotes are ready for all menu screens too (`src/constants/roster.js`), so only their fighting sprites are missing.
+The portraits, names and win quotes of the original eight are ready for all menu screens too (`src/constants/roster.js`), so only their fighting sprites are missing. The other New Challengers need those as well, the character select has room for three more next to Cammy.
 
-**Known limit:** there is no voice for Guile's Flash Kick in the sound files, so it uses the sound of a heavy attack.
+**Known limits:**
+
+- There is no voice for Guile's Flash Kick in the sound files, so it uses the sound of a heavy attack.
+- There are no voices for Cammy either, so she uses three of Chun-Li's.
+- Her sheet has no beaten portrait, so the win screen shows her with her eyes closed or half closed.
+- The Hooligan Combination, super combos and air throws are left out.
+- On hard, the computer's Guile wins most matches against the computer's Cammy. He also beats Ken and Ryu more often than not.
 
 - [ ] E. Honda
 - [ ] Blanka
@@ -237,6 +243,8 @@ Their portraits, names and win quotes are ready for all menu screens too (`src/c
 - [ ] Chun-Li
 - [ ] Zangief
 - [ ] Dhalsim
+- [x] Cammy (Spiral Arrow, Cannon Spike and Spin Knuckle, and the computer can play her)
+- [ ] T. Hawk, Fei Long and Dee Jay
 
 ### **New Stages**
 
