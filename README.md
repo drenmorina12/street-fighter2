@@ -24,10 +24,21 @@ This is a browser-based 2D fighting game inspired by Street Fighter II. The game
 
 ## 🔧 How to Run
 
-Due to browser CORS policies, **you must use a local server** to run the game properly.
+You need [Node.js](https://nodejs.org) 20.19+ or 22.12+.
 
- - You can use Live Server if using VS Code.
- - Just click the black screen after the server is running.
+```bash
+npm install     # first time only
+npm run dev     # starts the game and opens it in your browser
+```
+
+Then click the black screen to start. The page reloads when you save a file.
+
+To make a version you can publish:
+
+```bash
+npm run build   # creates the dist/ folder
+npm run preview # plays the built version locally
+```
 
 ---
 
