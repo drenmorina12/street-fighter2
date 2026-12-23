@@ -49,11 +49,12 @@ export function getSecondCostume({ image, secondCostume, keptAreas = [] }) {
   }
 
   const costumes = recoloredImages.get(image);
-  if (!costumes.has(secondCostume)) {
-    costumes.set(secondCostume, recolorImage(image, secondCostume, keptAreas));
+  const colors = secondCostume.join(); // Every fighter has its own list of them
+  if (!costumes.has(colors)) {
+    costumes.set(colors, recolorImage(image, secondCostume, keptAreas));
   }
 
-  return costumes.get(secondCostume);
+  return costumes.get(colors);
 }
 
 // The same for the portraits of someone in the roster
