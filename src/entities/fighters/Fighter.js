@@ -120,6 +120,8 @@ export class Fighter {
   specialButton = undefined; // The one that started the last special move
   fireballClass = Fireball;
   hasFired = false;
+  hasTakenOff = false;
+  spinsLeft = 0;
   attackStruck = false;
   attackStruckTime = 0;
 
@@ -874,6 +876,7 @@ export class Fighter {
     this.resetVelocities();
     this.attackStruck = false;
     this.hasFired = false;
+    this.hasTakenOff = false;
     this.specialButton = button;
   }
 
@@ -1246,6 +1249,31 @@ export class Fighter {
       return;
     }
     this.changeState(FighterState.IDLE, time);
+  }
+
+  // True when the animation is about to go past the last frame of a spin
+  hasFinishedSpin = ({ last }, time) =>
+    this.animationFrame === last && time.previous > this.animationTimer;
+
+  // Goes back to the first frame of a spin until there are none left
+  repeatSpin(spin, time) {
+    if (this.spinsLeft > 1 && this.hasFinishedSpin(spin, time)) {
+      this.spinsLeft -= 1;
+      this.setAnimationFrame(spin.first, time);
+    }
+  }
+
+  // Jumps on the take-off frame, how high depends on the button
+  handleSpecialRise(time, takeOffFrame, velocities) {
+    if (this.animationFrame < takeOffFrame) {
+      return;
+    }
+
+    if (!this.hasTakenOff) {
+      this.hasTakenOff = true;
+      this.velocity = { ...velocities[this.specialButton] };
+    }
+    this.handleSpecialFall(time);
   }
 
   // Falls until the feet touch the floor

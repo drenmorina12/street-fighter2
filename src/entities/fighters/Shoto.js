@@ -70,8 +70,6 @@ export class Shoto extends Fighter {
 
   gravity = 1000;
 
-  spinsLeft = 0;
-
   constructor(playerId, onAttackHit, entityList) {
     super(playerId, onAttackHit, entityList);
 
@@ -120,14 +118,7 @@ export class Shoto extends Fighter {
   // The first frames have no hurtboxes and the rising one has none for the
   // feet, so the Shoryuken goes through attacks and over fireballs
   handleShoryukenState(time) {
-    if (this.animationFrame < SHORYUKEN_TAKE_OFF) {
-      return;
-    }
-
-    if (this.position.y === STAGE_FLOOR && this.velocity.y === 0) {
-      this.velocity = { ...SHORYUKEN_VELOCITY[this.specialButton] };
-    }
-    this.handleSpecialFall(time);
+    this.handleSpecialRise(time, SHORYUKEN_TAKE_OFF, SHORYUKEN_VELOCITY);
   }
 
   handleTatsumakiInit(time, button) {
@@ -135,10 +126,6 @@ export class Shoto extends Fighter {
     this.spinsLeft = TATSUMAKI_SPINS[button];
     playSound(this.voiceTatsumaki, LOUD_VOICE_VOLUME);
   }
-
-  // True when the animation is about to go past the last frame of a spin
-  hasFinishedSpin = ({ last }, time) =>
-    this.animationFrame === last && time.previous > this.animationTimer;
 
   // Lifts off, spins at the same height, then falls
   handleTatsumakiState(time) {
@@ -157,11 +144,7 @@ export class Shoto extends Fighter {
       }
     } else if (this.animationFrame <= TATSUMAKI_SPIN.last) {
       this.velocity = { x: TATSUMAKI_VELOCITY.x, y: 0 };
-
-      if (this.spinsLeft > 1 && this.hasFinishedSpin(TATSUMAKI_SPIN, time)) {
-        this.spinsLeft -= 1;
-        this.setAnimationFrame(TATSUMAKI_SPIN.first, time);
-      }
+      this.repeatSpin(TATSUMAKI_SPIN, time);
     } else {
       this.velocity.x = TATSUMAKI_VELOCITY.x / 2;
       this.handleSpecialFall(time);

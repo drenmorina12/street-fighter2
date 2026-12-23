@@ -17,7 +17,6 @@ import {
   jumpStates,
   specialMoveValidFrom,
 } from "../../constants/fighter.js";
-import { STAGE_FLOOR } from "../../constants/stage.js";
 import { playSound } from "../../engine/soundHandler.js";
 import { SonicBoom } from "./special/SonicBoom.js";
 
@@ -731,14 +730,7 @@ export class Guile extends Fighter {
 
   // Nothing can hit him until the flash, on the way down everything can
   handleFlashKickState(time) {
-    if (this.animationFrame < FLASH_KICK_TAKE_OFF) {
-      return;
-    }
-
-    if (this.velocity.y === 0) {
-      this.velocity = { ...FLASH_KICK_VELOCITY[this.specialButton] };
-    }
-    this.handleSpecialFall(time);
+    this.handleSpecialRise(time, FLASH_KICK_TAKE_OFF, FLASH_KICK_VELOCITY);
   }
 
   handleSobatInit() {
