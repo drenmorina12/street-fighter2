@@ -32,9 +32,9 @@ Rounds, KOs, time over, draws, knockdowns, result screens and rematches. `src/en
 
 ### **M4: Full Movesets** ✅ Done
 
-- **Special moves** are in `src/entities/fighters/Shoto.js`, which Ken and Ryu both extend. Their own files only have frames, animations and numbers.
+- **Special moves** of Ken and Ryu are in `src/entities/fighters/Shoto.js`, which both extend. Their own files only have frames, animations and numbers. What every fireball and rising attack needs is in `Fighter.js`.
 - **Inputs** are matched against the last directions and buttons in `src/engine/controlHistory.js`. Each step has to follow the previous one within `MOVE_DELAY`.
-- **Throws:** the attacker places the victim on every frame, using `throwHolds` in `Ken.js` and `Ryu.js`.
+- **Throws:** the attacker places the victim on every frame, using `throwHolds` in their own file.
 - **Combos:** a normal attack that hits can be cancelled into a special move for a few frames (`CANCEL_WINDOW`).
 - **Tuning values** (speeds, damage, distances, windows) are in `src/constants/fighter.js`.
 
@@ -58,6 +58,12 @@ Rounds, KOs, time over, draws, knockdowns, result screens and rematches. `src/en
 - **The end of a match:** `BattleScene` calls `onMatchOver`, then `WinScene` takes over. A rematch is a new `BattleScene`.
 
 ### **After M6: More Content**
+
+**Guile** ✅ Done
+
+- **Charge moves:** give a special move a `charge` direction, see `specialMoves` in `Guile.js`. `controlHistory.js` keeps track of how long it was held, outside of the history, because a charge can take longer than what that remembers.
+- **Fireballs:** set `fireballClass` on the fighter. `SonicBoom.js` only has its own frames, sizes and speeds, the rest comes from `Fireball.js`.
+- **The computer:** `GuileComputer.js` extends `ComputerPlayer.js` with his own tactics and charging. `createComputerPlayer.js` picks the class for each fighter.
 
 **Per character (~1 week each):**
 
@@ -99,7 +105,8 @@ src/
   entities/
     fighters/
       Fighter.js          # Base class - modify for new mechanics
-      Ken.js, Ryu.js      # Character-specific data
+      Shoto.js            # The special moves of Ken and Ryu
+      Ken.js, Ryu.js, Guile.js  # Character-specific data
       shared/             # Shared components (shadows, effects)
       special/            # Special move entities (fireballs)
 
@@ -111,6 +118,7 @@ src/
 
   engine/
     ComputerPlayer.js     # The computer opponent
+    GuileComputer.js      # The same, playing as Guile
     InputHandler.js       # Keyboard, gamepads and the computer's controls
     MenuInput.js          # The same for the menus
 
@@ -205,6 +213,6 @@ src/
 
 ## 🎯 Current Status
 
-**Done:** M1 (Solid base), M2 (Full ground game), M3 (Complete match), M4 (Full movesets), M5 (Single player), M6 (Real game)  
-**Next:** New characters and stages  
+**Done:** M1 (Solid base), M2 (Full ground game), M3 (Complete match), M4 (Full movesets), M5 (Single player), M6 (Real game), Guile  
+**Next:** More characters and stages  
 **See:** `PROJECT_ROADMAP.md`

@@ -1,7 +1,7 @@
 # Street Fighter 2 Clone - Project Roadmap
 
 **Last Updated:** December 23, 2026  
-**Status:** M1 to M6 done, new characters and stages next
+**Status:** M1 to M6 done, Guile added, more characters and stages next
 
 ---
 
@@ -229,9 +229,11 @@ Voices for everyone except Zangief are already in `sounds/` (`voice-<name>-*.wav
 
 Their portraits, names and win quotes are ready for all menu screens too (`src/constants/roster.js`), so only their fighting sprites are missing.
 
+**Known limit:** there is no voice for Guile's Flash Kick in the sound files, so it uses the sound of a heavy attack.
+
 - [ ] E. Honda
 - [ ] Blanka
-- [ ] Guile
+- [x] Guile (Sonic Boom and Flash Kick with the original charge inputs, and the computer can play him)
 - [ ] Chun-Li
 - [ ] Zangief
 - [ ] Dhalsim

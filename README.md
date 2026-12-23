@@ -6,7 +6,7 @@ This is a browser-based 2D fighting game inspired by Street Fighter II. The game
 
 ## 🕹️ Features
 
-- ✅ Two playable characters: **Ryu** and **Ken**
+- ✅ Three playable characters: **Ryu**, **Ken** and **Guile**
 - ✅ Controller & keyboard support
 - ✅ Fully animated basic attacks:
   - Light, Medium, and Heavy Punch
@@ -20,7 +20,7 @@ This is a browser-based 2D fighting game inspired by Street Fighter II. The game
 - ✅ Pause menu and settings
 - ✅ Same fighter on both sides, with a second costume colour
 - ✅ Best of three matches with KOs, a timer, victory poses and rematches
-- ✅ Special moves: **Hadouken**, **Shoryuken** and **Tatsumaki**
+- ✅ Special moves: **Hadouken**, **Shoryuken**, **Tatsumaki**, **Sonic Boom** and **Flash Kick**
 - ✅ Throws
 - ✅ Combos with a hit counter
 - ✅ Camera system with sliding stage
@@ -73,17 +73,35 @@ The keys go by their position on a US keyboard. The first controller is player 1
 
 Written for a fighter facing right. Facing left, swap ← and →.
 
-| Move          | Input                                     | Good to know                                                                                    |
-| ------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Block         | Hold ← (or ↙ to block low)                | Block crouching kicks low, and jump attacks standing                                            |
-| Hadouken      | ↓ ↘ → + any punch                         | Stronger punches make it faster                                                                 |
-| Shoryuken     | → ↓ ↘ + any punch                         | Don't end on →. You can't be hit at the start                                                   |
-| Tatsumaki     | ↓ ↙ ← + any kick                          | Goes over crouching fighters                                                                    |
-| Air Tatsumaki | Same as Tatsumaki, during a jump          | Follows the jump, stronger kicks fly further. Hits crouching fighters too                       |
-| Throw         | → or ← + medium punch and medium kick     | Only up close. Can't be blocked. ← throws them behind you                                       |
-| Combo         | A normal attack that hits, then a special | Do the special as soon as the attack hits, for example a crouching medium punch into a Hadouken |
+### Everyone
+
+| Move  | Input                                     | Good to know                                                                                    |
+| ----- | ----------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Block | Hold ← (or ↙ to block low)                | Block crouching kicks low, and jump attacks standing                                            |
+| Throw | → or ← + medium punch and medium kick     | Only up close. Can't be blocked. ← throws them behind you                                       |
+| Combo | A normal attack that hits, then a special | Do the special as soon as the attack hits, for example a crouching medium punch into a Hadouken |
+
+### Ryu and Ken
+
+| Move          | Input                            | Good to know                                                              |
+| ------------- | -------------------------------- | ------------------------------------------------------------------------- |
+| Hadouken      | ↓ ↘ → + any punch                | Stronger punches make it faster                                           |
+| Shoryuken     | → ↓ ↘ + any punch                | Don't end on →. You can't be hit at the start                             |
+| Tatsumaki     | ↓ ↙ ← + any kick                 | Goes over crouching fighters                                              |
+| Air Tatsumaki | Same as Tatsumaki, during a jump | Follows the jump, stronger kicks fly further. Hits crouching fighters too |
 
 You have 0.3 seconds for each step. For the Hadouken and Tatsumaki you can keep holding ↓ until the end: ↓ ↘ + punch works too. If you are walking forward, end the Hadouken on →, or you get a Shoryuken. To make the timing stricter or easier, change `DIRECTION_DELAY` in `src/engine/controlHistory.js`.
+
+### Guile
+
+| Move          | Input                                           | Good to know                                                    |
+| ------------- | ----------------------------------------------- | --------------------------------------------------------------- |
+| Sonic Boom    | Hold ← for about a second, then → + any punch   | Stronger punches make it faster                                 |
+| Flash Kick    | Hold ↓ for about a second, then ↑ + any kick    | Beats jump attacks. You can't be hit at the start               |
+| Rolling Sobat | Medium kick                                     | Hops forward                                                    |
+| Double sweep  | ↓ + heavy kick                                  | Two sweeps in one. If the first is blocked, keep blocking       |
+
+Holding ↙ charges both and blocks at the same time. You can also charge during your other attacks: hold ↙, hit with a crouching medium punch, then → + punch for a combo. To change how long it takes, change `CHARGE_TIME` in `src/engine/controlHistory.js`.
 
 ---
 
@@ -115,7 +133,7 @@ Set the `ENABLE_DEBUG` constant to `true`:
 Reaction times, how often it blocks, and how much it likes each move:
 
 **File:** `src/constants/computer.js`  
-Change `difficultySettings` for one level, or `tactics` for all of them.
+Change `difficultySettings` for one level, or `tactics` for all of them (`guileTactics` for Guile).
 
 ## 🚧 TODO
 
