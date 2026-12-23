@@ -1,6 +1,6 @@
 import { FRAME_TIME } from "../../constants/game.js";
 import { STAGE_MID_POINT, STAGE_PADDING } from "../../constants/stage.js";
-import { playSound } from "../../engine/soundHandler.js";
+import { playMusic } from "../../engine/soundHandler.js";
 import { drawFrame } from "../../utils/context.js";
 import { BackgroundAnimation } from "./shared/BackgroundAnimation.js";
 import { SkewedFloor } from "./shared/SkewedFloor.js";
@@ -157,7 +157,7 @@ export class KenStage {
   };
 
   constructor() {
-    playSound(this.music, 0.03);
+    playMusic(this.music, 0.03);
   }
 
   updateBoat(time) {

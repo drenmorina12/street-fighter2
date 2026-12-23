@@ -8,8 +8,6 @@ import {
   FINAL_VOICE_DURATION,
   MatchPhase,
   PERFECT_VOICE_DURATION,
-  REMATCH_BLINK_DURATION,
-  REMATCH_DELAY,
   ROUND_TEXT_DURATION,
   ROUND_VOICE_DURATION,
   RoundEnd,
@@ -244,21 +242,19 @@ export class Announcer {
     this.drawText(ctx, `TIME ${bonus.time}  VITAL ${bonus.vital}`, bonusY);
   }
 
+  // The menu below it is drawn by the scene
   drawMatchOver(ctx) {
-    const { elapsed } = this.match;
     const winnerId = this.match.getMatchWinnerId();
-    const promptY = winnerId === undefined ? 85 : 72;
 
     if (winnerId === undefined) {
-      this.drawShade(ctx, TEXT_BAND_OPACITY, TEXT_BAND_Y + 32, 40);
       this.drawFrame(ctx, "draw-game", CENTER_X, 53);
     } else if (gameState.difficulty !== undefined) {
-      this.drawShade(ctx, TEXT_BAND_OPACITY, TEXT_BAND_Y, 58);
+      this.drawShade(ctx, TEXT_BAND_OPACITY, TEXT_BAND_Y, 18);
       this.drawText(ctx, this.hasLostToComputer() ? "YOU LOSE" : "YOU WIN", 55);
     } else {
       const isLeftWinner = winnerId === LEFT_FIGHTER;
 
-      this.drawShade(ctx, TEXT_BAND_OPACITY, TEXT_BAND_Y, 58);
+      this.drawShade(ctx, TEXT_BAND_OPACITY, TEXT_BAND_Y, 18);
       this.drawText(ctx, isLeftWinner ? "YOU WIN" : "YOU LOSE", 55, {
         centerX: SCREEN_WIDTH / 4,
       });
@@ -266,15 +262,6 @@ export class Announcer {
         centerX: (SCREEN_WIDTH / 4) * 3,
       });
     }
-
-    const isBlinkedOff =
-      Math.floor(elapsed / REMATCH_BLINK_DURATION) % 2 === 1;
-    if (elapsed < REMATCH_DELAY || isBlinkedOff) {
-      return;
-    }
-    this.drawText(ctx, "PRESS ANY ATTACK", promptY);
-    this.drawText(ctx, "FOR A REMATCH", promptY + 12);
-    this.drawText(ctx, "ESC FOR THE MENU", promptY + 24);
   }
 
   draw(ctx) {

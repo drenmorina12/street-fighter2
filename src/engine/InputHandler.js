@@ -1,6 +1,7 @@
-import { controls, menuKeys } from "../config/controls.js";
+import { controls, menuButtons, menuKeys } from "../config/controls.js";
 import { Control, GamepadThumbstick } from "../constants/control.js";
 import { FighterDirection } from "../constants/fighter.js";
+import { MenuAction } from "../constants/menu.js";
 
 const heldKeys = new Set();
 const pressedKeys = new Set();
@@ -16,7 +17,7 @@ let areControlsLocked = false;
 const computerControls = new Map();
 const pressedComputerControls = new Map();
 
-const attackControls = [
+export const attackControls = [
   Control.LIGHT_PUNCH,
   Control.MEDIUM_PUNCH,
   Control.HEAVY_PUNCH,
@@ -25,27 +26,50 @@ const attackControls = [
   Control.HEAVY_KICK,
 ];
 
-const mappedKeys = [...controls.map(({ keyboard }) => keyboard), menuKeys]
-  .map((keys) => Object.values(keys))
-  .flat(2);
+// Gets the next key instead of the game, to change a control
+let onKeyCaptured = undefined;
+
+// Players can change their controls, so this is checked again for every key
+const isMappedKey = (code) =>
+  controls.some(({ keyboard }) => Object.values(keyboard).includes(code)) ||
+  Object.values(menuKeys).flat().includes(code);
 
 function handleKeyDown(event) {
-  if (!mappedKeys.includes(event.code)) {
+  if (onKeyCaptured) {
+    event.preventDefault();
+
+    if (!event.repeat) {
+      const capture = onKeyCaptured;
+      onKeyCaptured = undefined;
+      capture(event.code);
+    }
+    return;
+  }
+
+  if (!isMappedKey(event.code)) {
     return;
   }
   event.preventDefault();
 
-  heldKeys.add(event.code);
+  // The browser repeats keys that are held down
+  if (!event.repeat) {
+    heldKeys.add(event.code);
+  }
 }
 
 function handleKeyUp(event) {
-  if (!mappedKeys.includes(event.code)) {
-    return;
+  if (isMappedKey(event.code)) {
+    event.preventDefault();
   }
-  event.preventDefault();
 
   heldKeys.delete(event.code);
   pressedKeys.delete(event.code);
+}
+
+// Without the focus, the browser doesn't say when a key goes up
+function releaseKeys() {
+  heldKeys.clear();
+  pressedKeys.clear();
 }
 
 function handleGamepadConnected(event) {
@@ -69,6 +93,7 @@ function handleGamepadDisconnected(event) {
 export function registerKeyboardEvents() {
   window.addEventListener("keydown", handleKeyDown);
   window.addEventListener("keyup", handleKeyUp);
+  window.addEventListener("blur", releaseKeys);
 }
 
 export function registerGamepadEvents() {
@@ -100,6 +125,39 @@ export function pollGamepads() {
       }
     }
   }
+}
+
+// Calls onCapture with the next key, any key. Nothing stops waiting for one
+export function captureNextKey(onCapture) {
+  onKeyCaptured = onCapture;
+}
+
+// Everything that is held down right now, for the menus. Buttons are written as
+// "0-12", the pad and the button. Thumbsticks look like the d-pad there
+export function getHeldInputs() {
+  const { gamePad } = controls[0];
+  const deadZone = gamePad[GamepadThumbstick.DEAD_ZONE];
+  const inputs = new Set(heldKeys);
+
+  for (const [padId, { axes, buttons }] of gamePads) {
+    for (const [button, { pressed }] of [...buttons].entries()) {
+      if (pressed) inputs.add(`${padId}-${button}`);
+    }
+
+    const x = axes[gamePad[GamepadThumbstick.HORIZONTAL_AXE_ID]];
+    const y = axes[gamePad[GamepadThumbstick.VERTICAL_AXE_ID]];
+    const [up] = menuButtons[MenuAction.UP];
+    const [down] = menuButtons[MenuAction.DOWN];
+    const [left] = menuButtons[MenuAction.LEFT];
+    const [right] = menuButtons[MenuAction.RIGHT];
+
+    if (y <= -deadZone) inputs.add(`${padId}-${up}`);
+    if (y >= deadZone) inputs.add(`${padId}-${down}`);
+    if (x <= -deadZone) inputs.add(`${padId}-${left}`);
+    if (x >= deadZone) inputs.add(`${padId}-${right}`);
+  }
+
+  return inputs;
 }
 
 // Control helpers
@@ -176,8 +234,8 @@ function isComputerControlPressed(id, control) {
   return false;
 }
 
-// Someone playing alone uses the first gamepad on either side
-const getPadId = (id) => (computerControls.size > 0 ? 0 : id);
+// The first gamepad plays on the left, that's fighter 1
+export const getPadId = (id) => 1 - id;
 
 const isRawControlPressed = (id, control) =>
   isComputer(id)
@@ -265,19 +323,3 @@ export const isHeavyPunch = (id) => isControlPressed(id, Control.HEAVY_PUNCH);
 export const isLightKick = (id) => isControlPressed(id, Control.LIGHT_KICK);
 export const isMediumKick = (id) => isControlPressed(id, Control.MEDIUM_KICK);
 export const isHeavyKick = (id) => isControlPressed(id, Control.HEAVY_KICK);
-
-// Menu
-
-const isAnyMenuKeyPressed = (keys) =>
-  keys.map((code) => isKeyPressed(code)).includes(true);
-
-export function isMenuConfirmed() {
-  const isAttackPressed = isAnyAttackPressed();
-
-  return isAnyMenuKeyPressed(menuKeys.confirm) || isAttackPressed;
-}
-
-export const isMenuClosed = () => isAnyMenuKeyPressed(menuKeys.back);
-
-export const isMenuUp = () => [...controls.keys()].some(isUp);
-export const isMenuDown = () => [...controls.keys()].some(isDown);

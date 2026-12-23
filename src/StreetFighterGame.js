@@ -1,13 +1,18 @@
 import {
-  isMenuClosed,
   pollGamepads,
   registerGamepadEvents,
   registerKeyboardEvents,
 } from "./engine/InputHandler.js";
+import { pollMenuInput } from "./engine/MenuInput.js";
 import { getContext } from "./utils/context.js";
 import { BattleScene } from "./scenes/BattleScene.js";
-import { StartScene } from "./scenes/StartScene.js";
-import { resetMatchState } from "./state/gameState.js";
+import { CharacterSelectScene } from "./scenes/CharacterSelectScene.js";
+import { ControlsScene } from "./scenes/ControlsScene.js";
+import { CreditsScene } from "./scenes/CreditsScene.js";
+import { MainMenuScene } from "./scenes/MainMenuScene.js";
+import { SettingsScene } from "./scenes/SettingsScene.js";
+import { gameState, resetMatchState } from "./state/gameState.js";
+import { loadSettings } from "./state/settings.js";
 
 // TO-DO:
 // Fix Input history to properly store button pressed
@@ -21,17 +26,79 @@ export class StreetFighterGame {
     secondsPassed: 0,
   };
 
+  difficulty = undefined; // The last one that was picked
+
   constructor() {
-    this.openMenu();
+    loadSettings();
+    this.openMainMenu();
   }
 
-  openMenu = () => {
-    this.scene = new StartScene(this.startBattle);
+  setScene(scene) {
+    this.scene?.stop?.();
+    this.scene = scene;
+  }
+
+  openMainMenu = () => {
+    this.setScene(
+      new MainMenuScene({
+        onOnePlayer: () => this.openCharacterSelect(true),
+        onTwoPlayers: () => this.openCharacterSelect(false),
+        onSettings: this.openSettings,
+        onCredits: () => this.openSubmenu(CreditsScene),
+      })
+    );
   };
 
-  startBattle = (difficulty) => {
-    resetMatchState();
-    this.scene = new BattleScene(difficulty);
+  // Comes back to the current scene when it's closed. That one doesn't stop, so
+  // a paused match can continue
+  openSubmenu(SceneClass, actions) {
+    const { scene } = this;
+
+    this.scene = new SceneClass({
+      ...actions,
+      onClose: () => {
+        this.scene = scene;
+      },
+    });
+  }
+
+  openSettings = () => {
+    this.openSubmenu(SettingsScene, {
+      onControls: () => this.openSubmenu(ControlsScene),
+    });
+  };
+
+  openCharacterSelect(isOnePlayer) {
+    this.setScene(
+      new CharacterSelectScene({
+        isOnePlayer,
+        fighterIds: gameState.fighters.map(({ id }) => id),
+        difficulty: this.difficulty,
+        onStart: this.startBattle,
+        onBack: this.openMainMenu,
+      })
+    );
+  }
+
+  startBattle = ({ fighterIds, difficulty }) => {
+    this.difficulty = difficulty ?? this.difficulty;
+
+    this.scene.stop?.(); // Before the new one starts its music
+    this.scene = undefined;
+    resetMatchState(fighterIds);
+    this.setScene(
+      new BattleScene(difficulty, {
+        onRestart: () => this.startBattle({ fighterIds, difficulty }),
+        onSelect: () => this.openCharacterSelect(difficulty !== undefined),
+        onSettings: this.openSettings,
+        onQuit: this.openMainMenu,
+      })
+    );
+  };
+
+  // While the player is somewhere else
+  pauseBattle = () => {
+    this.scene.pause?.();
   };
 
   frame(time) {
@@ -43,10 +110,7 @@ export class StreetFighterGame {
     };
 
     pollGamepads();
-    if (isMenuClosed() && this.scene instanceof BattleScene) {
-      this.scene.stop();
-      this.openMenu();
-    }
+    pollMenuInput(this.frameTime);
     this.scene.update(this.frameTime, this.ctx);
     this.scene.draw(this.ctx);
   }
@@ -54,6 +118,8 @@ export class StreetFighterGame {
   start() {
     registerKeyboardEvents();
     registerGamepadEvents();
+    window.addEventListener("blur", this.pauseBattle);
+    document.addEventListener("fullscreenchange", this.pauseBattle);
 
     window.requestAnimationFrame(this.frame.bind(this));
   }

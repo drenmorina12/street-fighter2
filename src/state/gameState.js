@@ -21,9 +21,10 @@ export function resetRoundState() {
   }
 }
 
-export function resetMatchState() {
+// Keeps the same fighters, unless it gets new ones
+export function resetMatchState(
+  fighterIds = gameState.fighters.map(({ id }) => id)
+) {
   gameState.round = 1;
-  gameState.fighters = gameState.fighters.map(({ id }) =>
-    createDefaultFighterState(id)
-  );
+  gameState.fighters = fighterIds.map(createDefaultFighterState);
 }

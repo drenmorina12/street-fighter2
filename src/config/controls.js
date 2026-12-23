@@ -1,9 +1,26 @@
 import { GamepadThumbstick, Control } from "../constants/control.js";
+import { MenuAction } from "../constants/menu.js";
 
-// Extra keys for the menu. The movement and attack keys of both players work too
+// These always work in the menus, whatever the players change. The movement and
+// attack keys of both players work too, and so do the thumbsticks
 export const menuKeys = {
-  confirm: ["Enter", "Space"],
-  back: ["Escape"],
+  [MenuAction.UP]: ["ArrowUp"],
+  [MenuAction.DOWN]: ["ArrowDown"],
+  [MenuAction.LEFT]: ["ArrowLeft"],
+  [MenuAction.RIGHT]: ["ArrowRight"],
+  [MenuAction.CONFIRM]: ["Enter", "Space"],
+  [MenuAction.BACK]: ["Escape", "Backspace"],
+  [MenuAction.PAUSE]: ["Escape"],
+};
+
+export const menuButtons = {
+  [MenuAction.UP]: [12],
+  [MenuAction.DOWN]: [13],
+  [MenuAction.LEFT]: [14],
+  [MenuAction.RIGHT]: [15],
+  [MenuAction.CONFIRM]: [0, 9], // A, Start
+  [MenuAction.BACK]: [1, 8], // B, Back
+  [MenuAction.PAUSE]: [9], // Start
 };
 
 export const controls = [

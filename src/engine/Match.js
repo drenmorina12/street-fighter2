@@ -2,9 +2,9 @@ import {
   FINAL_ROUND,
   FADE_DURATION,
   INTRO_DURATION,
+  MATCH_MENU_DELAY,
   MatchPhase,
   MAX_ROUNDS,
-  REMATCH_DELAY,
   RESULT_DURATION,
   ROUND_OVER_MIN_DURATION,
   RoundEnd,
@@ -15,7 +15,7 @@ import {
 import { HEALTH_MAX_HIT_POINTS, TIME_DELAY } from "../constants/battle.js";
 import { FighterState } from "../constants/fighter.js";
 import { gameState, resetMatchState } from "../state/gameState.js";
-import { isAnyAttackPressed, lockControls } from "./InputHandler.js";
+import { lockControls } from "./InputHandler.js";
 
 // Runs the match: round intro, fight, KO or time over, result, next round
 export class Match {
@@ -27,6 +27,7 @@ export class Match {
   winnerId = undefined; // Winner of the last round, undefined after a draw
   bonus = undefined;
   timeTimer = 0;
+  isRematchWanted = false;
 
   phases = {
     [MatchPhase.INTRO]: this.updateIntro.bind(this),
@@ -159,11 +160,16 @@ export class Match {
     );
   }
 
-  updateMatchOver(time) {
-    // Checked from the start, so a button that is already held doesn't count
-    const isPressed = isAnyAttackPressed();
+  isMenuOpen = () =>
+    this.phase === MatchPhase.MATCH_OVER && this.elapsed >= MATCH_MENU_DELAY;
 
-    if (this.elapsed >= REMATCH_DELAY && isPressed) {
+  requestRematch = () => {
+    this.isRematchWanted = true;
+  };
+
+  updateMatchOver(time) {
+    if (this.isRematchWanted) {
+      this.isRematchWanted = false;
       this.setPhase(MatchPhase.FADE_OUT, time);
     }
   }

@@ -9,6 +9,21 @@ import {
 
 export class Ryu extends Shoto {
   image = document.querySelector('img[alt="ryu"]');
+  portrait = [1264, 84, 128, 111];
+  face = [940, 33, 32, 32];
+
+  // Blue instead of white
+  secondCostume = [
+    [0xf9f9f9, 0xafccf3],
+    [0xe6e5cb, 0x82b1e6],
+    [0xd9cbb0, 0x6195d9],
+    [0xbeaf92, 0x0067be],
+    [0xb09383, 0x011ca1],
+    [0x837363, 0x011173],
+    [0xf62400, 0xdb6762],
+    [0xc01900, 0xa3312a],
+  ];
+
   voiceHadouken = document.querySelector("audio#sound-ryu-voice-hadouken");
   voiceShoryuken = document.querySelector("audio#sound-ryu-voice-shoryuken");
   voiceTatsumaki = document.querySelector("audio#sound-ryu-voice-tatsumaki");

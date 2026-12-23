@@ -1,17 +1,18 @@
 import { Camera } from "../engine/Camera.js";
-import { Ken, Ryu } from "../entities/fighters/index.js";
+import { getFighterClass } from "../entities/fighters/index.js";
 import { KenStage } from "../entities/stage/KenStage.js";
 import { StatusBar } from "../entities/overlays/StatusBar.js";
 import { Announcer } from "../entities/overlays/Announcer.js";
 import { ComboCounter } from "../entities/overlays/ComboCounter.js";
 import { FpsCounter } from "../entities/overlays/FpsCounter.js";
+import { MatchOverMenu } from "../entities/overlays/MatchOverMenu.js";
+import { PauseMenu } from "../entities/overlays/PauseMenu.js";
 import { STAGE_MID_POINT, STAGE_PADDING } from "../constants/stage.js";
 import { gameState, resetRoundState } from "../state/gameState.js";
 import { COMPUTER_ID } from "../constants/computer.js";
 import { KO_FREEZE_DELAY } from "../constants/match.js";
 import {
   FighterAttackStrength,
-  FighterId,
   FighterAttackBaseData,
   FIGHTER_HURT_DELAY,
   BLOCK_DAMAGE_MULTIPLIER,
@@ -29,8 +30,14 @@ import { EntityList } from "../engine/EntityList.js";
 import { Match } from "../engine/Match.js";
 import { pollControl } from "../engine/controlHistory.js";
 import { ComputerPlayer } from "../engine/ComputerPlayer.js";
-import { setComputerPlayers } from "../engine/InputHandler.js";
-import { stopSound } from "../engine/soundHandler.js";
+import {
+  isAnyAttackPressed,
+  setComputerPlayers,
+} from "../engine/InputHandler.js";
+import { isMenuPressed } from "../engine/MenuInput.js";
+import { pauseMusic, resumeMusic, stopMusic } from "../engine/soundHandler.js";
+import { MenuAction } from "../constants/menu.js";
+import { getSecondCostume } from "../utils/recolor.js";
 
 export class BattleScene {
   fighters = [];
@@ -39,9 +46,17 @@ export class BattleScene {
   hurtTimer = undefined;
   fighterDrawOrder = [0, 1];
   computer = undefined;
+  menu = undefined; // The pause menu or the one after the match
 
-  // Without a difficulty, two players fight each other
-  constructor(difficulty) {
+  isPaused = false;
+  lastTime = undefined; // When the fight was last updated
+  pauseTime = undefined; // When the fight stopped, until it continues
+  timePaused = 0; // In total (ms)
+
+  // Without a difficulty, two players fight each other. The actions are for the
+  // menus: onRestart, onSelect, onSettings and onQuit
+  constructor(difficulty, actions = {}) {
+    this.actions = actions;
     gameState.difficulty = difficulty;
     setComputerPlayers(difficulty ? [COMPUTER_ID] : []);
 
@@ -51,19 +66,8 @@ export class BattleScene {
     this.startRound();
   }
 
-  getFighterEntityClass(id) {
-    switch (id) {
-      case FighterId.RYU:
-        return Ryu;
-      case FighterId.KEN:
-        return Ken;
-      default:
-        throw new Error("Unimplemented fighter entity request!");
-    }
-  }
-
   getFighterEntity(fighterState, index) {
-    const FighterEntityClass = this.getFighterEntityClass(fighterState.id);
+    const FighterEntityClass = getFighterClass(fighterState.id);
 
     return new FighterEntityClass(
       index,
@@ -80,7 +84,15 @@ export class BattleScene {
     fighterEntities[0].opponent = fighterEntities[1];
     fighterEntities[1].opponent = fighterEntities[0];
 
+    if (gameState.fighters[0].id === gameState.fighters[1].id) {
+      this.changeCostume(fighterEntities[0]);
+    }
+
     return fighterEntities;
+  }
+
+  async changeCostume(fighter) {
+    fighter.image = await getSecondCostume(fighter);
   }
 
   getHitSplashClass(strength) {
@@ -136,6 +148,7 @@ export class BattleScene {
   startRound() {
     resetRoundState();
 
+    this.menu = undefined;
     this.hurtTimer = undefined;
     this.fighterDrawOrder = [0, 1];
     this.entities = new EntityList();
@@ -186,10 +199,65 @@ export class BattleScene {
   }
 
   stop() {
-    stopSound(this.stage.music);
+    stopMusic();
+  }
+
+  pause = () => {
+    if (this.menu) {
+      return;
+    }
+
+    this.isPaused = true;
+    this.pauseTime = this.lastTime;
+    this.menu = new PauseMenu({ ...this.actions, onResume: this.resume });
+    pauseMusic();
+  };
+
+  resume = () => {
+    this.isPaused = false;
+    this.menu = undefined;
+    isAnyAttackPressed(); // The one that closed the menu doesn't come out
+    resumeMusic();
+  };
+
+  startRematch = () => {
+    this.menu = undefined;
+    this.match.requestRematch();
+  };
+
+  // The time without the pauses, so everything continues where it stopped
+  getGameTime({ previous, secondsPassed }) {
+    if (this.pauseTime !== undefined) {
+      this.timePaused += previous - secondsPassed * 1000 - this.pauseTime;
+      this.pauseTime = undefined;
+    }
+    this.lastTime = previous;
+
+    return { previous: previous - this.timePaused, secondsPassed };
   }
 
   update(time, ctx) {
+    if (!this.menu && isMenuPressed(MenuAction.PAUSE)) {
+      this.pause();
+    } else if (this.menu) {
+      this.menu.update(time);
+    }
+
+    if (this.isPaused) {
+      return;
+    }
+
+    this.updateBattle(this.getGameTime(time), ctx);
+
+    if (!this.menu && this.match.isMenuOpen()) {
+      this.menu = new MatchOverMenu({
+        ...this.actions,
+        onRematch: this.startRematch,
+      });
+    }
+  }
+
+  updateBattle(time, ctx) {
     this.computer?.update(time);
     this.updateFighters(time, ctx);
     this.updateShadows(time, ctx);
@@ -225,5 +293,6 @@ export class BattleScene {
     this.entities.draw(ctx, this.camera);
     this.stage.drawForeground(ctx, this.camera);
     this.drawOverlays(ctx);
+    this.menu?.draw(ctx);
   }
 }

@@ -9,6 +9,19 @@ import {
 
 export class Ken extends Shoto {
   image = document.querySelector('img[alt="ken"]');
+  portrait = [132, 1, 128, 112];
+  face = [2, 1, 32, 32];
+
+  // Purple instead of red
+  secondCostume = [
+    [0xf86000, 0x8860f8],
+    [0xf84000, 0x8830f8],
+    [0xf80000, 0x7010c8],
+    [0xc80000, 0x6000b8],
+    [0x980000, 0x500088],
+    [0x600000, 0x400060],
+  ];
+
   voiceHadouken = document.querySelector("audio#sound-ken-voice-hadouken");
   voiceShoryuken = document.querySelector("audio#sound-ken-voice-shoryuken");
   voiceTatsumaki = document.querySelector("audio#sound-ken-voice-tatsumaki");

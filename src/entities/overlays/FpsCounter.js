@@ -1,4 +1,5 @@
 import { SCREEN_WIDTH } from "../../constants/game.js";
+import { settings } from "../../state/settings.js";
 
 export class FpsCounter {
   constructor() {
@@ -10,6 +11,10 @@ export class FpsCounter {
   }
 
   draw(ctx) {
+    if (!settings.showFps) {
+      return;
+    }
+
     ctx.font = "14px Arial";
     ctx.fillStyle = "#00FF00";
     ctx.textAlign = "right";
