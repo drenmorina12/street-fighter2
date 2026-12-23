@@ -10,11 +10,14 @@ import {
   FighterId,
   FighterAttackBaseData,
   FIGHTER_HURT_DELAY,
+  BLOCK_DAMAGE_MULTIPLIER,
+  BLOCK_SCORE_MULTIPLIER,
 } from "../constants/fighter.js";
 import {
   LightHitSplash,
   MediumHitSplash,
   HeavyHitSplash,
+  BlockSplash,
   Shadow,
 } from "../entities/fighters/shared/index.js";
 import { FRAME_TIME, SCREEN_WIDTH } from "../constants/game.js";
@@ -82,12 +85,16 @@ export class BattleScene {
     }
   }
 
-  handleAttackHit(time, attackerId, victimId, position, strength) {
-    gameState.fighters[attackerId].score +=
-      FighterAttackBaseData[strength].score;
+  handleAttackHit(time, attackerId, victimId, position, strength, isBlocked) {
+    const { score, damage } = FighterAttackBaseData[strength];
 
-    gameState.fighters[victimId].hitPoints -=
-      FighterAttackBaseData[strength].damage;
+    gameState.fighters[attackerId].score += Math.floor(
+      score * (isBlocked ? BLOCK_SCORE_MULTIPLIER : 1)
+    );
+
+    gameState.fighters[victimId].hitPoints -= Math.floor(
+      damage * (isBlocked ? BLOCK_DAMAGE_MULTIPLIER : 1)
+    );
 
     this.hurtTimer = time.previous + FIGHTER_HURT_DELAY * FRAME_TIME;
     this.fighterDrawOrder = [victimId, attackerId]; // The attacker is drawn last, on top of the victim
@@ -96,7 +103,7 @@ export class BattleScene {
     }
 
     this.entities.add(
-      this.getHitSplashClass(strength),
+      isBlocked ? BlockSplash : this.getHitSplashClass(strength),
       time,
       position.x,
       position.y,

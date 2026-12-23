@@ -123,6 +123,47 @@ export class Ken extends Fighter {
     ['special-2', [[[91, 2747, 85, 83], [25, 83]], PushBox.IDLE, HurtBox.IDLE]], 
     ['special-3', [[[188, 2750, 90, 81], [25, 80]], PushBox.IDLE, HurtBox.IDLE]],
     ['special-4', [[[293, 2754, 106, 77], [23, 76]], PushBox.IDLE, [[38, -79, 26, 18], [21, -65, 40, 38], [-12, -30, 78, 30]]]],
+
+    // Crouch Light Punch
+    ["crouch-light-punch-1", [[[10, 1425, 69, 61], [25, 58]], PushBox.CROUCH, HurtBox.CROUCH]],
+    ["crouch-light-punch-2", [[[89, 1425, 95, 61], [25, 58]], PushBox.CROUCH, HurtBox.CROUCH, [12, -48, 58, 14]]],
+
+    // Crouch Medium Punch
+    ["crouch-medium-punch-1", [[[273, 1425, 64, 61], [25, 58]], PushBox.CROUCH, HurtBox.CROUCH]],
+    ["crouch-medium-punch-2", [[[347, 1425, 66, 61], [26, 58]], PushBox.CROUCH, HurtBox.CROUCH]],
+    ["crouch-medium-punch-3", [[[424, 1424, 92, 62], [26, 59]], PushBox.CROUCH, HurtBox.CROUCH, [12, -50, 54, 18]]],
+
+    // Crouch Heavy Punch
+    ["crouch-heavy-punch-1", [[[675, 1414, 60, 72], [23, 69]], PushBox.BEND, [[0, -70, 24, 18], [-18, -54, 46, 30], [-20, -24, 46, 24]]]],
+    ["crouch-heavy-punch-2", [[[746, 1396, 73, 91], [27, 88]], PushBox.IDLE, [[0, -90, 24, 18], [-18, -74, 44, 40], [-26, -35, 50, 35]], [14, -88, 34, 38]]],
+    ["crouch-heavy-punch-3", [[[835, 1360, 57, 126], [25, 123]], PushBox.IDLE, [[2, -98, 24, 18], [-14, -82, 42, 42], [-24, -41, 46, 41]], [8, -122, 28, 50]]],
+    ["crouch-heavy-punch-4", [[[746, 1396, 73, 91], [27, 88]], PushBox.IDLE, [[0, -90, 24, 18], [-18, -74, 44, 40], [-26, -35, 50, 35]]]],
+
+    // Crouch Light Kick
+    ["crouch-light-kick-1", [[[5, 2015, 70, 64], [27, 61]], PushBox.CROUCH, [[2, -62, 24, 18], [-20, -46, 44, 24], [-24, -24, 60, 24]]]],
+    ["crouch-light-kick-2", [[[84, 2015, 112, 64], [27, 61]], PushBox.CROUCH, [[-3, -62, 24, 18], [-20, -46, 44, 24], [-24, -24, 60, 24]], [26, -16, 58, 16]]],
+
+    // Crouch Medium Kick
+    ["crouch-medium-kick-1", [[[274, 2019, 97, 60], [26, 57]], PushBox.CROUCH, [[-10, -58, 24, 18], [-24, -44, 48, 22], [-24, -24, 66, 24]]]],
+    ["crouch-medium-kick-2", [[[375, 2026, 146, 53], [50, 50]], PushBox.CROUCH, [[-22, -51, 24, 18], [-28, -38, 50, 18], [-36, -22, 80, 22]], [32, -18, 63, 16]]],
+
+    // Crouch Heavy Kick
+    ["crouch-heavy-kick-1", [[[785, 2018, 52, 60], [22, 57]], PushBox.CROUCH, [[-5, -58, 24, 18], [-18, -44, 42, 24], [-20, -24, 48, 24]]]],
+    ["crouch-heavy-kick-2", [[[848, 2020, 121, 58], [41, 55]], PushBox.CROUCH, [[-4, -56, 24, 18], [-24, -42, 50, 22], [-24, -22, 66, 22]], [26, -22, 54, 20]]],
+    ["crouch-heavy-kick-3", [[[978, 2019, 62, 59], [28, 56]], PushBox.CROUCH, [[-18, -57, 24, 18], [-22, -44, 42, 24], [-28, -24, 60, 24]]]],
+    ["crouch-heavy-kick-4", [[[1049, 2019, 62, 59], [31, 56]], PushBox.CROUCH, [[-16, -58, 24, 18], [-14, -46, 44, 24], [-28, -24, 58, 24]]]],
+    ["crouch-heavy-kick-5", [[[1123, 2017, 53, 61], [26, 58]], PushBox.CROUCH, [[-2, -60, 24, 18], [-20, -46, 44, 24], [-26, -24, 52, 24]]]],
+
+    // Hit Crouching
+    ["hit-crouch-1", [[[741, 3303, 65, 64], [29, 61]], PushBox.CROUCH, [[-26, -62, 22, 18], [-28, -48, 42, 24], [-24, -24, 60, 24]]]],
+    ["hit-crouch-2", [[[807, 3303, 68, 65], [37, 62]], PushBox.CROUCH, [[-35, -62, 22, 18], [-34, -48, 42, 24], [-24, -24, 54, 24]]]],
+    ["hit-crouch-3", [[[882, 3298, 68, 70], [40, 67]], PushBox.CROUCH, [[-41, -62, 24, 18], [-36, -48, 44, 24], [-24, -24, 54, 24]]]],
+
+    // Block
+    ["block-stand", [[[1, 3179, 63, 92], [33, 89]], PushBox.IDLE, HurtBox.BACKWARDS]],
+    ["block-stand-hit", [[[73, 3178, 64, 93], [33, 90]], PushBox.IDLE, HurtBox.BACKWARDS]],
+    ["block-crouch", [[[228, 3211, 55, 61], [25, 58]], PushBox.CROUCH, HurtBox.BLOCK_CROUCH]],
+    ["block-crouch-hit", [[[290, 3208, 58, 64], [28, 61]], PushBox.CROUCH, HurtBox.BLOCK_CROUCH]],
   ]);
 
   animations = {
@@ -301,6 +342,73 @@ export class Ken extends Fighter {
       ["special-4", 40],
       ["special-4", FrameDelay.TRANSITION],
     ],
+    [FighterState.CROUCH_LIGHT_PUNCH]: [
+      ["crouch-light-punch-1", 2],
+      ["crouch-light-punch-2", 4],
+      ["crouch-light-punch-1", 4],
+      ["crouch-light-punch-1", FrameDelay.TRANSITION],
+    ],
+    [FighterState.CROUCH_MEDIUM_PUNCH]: [
+      ["crouch-medium-punch-1", 2],
+      ["crouch-medium-punch-2", 2],
+      ["crouch-medium-punch-3", 5],
+      ["crouch-medium-punch-2", 4],
+      ["crouch-medium-punch-1", 4],
+      ["crouch-medium-punch-1", FrameDelay.TRANSITION],
+    ],
+    [FighterState.CROUCH_HEAVY_PUNCH]: [
+      ["crouch-heavy-punch-1", 4],
+      ["crouch-heavy-punch-2", 4],
+      ["crouch-heavy-punch-3", 9],
+      ["crouch-heavy-punch-4", 8],
+      ["crouch-heavy-punch-1", 6],
+      ["crouch-heavy-punch-1", FrameDelay.TRANSITION],
+    ],
+    [FighterState.CROUCH_LIGHT_KICK]: [
+      ["crouch-light-kick-1", 3],
+      ["crouch-light-kick-2", 5],
+      ["crouch-light-kick-1", 5],
+      ["crouch-light-kick-1", FrameDelay.TRANSITION],
+    ],
+    [FighterState.CROUCH_MEDIUM_KICK]: [
+      ["crouch-light-kick-1", 2],
+      ["crouch-medium-kick-1", 3],
+      ["crouch-medium-kick-2", 7],
+      ["crouch-medium-kick-1", 6],
+      ["crouch-light-kick-1", 4],
+      ["crouch-light-kick-1", FrameDelay.TRANSITION],
+    ],
+    [FighterState.CROUCH_HEAVY_KICK]: [
+      ["crouch-light-kick-1", 2],
+      ["crouch-heavy-kick-1", 3],
+      ["crouch-heavy-kick-2", 7],
+      ["crouch-heavy-kick-3", 7],
+      ["crouch-heavy-kick-4", 7],
+      ["crouch-heavy-kick-5", 5],
+      ["crouch-heavy-kick-5", FrameDelay.TRANSITION],
+    ],
+    [FighterState.HURT_CROUCH_LIGHT]: [
+      ["hit-crouch-1", FIGHTER_HURT_DELAY],
+      ["hit-crouch-1", 11],
+      ["hit-crouch-1", FrameDelay.TRANSITION],
+    ],
+    [FighterState.HURT_CROUCH_MEDIUM]: [
+      ["hit-crouch-1", FIGHTER_HURT_DELAY],
+      ["hit-crouch-1", 7],
+      ["hit-crouch-2", 9],
+      ["hit-crouch-2", FrameDelay.TRANSITION],
+    ],
+    [FighterState.HURT_CROUCH_HEAVY]: [
+      ["hit-crouch-2", FIGHTER_HURT_DELAY],
+      ["hit-crouch-2", 4],
+      ["hit-crouch-3", 11],
+      ["hit-crouch-2", 5],
+      ["hit-crouch-2", FrameDelay.TRANSITION],
+    ],
+    [FighterState.BLOCK_STAND]: [["block-stand", FrameDelay.FREEZE]],
+    [FighterState.BLOCK_CROUCH]: [["block-crouch", FrameDelay.FREEZE]],
+    [FighterState.BLOCK_STAND_HIT]: [["block-stand-hit", FrameDelay.FREEZE]],
+    [FighterState.BLOCK_CROUCH_HIT]: [["block-crouch-hit", FrameDelay.FREEZE]],
   };
 
   initialVelocity = {
@@ -330,9 +438,7 @@ export class Ken extends Fighter {
   fireball = { fired: false, strength: undefined };
 
   constructor(playerId, onAttackHit, entityList) {
-    super(playerId, onAttackHit);
-
-    this.entityList = entityList;
+    super(playerId, onAttackHit, entityList);
 
     this.states[FighterState.SPECIAL_1] = {
       init: this.handleHadoukenInit.bind(this),
@@ -346,6 +452,9 @@ export class Ken extends Fighter {
         FighterState.CROUCH_DOWN,
         FighterState.CROUCH_UP,
         FighterState.CROUCH_TURN,
+        FighterState.CROUCH_LIGHT_PUNCH,
+        FighterState.CROUCH_MEDIUM_PUNCH,
+        FighterState.CROUCH_HEAVY_PUNCH,
       ],
     };
     this.states[FighterState.IDLE].validFrom.push(FighterState.SPECIAL_1);

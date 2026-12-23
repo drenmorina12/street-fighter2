@@ -35,10 +35,10 @@ export function drawCollisionInfo(fighter, ctx, camera) {
   drawCross(ctx, camera, position, "#FFFFFF");
 }
 
-export function logHit(fighter, hitStrength, hitLocation) {
+export function logHit(fighter, hitStrength, hitLocation, isBlocked) {
   console.log(
     `${gameState.fighters[fighter.playerId].id} has hit ${
       gameState.fighters[fighter.opponent.playerId].id
-    }'s ${hitLocation} with a ${hitStrength} attack!`
+    }'s ${hitLocation} with a ${hitStrength} attack${isBlocked ? " (blocked)" : ""}!`
   );
 }

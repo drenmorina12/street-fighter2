@@ -11,7 +11,16 @@ import {
   FighterAttackBaseData,
   FIGHTER_DEFAULT_WIDTH,
   FighterHurtBy,
+  BLOCK_STUN_DURATION,
+  BLOCK_ATTACK_DISTANCE,
+  BLOCK_FIREBALL_DISTANCE,
+  blockValidFrom,
+  crouchAttackStates,
+  crouchAttackValidFrom,
+  crouchingStates,
+  hurtCrouchStates,
 } from "../../constants/fighter.js";
+import { FireballState } from "../../constants/fireball.js";
 import {
   ENABLE_DEBUG,
   FRAME_TIME,
@@ -32,6 +41,16 @@ import {
 import * as DEBUG from "../../utils/fighterDebug.js";
 import { playSound, stopSound } from "../../engine/soundHandler.js";
 import { hasSpecialMoveBeenExecuted } from "../../engine/controlHistory.js";
+import { Fireball } from "./special/Fireball.js";
+
+const crouchAttackInputs = [
+  [control.isLightPunch, FighterState.CROUCH_LIGHT_PUNCH],
+  [control.isMediumPunch, FighterState.CROUCH_MEDIUM_PUNCH],
+  [control.isHeavyPunch, FighterState.CROUCH_HEAVY_PUNCH],
+  [control.isLightKick, FighterState.CROUCH_LIGHT_KICK],
+  [control.isMediumKick, FighterState.CROUCH_MEDIUM_KICK],
+  [control.isHeavyKick, FighterState.CROUCH_HEAVY_KICK],
+];
 
 export class Fighter {
   frames = new Map();
@@ -54,6 +73,7 @@ export class Fighter {
   hurtShakeTimer = 0;
   slideVelocity = 0;
   slideFriction = 0;
+  blockStunTimer = 0;
 
   boxes = {
     push: { x: 0, y: 0, width: 0, height: 0 },
@@ -91,6 +111,8 @@ export class Fighter {
         FighterState.HURT_BODY_LIGHT,
         FighterState.HURT_BODY_MEDIUM,
         FighterState.HURT_BODY_HEAVY,
+        FighterState.BLOCK_STAND,
+        FighterState.BLOCK_STAND_HIT,
       ],
     },
     [FighterState.WALK_FORWARDS]: {
@@ -101,7 +123,11 @@ export class Fighter {
     [FighterState.WALK_BACKWARDS]: {
       init: this.handleMoveInit.bind(this),
       update: this.handleWalkBackwardsState.bind(this),
-      validFrom: [FighterState.IDLE, FighterState.WALK_FORWARDS],
+      validFrom: [
+        FighterState.IDLE,
+        FighterState.WALK_FORWARDS,
+        FighterState.BLOCK_STAND,
+      ],
     },
     [FighterState.JUMP_START]: {
       init: this.handleJumpStartInit.bind(this),
@@ -112,6 +138,7 @@ export class Fighter {
         FighterState.WALK_BACKWARDS,
         FighterState.JUMP_LAND,
         FighterState.IDLE_TURN,
+        FighterState.BLOCK_STAND,
       ],
     },
     [FighterState.JUMP_UP]: {
@@ -141,7 +168,14 @@ export class Fighter {
     [FighterState.CROUCH]: {
       init: () => {},
       update: this.handleCrouchState.bind(this),
-      validFrom: [FighterState.CROUCH_DOWN, FighterState.CROUCH_TURN],
+      validFrom: [
+        FighterState.CROUCH_DOWN,
+        FighterState.CROUCH_TURN,
+        FighterState.BLOCK_CROUCH,
+        FighterState.BLOCK_CROUCH_HIT,
+        ...crouchAttackStates,
+        ...hurtCrouchStates,
+      ],
     },
     [FighterState.CROUCH_DOWN]: {
       init: this.handleCrouchDownInit.bind(this),
@@ -155,7 +189,13 @@ export class Fighter {
     [FighterState.CROUCH_UP]: {
       init: () => {},
       update: this.handleCrouchUpState.bind(this),
-      validFrom: [FighterState.CROUCH],
+      validFrom: [
+        FighterState.CROUCH,
+        FighterState.BLOCK_CROUCH,
+        FighterState.BLOCK_CROUCH_HIT,
+        ...crouchAttackStates,
+        ...hurtCrouchStates,
+      ],
     },
     [FighterState.IDLE_TURN]: {
       init: () => {},
@@ -268,6 +308,97 @@ export class Fighter {
       update: this.handleHurtState.bind(this),
       validFrom: hurtStateValidFrom,
     },
+    [FighterState.CROUCH_LIGHT_PUNCH]: {
+      attackType: FighterAttackType.PUNCH,
+      attackStrength: FighterAttackStrength.LIGHT,
+      init: this.handleAttackInit.bind(this),
+      update: this.handleLightPunchState.bind(this),
+      validFrom: crouchAttackValidFrom,
+    },
+    [FighterState.CROUCH_MEDIUM_PUNCH]: {
+      attackType: FighterAttackType.PUNCH,
+      attackStrength: FighterAttackStrength.MEDIUM,
+      init: this.handleAttackInit.bind(this),
+      update: this.handleMediumPunchState.bind(this),
+      validFrom: crouchAttackValidFrom,
+    },
+    [FighterState.CROUCH_HEAVY_PUNCH]: {
+      attackType: FighterAttackType.PUNCH,
+      attackStrength: FighterAttackStrength.HEAVY,
+      init: this.handleAttackInit.bind(this),
+      update: this.handleMediumPunchState.bind(this),
+      validFrom: crouchAttackValidFrom,
+    },
+    [FighterState.CROUCH_LIGHT_KICK]: {
+      attackType: FighterAttackType.KICK,
+      attackStrength: FighterAttackStrength.LIGHT,
+      init: this.handleAttackInit.bind(this),
+      update: this.handleLightKickState.bind(this),
+      validFrom: crouchAttackValidFrom,
+    },
+    [FighterState.CROUCH_MEDIUM_KICK]: {
+      attackType: FighterAttackType.KICK,
+      attackStrength: FighterAttackStrength.MEDIUM,
+      init: this.handleAttackInit.bind(this),
+      update: this.handleMediumKickState.bind(this),
+      validFrom: crouchAttackValidFrom,
+    },
+    [FighterState.CROUCH_HEAVY_KICK]: {
+      attackType: FighterAttackType.KICK,
+      attackStrength: FighterAttackStrength.HEAVY,
+      init: this.handleAttackInit.bind(this),
+      update: this.handleMediumKickState.bind(this),
+      validFrom: crouchAttackValidFrom,
+    },
+    [FighterState.HURT_CROUCH_LIGHT]: {
+      init: this.handleHurtInit.bind(this),
+      update: this.handleHurtState.bind(this),
+      validFrom: hurtStateValidFrom,
+    },
+    [FighterState.HURT_CROUCH_MEDIUM]: {
+      init: this.handleHurtInit.bind(this),
+      update: this.handleHurtState.bind(this),
+      validFrom: hurtStateValidFrom,
+    },
+    [FighterState.HURT_CROUCH_HEAVY]: {
+      init: this.handleHurtInit.bind(this),
+      update: this.handleHurtState.bind(this),
+      validFrom: hurtStateValidFrom,
+    },
+    [FighterState.BLOCK_STAND]: {
+      init: this.handleBlockInit.bind(this),
+      update: this.handleBlockStandState.bind(this),
+      validFrom: [
+        FighterState.IDLE,
+        FighterState.IDLE_TURN,
+        FighterState.WALK_BACKWARDS,
+        FighterState.BLOCK_CROUCH,
+        FighterState.BLOCK_STAND_HIT,
+        FighterState.BLOCK_CROUCH_HIT,
+      ],
+    },
+    [FighterState.BLOCK_CROUCH]: {
+      init: this.handleBlockInit.bind(this),
+      update: this.handleBlockCrouchState.bind(this),
+      validFrom: [
+        FighterState.CROUCH,
+        FighterState.CROUCH_DOWN,
+        FighterState.CROUCH_TURN,
+        FighterState.BLOCK_STAND,
+        FighterState.BLOCK_STAND_HIT,
+        FighterState.BLOCK_CROUCH_HIT,
+      ],
+    },
+    [FighterState.BLOCK_STAND_HIT]: {
+      init: this.handleBlockHitInit.bind(this),
+      update: this.handleBlockHitState.bind(this),
+      validFrom: blockValidFrom,
+    },
+    [FighterState.BLOCK_CROUCH_HIT]: {
+      init: this.handleBlockHitInit.bind(this),
+      update: this.handleBlockHitState.bind(this),
+      validFrom: blockValidFrom,
+    },
   };
 
   // prettier-ignore
@@ -295,9 +426,10 @@ export class Fighter {
 
   soundLand = document.querySelector("audio#sound-fighter-land");
 
-  constructor(playerId, onAttackHit) {
+  constructor(playerId, onAttackHit, entityList) {
     this.playerId = playerId;
     this.onAttackHit = onAttackHit;
+    this.entityList = entityList;
 
     this.position = {
       x:
@@ -326,6 +458,58 @@ export class Fighter {
       this.opponent.boxes.push.width,
       this.opponent.boxes.push.height
     );
+
+  isCrouching = () => crouchingStates.includes(this.currentState);
+
+  // True while the current attack can still hit something
+  isAttackActive() {
+    if (!this.states[this.currentState].attackType || this.attackStruck) {
+      return false;
+    }
+
+    return this.animations[this.currentState]
+      .slice(this.animationFrame)
+      .some(([frameKey]) => this.getBoxes(frameKey).hit.width > 0);
+  }
+
+  // True until the current attack reaches its first frame that can hit
+  isAttackStartup = () => this.isAttackActive() && this.boxes.hit.width === 0;
+
+  isThreatened() {
+    const isInRange = ({ x }, range) => Math.abs(x - this.position.x) < range;
+
+    return (
+      (this.opponent.isAttackActive() &&
+        isInRange(this.opponent.position, BLOCK_ATTACK_DISTANCE)) ||
+      this.entityList.entities.some(
+        (entity) =>
+          entity instanceof Fireball &&
+          entity.fighter === this.opponent &&
+          entity.state === FireballState.ACTIVE &&
+          isInRange(entity.position, BLOCK_FIREBALL_DISTANCE)
+      )
+    );
+  }
+
+  // Holding back while an attack is coming: take the guard pose
+  shouldGuard = () =>
+    control.isBackward(this.playerId, this.direction) && this.isThreatened();
+
+  // Decides if a hit that just landed is blocked
+  isBlockingHit() {
+    if (
+      [FighterState.BLOCK_STAND_HIT, FighterState.BLOCK_CROUCH_HIT].includes(
+        this.currentState
+      )
+    ) {
+      return true; // Block-stun can't be broken by a second hit
+    }
+
+    return (
+      blockValidFrom.includes(this.currentState) &&
+      control.isBackward(this.playerId, this.getDirection())
+    );
+  }
 
   resetVelocities() {
     this.velocity = { x: 0, y: 0 };
@@ -378,20 +562,25 @@ export class Fighter {
   }
 
   getHitState(attackStrength, hitLocation) {
+    const isCrouching = this.isCrouching();
+
     switch (attackStrength) {
       case FighterAttackStrength.LIGHT:
+        if (isCrouching) return FighterState.HURT_CROUCH_LIGHT;
         if (hitLocation === FighterHurtBox.HEAD) {
           return FighterState.HURT_HEAD_LIGHT;
         }
         return FighterState.HURT_BODY_LIGHT;
 
       case FighterAttackStrength.MEDIUM:
+        if (isCrouching) return FighterState.HURT_CROUCH_MEDIUM;
         if (hitLocation === FighterHurtBox.HEAD) {
           return FighterState.HURT_HEAD_MEDIUM;
         }
         return FighterState.HURT_BODY_MEDIUM;
 
       case FighterAttackStrength.HEAVY:
+        if (isCrouching) return FighterState.HURT_CROUCH_HEAVY;
         if (hitLocation === FighterHurtBox.HEAD) {
           return FighterState.HURT_HEAD_HEAVY;
         }
@@ -424,6 +613,17 @@ export class Fighter {
     this.setAnimationFrame(0, time);
 
     this.states[this.currentState].init(time, args);
+  }
+
+  // Go back to standing or crouching after an attack, a hit or a block
+  returnToNeutral(time) {
+    if (!this.isCrouching()) {
+      this.changeState(FighterState.IDLE, time);
+    } else if (control.isDown(this.playerId)) {
+      this.changeState(FighterState.CROUCH, time);
+    } else {
+      this.changeState(FighterState.CROUCH_UP, time);
+    }
   }
 
   // Handle Inits
@@ -467,6 +667,17 @@ export class Fighter {
     this.hurtShakeTimer = time.previous + FRAME_TIME;
   }
 
+  handleBlockInit() {
+    this.resetVelocities();
+  }
+
+  handleBlockHitInit(time, attackStrength) {
+    this.resetVelocities();
+    this.blockStunTimer =
+      time.previous +
+      (FIGHTER_HURT_DELAY + BLOCK_STUN_DURATION[attackStrength]) * FRAME_TIME;
+  }
+
   // Handle States
 
   handleIdleState(time) {
@@ -474,6 +685,8 @@ export class Fighter {
       this.changeState(FighterState.JUMP_START, time);
     } else if (control.isDown(this.playerId)) {
       this.changeState(FighterState.CROUCH_DOWN, time);
+    } else if (this.shouldGuard()) {
+      this.changeState(FighterState.BLOCK_STAND, time);
     } else if (control.isBackward(this.playerId, this.direction)) {
       this.changeState(FighterState.WALK_BACKWARDS, time);
     } else if (control.isForward(this.playerId, this.direction)) {
@@ -528,6 +741,11 @@ export class Fighter {
   }
 
   handleWalkBackwardsState(time) {
+    if (this.shouldGuard() && !control.isUp(this.playerId)) {
+      this.changeState(FighterState.BLOCK_STAND, time);
+      return;
+    }
+
     if (!control.isBackward(this.playerId, this.direction)) {
       this.changeState(FighterState.IDLE, time);
     } else if (control.isUp(this.playerId)) {
@@ -553,20 +771,40 @@ export class Fighter {
     this.direction = this.getDirection();
   }
 
-  handleCrouchState(time) {
-    if (!control.isDown(this.playerId)) {
-      this.changeState(FighterState.CROUCH_UP, time);
+  // Guard or attack from a crouch. Returns true if the state has changed
+  handleCrouchActions(time) {
+    if (this.shouldGuard()) {
+      this.changeState(FighterState.BLOCK_CROUCH, time);
+      return true;
     }
 
-    const newDirection = this.getDirection();
+    for (const [isPressed, state] of crouchAttackInputs) {
+      if (isPressed(this.playerId)) {
+        this.changeState(state, time);
+        return true;
+      }
+    }
 
-    if (newDirection !== this.direction) {
-      this.direction = newDirection;
+    return false;
+  }
+
+  handleCrouchState(time) {
+    const newDirection = this.getDirection();
+    const hasTurned = newDirection !== this.direction;
+    this.direction = newDirection;
+
+    if (!control.isDown(this.playerId)) {
+      this.changeState(FighterState.CROUCH_UP, time);
+    } else if (!this.handleCrouchActions(time) && hasTurned) {
       this.changeState(FighterState.CROUCH_TURN, time);
     }
   }
 
   handleCrouchDownState(time) {
+    if (control.isDown(this.playerId) && this.handleCrouchActions(time)) {
+      return;
+    }
+
     if (this.isAnimationCompleted()) {
       this.changeState(FighterState.CROUCH, time);
     }
@@ -671,14 +909,14 @@ export class Fighter {
     if (!this.isAnimationCompleted()) {
       return;
     }
-    this.changeState(FighterState.IDLE, time);
+    this.returnToNeutral(time);
   }
 
   handleMediumPunchState(time) {
     if (!this.isAnimationCompleted()) {
       return;
     }
-    this.changeState(FighterState.IDLE, time);
+    this.returnToNeutral(time);
   }
 
   handleLightKickState(time) {
@@ -693,14 +931,14 @@ export class Fighter {
     if (!this.isAnimationCompleted()) {
       return;
     }
-    this.changeState(FighterState.IDLE, time);
+    this.returnToNeutral(time);
   }
 
   handleMediumKickState(time) {
     if (!this.isAnimationCompleted()) {
       return;
     }
-    this.changeState(FighterState.IDLE, time);
+    this.returnToNeutral(time);
   }
 
   handleHurtState(time) {
@@ -719,7 +957,48 @@ export class Fighter {
     this.hurtShake = 0;
     this.hurtShakeTimer = 0;
     this.hurtBy = undefined;
-    this.changeState(FighterState.IDLE, time);
+    this.returnToNeutral(time);
+  }
+
+  handleBlockStandState(time) {
+    this.direction = this.getDirection();
+
+    if (control.isUp(this.playerId)) {
+      this.changeState(FighterState.JUMP_START, time);
+    } else if (!control.isBackward(this.playerId, this.direction)) {
+      this.changeState(FighterState.IDLE, time);
+    } else if (!this.isThreatened()) {
+      this.changeState(FighterState.WALK_BACKWARDS, time);
+    } else if (control.isDown(this.playerId)) {
+      this.changeState(FighterState.BLOCK_CROUCH, time);
+    }
+  }
+
+  handleBlockCrouchState(time) {
+    this.direction = this.getDirection();
+
+    if (!this.shouldGuard()) {
+      this.returnToNeutral(time);
+    } else if (!control.isDown(this.playerId)) {
+      this.changeState(FighterState.BLOCK_STAND, time);
+    }
+  }
+
+  handleBlockHitState(time) {
+    if (time.previous < this.blockStunTimer) {
+      return;
+    }
+
+    this.hurtBy = undefined;
+    this.direction = this.getDirection();
+
+    if (!this.shouldGuard()) {
+      this.returnToNeutral(time);
+    } else if (control.isDown(this.playerId)) {
+      this.changeState(FighterState.BLOCK_CROUCH, time);
+    } else {
+      this.changeState(FighterState.BLOCK_STAND, time);
+    }
   }
 
   handleAttackHit(
@@ -730,26 +1009,43 @@ export class Fighter {
     hurtLocation,
     hurtBy
   ) {
-    const newState = this.getHitState(attackStrength, hurtLocation);
+    const isBlocked = this.isBlockingHit();
     const { velocity, friction } = FighterAttackBaseData[attackStrength].slide;
 
     this.hurtBy = hurtBy;
     this.slideVelocity = velocity;
     this.slideFriction = friction;
 
-    playSound(this.soundHits[attackStrength][attackType]);
+    // No block sound yet, so every blocked attack uses the softest hit sound
+    playSound(
+      this.soundHits[isBlocked ? FighterAttackStrength.LIGHT : attackStrength][
+        attackType
+      ]
+    );
     this.onAttackHit(
       time,
       this.opponent.playerId,
       this.playerId,
       hitPosition,
-      attackStrength
+      attackStrength,
+      isBlocked
     );
-    this.changeState(newState, time);
+
+    if (isBlocked) {
+      this.changeState(
+        control.isDown(this.playerId)
+          ? FighterState.BLOCK_CROUCH_HIT
+          : FighterState.BLOCK_STAND_HIT,
+        time,
+        attackStrength
+      );
+    } else {
+      this.changeState(this.getHitState(attackStrength, hurtLocation), time);
+    }
 
     if (!ENABLE_DEBUG) return;
 
-    DEBUG.logHit(this.opponent, attackStrength, hurtLocation);
+    DEBUG.logHit(this.opponent, attackStrength, hurtLocation, isBlocked);
   }
 
   // Updates
@@ -922,7 +1218,13 @@ export class Fighter {
         time
       );
 
-      if (resultArgs) {
+      // A punch pressed slightly early comes out as a crouch punch first,
+      // so a special can still replace it before it can hit
+      const canStart =
+        !crouchAttackStates.includes(this.currentState) ||
+        this.isAttackStartup();
+
+      if (resultArgs && canStart) {
         this.changeState(specialMove.state, time, resultArgs);
       }
     }

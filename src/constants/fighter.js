@@ -65,6 +65,19 @@ export const FighterAttackBaseData = {
   },
 };
 
+// Blocking
+export const BLOCK_DAMAGE_MULTIPLIER = 0.25;
+export const BLOCK_SCORE_MULTIPLIER = 0.5;
+export const BLOCK_ATTACK_DISTANCE = 130; // Just past the longest attack
+export const BLOCK_FIREBALL_DISTANCE = 120;
+
+// Frames of block-stun, counted after the hit freeze (FIGHTER_HURT_DELAY)
+export const BLOCK_STUN_DURATION = {
+  [FighterAttackStrength.LIGHT]: 8,
+  [FighterAttackStrength.MEDIUM]: 12,
+  [FighterAttackStrength.HEAVY]: 16,
+};
+
 export const FighterState = {
   IDLE: "idle",
   WALK_FORWARDS: "walkForwards",
@@ -92,6 +105,19 @@ export const FighterState = {
   HURT_BODY_MEDIUM: "hurt-body-medium",
   HURT_BODY_HEAVY: "hurt-body-heavy",
   SPECIAL_1: "special-1",
+  BLOCK_STAND: "blockStand",
+  BLOCK_CROUCH: "blockCrouch",
+  BLOCK_STAND_HIT: "blockStandHit",
+  BLOCK_CROUCH_HIT: "blockCrouchHit",
+  CROUCH_LIGHT_PUNCH: "crouchLightPunch",
+  CROUCH_MEDIUM_PUNCH: "crouchMediumPunch",
+  CROUCH_HEAVY_PUNCH: "crouchHeavyPunch",
+  CROUCH_LIGHT_KICK: "crouchLightKick",
+  CROUCH_MEDIUM_KICK: "crouchMediumKick",
+  CROUCH_HEAVY_KICK: "crouchHeavyKick",
+  HURT_CROUCH_LIGHT: "hurt-crouch-light",
+  HURT_CROUCH_MEDIUM: "hurt-crouch-medium",
+  HURT_CROUCH_HEAVY: "hurt-crouch-heavy",
 };
 
 export const FrameDelay = {
@@ -137,12 +163,66 @@ export const HurtBox = {
     [-16, -46, 44, 24],
     [-16, -24, 44, 24],
   ],
+  BLOCK_CROUCH: [
+    [-5, -61, 24, 18],
+    [-16, -46, 44, 24],
+    [-16, -24, 44, 24],
+  ],
   PUNCH: [
     [11, -94, 24, 18],
     [-7, -77, 40, 43],
     [-7, -33, 40, 33],
   ],
 };
+
+export const crouchAttackStates = [
+  FighterState.CROUCH_LIGHT_PUNCH,
+  FighterState.CROUCH_MEDIUM_PUNCH,
+  FighterState.CROUCH_HEAVY_PUNCH,
+  FighterState.CROUCH_LIGHT_KICK,
+  FighterState.CROUCH_MEDIUM_KICK,
+  FighterState.CROUCH_HEAVY_KICK,
+];
+
+export const crouchAttackValidFrom = [
+  FighterState.CROUCH,
+  FighterState.CROUCH_DOWN,
+  FighterState.CROUCH_TURN,
+];
+
+export const hurtCrouchStates = [
+  FighterState.HURT_CROUCH_LIGHT,
+  FighterState.HURT_CROUCH_MEDIUM,
+  FighterState.HURT_CROUCH_HEAVY,
+];
+
+// States that use the crouching hit reaction and go back to a crouch when done
+export const crouchingStates = [
+  FighterState.CROUCH,
+  FighterState.CROUCH_DOWN,
+  FighterState.CROUCH_UP,
+  FighterState.CROUCH_TURN,
+  FighterState.BLOCK_CROUCH,
+  FighterState.BLOCK_CROUCH_HIT,
+  ...crouchAttackStates,
+  ...hurtCrouchStates,
+];
+
+// States that can still block an attack while holding back
+export const blockValidFrom = [
+  FighterState.IDLE,
+  FighterState.IDLE_TURN,
+  FighterState.WALK_FORWARDS,
+  FighterState.WALK_BACKWARDS,
+  FighterState.CROUCH,
+  FighterState.CROUCH_DOWN,
+  FighterState.CROUCH_UP,
+  FighterState.CROUCH_TURN,
+  FighterState.BLOCK_STAND,
+  FighterState.BLOCK_CROUCH,
+  FighterState.BLOCK_STAND_HIT,
+  FighterState.BLOCK_CROUCH_HIT,
+];
 
 export const hurtStateValidFrom = [
   FighterState.IDLE,
@@ -171,6 +251,10 @@ export const hurtStateValidFrom = [
   FighterState.HURT_BODY_MEDIUM,
   FighterState.HURT_BODY_HEAVY,
   FighterState.SPECIAL_1,
+  FighterState.BLOCK_STAND,
+  FighterState.BLOCK_CROUCH,
+  ...crouchAttackStates,
+  ...hurtCrouchStates,
 ];
 
 export const SpecialMoveDirection = {
