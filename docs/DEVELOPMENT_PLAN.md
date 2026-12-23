@@ -30,27 +30,15 @@ Blocking, six crouch attacks and a crouching hit reaction for both fighters. See
 
 Rounds, KOs, time over, draws, knockdowns, result screens and rematches. `src/engine/Match.js` runs the phases (intro, fight, round over, result, match over, fade) and `src/entities/overlays/Announcer.js` draws them.
 
-### **M4: Full Movesets** ⏳ Next
+### **M4: Full Movesets** ✅ Done
 
-0. **Leftovers from M2**
+- **Special moves** are in `src/entities/fighters/Shoto.js`, which Ken and Ryu both extend. Their own files only have frames, animations and numbers.
+- **Inputs** are matched against the last directions and buttons in `src/engine/controlHistory.js`. Each step has to follow the previous one within `MOVE_DELAY`.
+- **Throws:** the attacker places the victim on every frame, using `throwHolds` in `Ken.js` and `Ryu.js`.
+- **Combos:** a normal attack that hits can be cancelled into a special move for a few frames (`CANCEL_WINDOW`).
+- **Tuning values** (speeds, damage, distances, windows) are in `src/constants/fighter.js`.
 
-   - High/low blocking, point-blank Hadouken, block sound
-
-1. **Additional Special Moves** (2-3 days)
-
-   - Shoryuken (easier input than Hadouken)
-   - Tatsumaki (similar to Hadouken)
-   - Reuse special move detection system
-
-2. **Throws** (3-4 days)
-
-   - Most complex - requires two-fighter sync
-   - Do this after other mechanics work
-
-3. **Combo Linking** (3-4 days) - OPTIONAL
-   - Add if you want advanced gameplay
-
-### **M5: Single Player**
+### **M5: Single Player** ⏳ Next
 
 1. **Simple Reactive AI** (1 week)
 
@@ -248,6 +236,6 @@ src/
 
 ## 🎯 Current Status
 
-**Done:** M1 (Solid base), M2 (Full ground game), M3 (Complete match)  
-**Next:** M4 (Full movesets)  
+**Done:** M1 (Solid base), M2 (Full ground game), M3 (Complete match), M4 (Full movesets)  
+**Next:** M5 (Single player)  
 **See:** `PROJECT_ROADMAP.md`

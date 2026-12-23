@@ -11,11 +11,13 @@ This is a browser-based 2D fighting game inspired by Street Fighter II. The game
 - ✅ Fully animated basic attacks:
   - Light, Medium, and Heavy Punch
   - Light, Medium, and Heavy Kick
-- ✅ Jumping (vertical and diagonal)
+- ✅ Jumping (vertical and diagonal), with six jump attacks
 - ✅ Crouching, with six crouch attacks
-- ✅ Blocking, standing and crouching (hold back)
+- ✅ High and low blocking (hold back)
 - ✅ Best of three matches with KOs, a timer, victory poses and rematches
-- ✅ Animated **Hadouken** special move (input-based)
+- ✅ Special moves: **Hadouken**, **Shoryuken** and **Tatsumaki**
+- ✅ Throws
+- ✅ Combos with a hit counter
 - ✅ Camera system with sliding stage
 - ✅ Depth illusion with animated background
 - ✅ UI with animated health bars
@@ -41,6 +43,22 @@ To make a version you can publish:
 npm run build   # creates the dist/ folder
 npm run preview # plays the built version locally
 ```
+
+---
+
+## 🥋 Moves
+
+Written for a fighter facing right. Facing left, swap ← and →.
+
+| Move          | Input                                     | Good to know                                                                                    |
+| ------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Block         | Hold ← (or ↙ to block low)                | Block crouching kicks low, and jump attacks standing                                            |
+| Hadouken      | ↓ ↘ → + any punch                         | Stronger punches make it faster                                                                 |
+| Shoryuken     | → ↓ ↘ + any punch                         | Press the punch on ↘. You can't be hit at the start                                             |
+| Tatsumaki     | ↓ ↙ ← + any kick                          | Goes over crouching fighters                                                                    |
+| Air Tatsumaki | Same as Tatsumaki, during a jump          | Follows the jump                                                                                |
+| Throw         | → or ← + medium punch and medium kick     | Only up close. Can't be blocked. ← throws them behind you                                       |
+| Combo         | A normal attack that hits, then a special | Do the special as soon as the attack hits, for example a crouching medium punch into a Hadouken |
 
 ---
 
@@ -74,7 +92,6 @@ Set the `ENABLE_DEBUG` constant to `true`:
 
 Planned features:
 
-- More special moves
 - Intro screen with character selection
 - Settings page for bindings, volume, etc.
 - Add more fighters

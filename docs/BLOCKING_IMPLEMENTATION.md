@@ -1,6 +1,6 @@
 # Blocking
 
-**Status:** Done in M2  
+**Status:** Done in M2, high/low blocking added in M4  
 **Last Updated:** December 23, 2026
 
 ---
@@ -11,7 +11,10 @@
 - A hit is blocked if you are holding back when it lands, on the ground, and not attacking, jumping or being hit.
 - Holding back only shows the guard pose while an attack or fireball is close. Otherwise you walk backwards, or stay crouched.
 - You can't attack while guarding. You can jump out of a guard.
-- A second hit during block-stun is always blocked.
+- **Low kicks** (all three crouching kicks) have to be blocked crouching.
+- **Jump attacks** have to be blocked standing.
+- Everything else can be blocked both ways. Throws can't be blocked.
+- During block-stun you keep blocking even if you let go of back, but the high/low rule still counts.
 - A blocked hit can't KO. It always leaves at least 1 health.
 
 | Blocked attack | Damage | Score | Block-stun (after the 15-frame hit freeze) |
@@ -20,7 +23,7 @@
 | Medium         | 5      | 150   | 12 frames                                  |
 | Heavy          | 7      | 250   | 16 frames                                  |
 
-A Hadouken counts as a heavy attack. Pushback is the same as for an unblocked hit.
+All special moves count as heavy attacks. Pushback is the same as for an unblocked hit.
 
 ---
 
@@ -35,7 +38,7 @@ A Hadouken counts as a heavy attack. Pushback is the same as for an unblocked hi
 | `Ken.js`, `Ryu.js`                            | The `block-*` frames                                                       |
 
 - `shouldGuard` decides when the guard **pose** goes up.
-- `isBlockingHit` decides if a hit that landed is **blocked**. It only looks at the input and the current state, so a block also works on the first frame, before the pose is visible.
+- `isBlockingHit` decides if a hit that landed is **blocked**. It only looks at the input, the current state and the attack's height (`attackHeight` in the `states` of `Fighter.js`), so a block also works on the first frame, before the pose is visible.
 
 ---
 
@@ -56,4 +59,3 @@ A Hadouken counts as a heavy attack. Pushback is the same as for an unblocked hi
 ## 🚀 Later
 
 1. **Block sound** - a real sound instead of the light hit sound
-2. **High/low blocking** - low kicks have to be blocked crouching

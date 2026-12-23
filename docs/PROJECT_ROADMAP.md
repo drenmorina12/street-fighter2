@@ -1,7 +1,7 @@
 # Street Fighter 2 Clone - Project Roadmap
 
 **Last Updated:** December 23, 2026  
-**Status:** M1 to M3 done, M4 next
+**Status:** M1 to M4 done, M5 next
 
 ---
 
@@ -12,8 +12,8 @@
 | **M1: Solid base**       | The known bugs are fixed and every hit gets the right damage, score and reaction   | ✅ Done |
 | **M2: Full ground game** | Blocking and all six crouch attacks work for both fighters                         | ✅ Done |
 | **M3: Complete match**   | A best of three plays from "FIGHT" to a winner. First version worth sharing        | ✅ Done |
-| **M4: Full movesets**    | Shoryuken, Tatsumaki and throws work for both fighters. Combos are optional        | ⏳ Next |
-| **M5: Single player**    | You can play a full match against the AI                                           | To do   |
+| **M4: Full movesets**    | Jump attacks, Shoryuken, Tatsumaki, throws and combos work for both fighters       | ✅ Done |
+| **M5: Single player**    | You can play a full match against the AI                                           | ⏳ Next |
 | **M6: Real game**        | Menus, character select and settings work                                          | To do   |
 
 New characters, stages and extra effects come after M6.
@@ -72,7 +72,7 @@ New characters, stages and extra effects come after M6.
 - [x] Frame data and animations
 - [x] Crouching hit reaction
 
-**Known limits:** see "Leftovers From M2" in M4.
+The leftovers from this milestone were finished in M4, apart from the block sound.
 
 ---
 
@@ -107,34 +107,41 @@ Timings and rules are in `src/constants/match.js`. The match itself runs in `src
 
 ---
 
-## 🥋 M4: Full Movesets
+## ✅ M4: Full Movesets
+
+How to do each move is in the README.
 
 ### **Leftovers From M2**
 
-- [ ] High/low blocking: low kicks have to be blocked crouching
-- [ ] A Hadouken thrown right next to a crouching fighter appears behind them and misses
+- [x] High/low blocking: low kicks have to be blocked crouching, jump attacks standing
+- [x] A Hadouken thrown at point-blank range no longer misses
 - [ ] Block sound (needs a sound file, blocked attacks use the light hit sound for now)
+
+### **Jump Attacks**
+
+- [x] 6 jump attacks (3 punches, 3 kicks), one per jump
 
 ### **Additional Special Moves**
 
-- [ ] Shoryuken (Dragon Punch) - Forward, Down, Down-Forward + Punch
-- [ ] Tatsumaki (Hurricane Kick) - Down, Back + Kick
-- [ ] Air Tatsumaki variant
-- [ ] Invincibility frames for Shoryuken
+- [x] Shoryuken (Dragon Punch) - Forward, Down, Down-Forward + Punch
+- [x] Tatsumaki (Hurricane Kick) - Down, Back + Kick
+- [x] Air Tatsumaki variant
+- [x] Invincibility frames for Shoryuken
+- [ ] Shoryuken and Tatsumaki voices (need sound files, they use the heavy attack sound for now)
 
 ### **Throws/Grabs**
 
-- [ ] Throw input detection (Forward/Back + MP + MK)
-- [ ] Two-fighter sync during throw
-- [ ] Throw animations (attacker + defender)
-- [ ] Throw immunity during certain states
+- [x] Throw input detection (Forward/Back + MP + MK)
+- [x] Two-fighter sync during throw
+- [x] Throw animations (attacker + defender)
+- [x] Throw immunity in the air, while down, while being hit or blocking a hit, and for a moment after
 
-### **Combo System** (optional)
+### **Combo System**
 
-- [ ] Hit-stun tracking
-- [ ] Cancel windows (normal → special)
-- [ ] Combo counter display
-- [ ] Frame-tight linking
+- [x] Hit-stun tracking
+- [x] Cancel windows (normal → special)
+- [x] Combo counter display
+- [x] Attacks that land during hit-stun count as a combo
 
 ---
 
