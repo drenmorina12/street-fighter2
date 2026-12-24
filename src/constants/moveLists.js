@@ -1,0 +1,46 @@
+import { FighterId } from "./fighter.js";
+
+// What the move list shows for each fighter, facing right. There has to be a
+// space between directions, buttons and words. P and K are any punch or kick,
+// LP to HK a certain one, and the list shows the player's own keys for them.
+//
+// The combos all work from up close, against everyone. The special can have any
+// strength, unless there is a button in front of its name
+const THROW = ["THROW", "→/← MP + MK"];
+
+const shotoMoveList = {
+  moves: [
+    ["HADOUKEN", "↓↘→ P"],
+    ["SHORYUKEN", "→↓↘ P"],
+    ["TATSUMAKI", "↓↙← K"],
+    ["AIR TATSUMAKI", "↓↙← K"],
+    THROW,
+  ],
+  combos: ["↓ MP > HADOUKEN", "↓ HP > HP HADOUKEN", "JUMP HK > ↓ MK"],
+};
+
+export const moveLists = {
+  [FighterId.RYU]: shotoMoveList,
+  [FighterId.KEN]: shotoMoveList,
+  [FighterId.GUILE]: {
+    moves: [
+      ["SONIC BOOM", "HOLD ←, → P"],
+      ["FLASH KICK", "HOLD ↓, ↑ K"],
+      THROW,
+    ],
+    combos: [
+      "HOLD ↙ MK > SONIC BOOM",
+      "HOLD ↙ MK > FLASH KICK",
+      "JUMP HP > ↓ HK",
+    ],
+  },
+  [FighterId.CAMMY]: {
+    moves: [
+      ["SPIRAL ARROW", "↓↘→ K"],
+      ["CANNON SPIKE", "→↓↘ K"],
+      ["SPIN KNUCKLE", "←↓→ P"],
+      THROW,
+    ],
+    combos: ["↓ MK > SPIRAL ARROW", "↓ HP > SPIRAL ARROW", "JUMP HK > ↓ MK"],
+  },
+};

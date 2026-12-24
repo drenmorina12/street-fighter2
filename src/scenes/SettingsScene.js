@@ -28,10 +28,11 @@ export class SettingsScene {
         },
         this.getToggleOption("INTRO", "showIntro"),
         this.getToggleOption("SHOW FPS", "showFps"),
+        this.getToggleOption("MOVE LIST", "showMoves"),
         { text: "CONTROLS", getValue: () => ">", onConfirm: onControls },
         { text: "BACK", getValue: () => "", onConfirm: onClose },
       ],
-      { y: 68, lineHeight: 20, width: 236 }
+      { y: 62, lineHeight: 19, width: 236 }
     );
   }
 

@@ -13,6 +13,7 @@ export const settings = {
   soundVolume: NORMAL_VOLUME,
   showIntro: true,
   showFps: true,
+  showMoves: false,
 };
 
 const isVolume = (value) =>
@@ -24,6 +25,7 @@ const validators = {
   soundVolume: isVolume,
   showIntro: isBoolean,
   showFps: isBoolean,
+  showMoves: isBoolean,
 };
 
 const isKey = (value) => typeof value === "string" && value !== "";

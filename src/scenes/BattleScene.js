@@ -5,6 +5,7 @@ import { StatusBar } from "../entities/overlays/StatusBar.js";
 import { Announcer } from "../entities/overlays/Announcer.js";
 import { ComboCounter } from "../entities/overlays/ComboCounter.js";
 import { FpsCounter } from "../entities/overlays/FpsCounter.js";
+import { MoveList } from "../entities/overlays/MoveList.js";
 import { PauseMenu } from "../entities/overlays/PauseMenu.js";
 import { STAGE_MID_POINT, STAGE_PADDING } from "../constants/stage.js";
 import { gameState, resetRoundState } from "../state/gameState.js";
@@ -166,6 +167,7 @@ export class BattleScene {
     );
 
     this.shadows = this.fighters.map((fighter) => new Shadow(fighter));
+    this.moveList = new MoveList(this.fighters, this.match);
     this.overlays = [
       new StatusBar(),
       new ComboCounter(this.fighters),
@@ -280,6 +282,7 @@ export class BattleScene {
 
   draw(ctx) {
     this.stage.drawBackground(ctx, this.camera);
+    this.moveList.draw(ctx); // Behind the fighters, so it never hides them
     this.drawShadows(ctx);
     this.drawFighters(ctx);
     this.entities.draw(ctx, this.camera);

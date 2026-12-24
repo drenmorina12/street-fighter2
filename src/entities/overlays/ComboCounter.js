@@ -3,7 +3,7 @@ import { SCREEN_WIDTH } from "../../constants/game.js";
 import { drawText, getTextWidth } from "../../utils/font.js";
 import { LEFT_FIGHTER } from "./StatusBar.js";
 
-const TEXT_POSITION = { x: 16, y: 60 };
+const TEXT_POSITION = { x: 16, y: 46 };
 
 // Shows "2 HITS" on the attacker's side when hits land in a row
 export class ComboCounter {

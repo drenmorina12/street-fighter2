@@ -237,6 +237,8 @@ function isComputerControlPressed(id, control) {
 // The first gamepad plays on the left, that's fighter 1
 export const getPadId = (id) => 1 - id;
 
+export const hasGamePad = (id) => gamePads.has(getPadId(id));
+
 const isRawControlPressed = (id, control) =>
   isComputer(id)
     ? isComputerControlPressed(id, control)
