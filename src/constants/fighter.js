@@ -20,6 +20,7 @@ export const FighterId = {
   SAGAT: "Sagat",
   BLANKA: "Blanka",
   BISON: "M.Bison",
+  DHALSIM: "Dhalsim",
 };
 
 export const FighterAttackType = {
@@ -86,6 +87,7 @@ export const FighterAttackBaseData = {
 export const BLOCK_DAMAGE_MULTIPLIER = 0.25;
 export const BLOCK_SCORE_MULTIPLIER = 0.5;
 export const BLOCK_ATTACK_DISTANCE = 150; // Just past the longest attack
+export const LONG_ATTACK_DISTANCE = 240; // The same for Dhalsim's arms and legs
 export const BLOCK_FIREBALL_DISTANCE = 120;
 
 // These files are twice as loud as the other effects
@@ -185,6 +187,11 @@ export const FighterState = {
   HEAD_STOMP: "headStomp",
   STOMP_BOUNCE: "stompBounce",
   SKULL_DIVER: "skullDiver",
+  YOGA_FLAME: "yogaFlame",
+  YOGA_BLAST: "yogaBlast",
+  YOGA_TELEPORT: "yogaTeleport",
+  DRILL_KICK: "drillKick",
+  YOGA_MUMMY: "yogaMummy",
   SPECIAL_LAND: "specialLand",
   THROW_FORWARD: "throwForward",
   THROW_BACKWARD: "throwBackward",
@@ -202,6 +209,12 @@ export const THROW_VELOCITY = {
 export const BITE_THROW_VELOCITY = {
   [FighterState.THROW_FORWARD]: { x: -150, y: -200, isHarmless: true },
   [FighterState.THROW_BACKWARD]: { x: -150, y: -200, isHarmless: true },
+};
+
+// The same for Dhalsim's forward throw
+export const NOOGIE_THROW_VELOCITY = {
+  [FighterState.THROW_FORWARD]: { x: -160, y: -190, isHarmless: true },
+  [FighterState.THROW_BACKWARD]: { x: -200, y: -230 },
 };
 
 // The other voice files are louder than the Hadouken one
@@ -341,6 +354,36 @@ export const HEAD_STOMP_HEIGHT = 85; // Of the head it's meant for
 export const STOMP_BOUNCE_VELOCITY = { x: -60, y: -310 };
 export const STOMP_BOUNCE_SPEED = 150; // While holding left or right
 export const SKULL_DIVER_VELOCITY = { x: 170, y: 120 };
+
+// Closer than this, Dhalsim doesn't have to stretch
+export const CLOSE_ATTACK_DISTANCE = 74;
+
+export const YOGA_SLIDE_VELOCITY = {
+  [FighterState.CROUCH_MEDIUM_KICK]: 150,
+  [FighterState.CROUCH_HEAVY_KICK]: 180,
+};
+
+// How many times the big flames of the Yoga Flame and Yoga Blast repeat
+export const FLAME_BURNS = {
+  [Control.LIGHT_PUNCH]: 1,
+  [Control.MEDIUM_PUNCH]: 2,
+  [Control.HEAVY_PUNCH]: 3,
+  [Control.LIGHT_KICK]: 1,
+  [Control.MEDIUM_KICK]: 2,
+  [Control.HEAVY_KICK]: 3,
+};
+
+export const TELEPORT_DISTANCE = 62; // Behind the opponent
+export const TELEPORT_ESCAPE_DISTANCE = 210; // Away from the opponent
+
+// Dives out of a jump, from at least this high
+export const DIVE_MIN_HEIGHT = 35;
+export const DRILL_KICK_VELOCITY = {
+  [Control.LIGHT_KICK]: { x: 290, y: 130 },
+  [Control.MEDIUM_KICK]: { x: 230, y: 190 },
+  [Control.HEAVY_KICK]: { x: 150, y: 260 },
+};
+export const YOGA_MUMMY_VELOCITY = { x: 250, y: 150 };
 
 export const FrameDelay = {
   FREEZE: 0,
@@ -513,6 +556,8 @@ export const throwableStates = [
   FighterState.LOW_TIGER_SHOT,
   FighterState.SPIRAL_ARROW,
   FighterState.SPIN_KNUCKLE,
+  FighterState.YOGA_FLAME,
+  FighterState.YOGA_BLAST,
   FighterState.SPECIAL_LAND,
   ...standingAttackStates,
   ...crouchAttackStates,
@@ -595,6 +640,11 @@ export const hurtStateValidFrom = [
   FighterState.HEAD_STOMP,
   FighterState.STOMP_BOUNCE,
   FighterState.SKULL_DIVER,
+  FighterState.YOGA_FLAME,
+  FighterState.YOGA_BLAST,
+  FighterState.YOGA_TELEPORT,
+  FighterState.DRILL_KICK,
+  FighterState.YOGA_MUMMY,
   FighterState.SPECIAL_LAND,
   ...standingAttackStates,
   ...crouchAttackStates,

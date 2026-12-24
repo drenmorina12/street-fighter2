@@ -207,7 +207,6 @@ export class Blanka extends Fighter {
 
   gravity = 1000;
   thunderEnd = 0;
-  bitesLeft = 0;
 
   // prettier-ignore
   frames = new Map([
@@ -781,6 +780,10 @@ export class Blanka extends Fighter {
     [FighterState.THROW_BACKWARD]: biteHolds,
   };
   throwVelocity = BITE_THROW_VELOCITY;
+  throwHits = {
+    [FighterState.THROW_FORWARD]: BITES,
+    [FighterState.THROW_BACKWARD]: BITES,
+  };
   throwsBehind = false;
 
   initialVelocity = {
@@ -971,19 +974,7 @@ export class Blanka extends Fighter {
     this.changeState(FighterState.IDLE, time);
   }
 
-  handleThrowInit(time, camera) {
-    super.handleThrowInit(time, camera);
-    this.bitesLeft = BITES.length;
-  }
-
   handleThrowState(time, ctx, camera) {
-    const nextBite = BITES[BITES.length - this.bitesLeft];
-
-    if (this.animationFrame === nextBite) {
-      this.bitesLeft -= 1;
-      this.biteOpponent(time);
-    }
-
     super.handleThrowState(time, ctx, camera);
 
     if (
@@ -991,22 +982,6 @@ export class Blanka extends Fighter {
       this.animationFrame <= LEAP_BACK.last
     ) {
       this.velocity.x = LEAP_BACK_VELOCITY;
-    }
-  }
-
-  biteOpponent(time) {
-    playSound(
-      this.soundHits[FighterAttackStrength.LIGHT][FighterAttackType.PUNCH]
-    );
-
-    // Nothing counts anymore after the round is over
-    if (!this.opponent.isInvincible) {
-      this.opponent.takeDamage(
-        time,
-        undefined,
-        FighterAttackStrength.LIGHT,
-        false
-      );
     }
   }
 }

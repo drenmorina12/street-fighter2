@@ -24,6 +24,7 @@ export const TacticKind = {
 // - punish: how often it hits back after a missed or blocked attack, and stops
 //   someone who walks in (0 to 1)
 // - adapts: how much more often it jumps for each fireball in a row
+// - keepsDistance: how often Dhalsim makes use of his long arms and legs (0 to 1)
 // - weights: multiplies the weight of the tactics below, by kind
 // - hasStrongCombos: ends its combos in a rising attack, such as the Shoryuken,
 //   if it is close enough
@@ -35,6 +36,7 @@ export const difficultySettings = {
     antiAir: 0.1,
     jumpFireball: 0.3,
     punish: 0.1,
+    keepsDistance: 0,
     adapts: 0,
     weights: {
       [TacticKind.SPECIAL]: 0.5,
@@ -51,6 +53,7 @@ export const difficultySettings = {
     antiAir: 0.35,
     jumpFireball: 0.35,
     punish: 0.3,
+    keepsDistance: 0.4,
     adapts: 0.1,
     weights: {
       [TacticKind.SPECIAL]: 1,
@@ -67,6 +70,7 @@ export const difficultySettings = {
     antiAir: 0.75,
     jumpFireball: 0.4,
     punish: 0.75,
+    keepsDistance: 0.9,
     adapts: 0.3,
     weights: {
       [TacticKind.SPECIAL]: 1,
@@ -169,6 +173,23 @@ export const bisonTactics = [
   { action: "retreat", weight: 2, range: [0, 140], isPassive: true },
 ];
 
+// Dhalsim stays far away, where only his arms and legs reach
+export const dhalsimTactics = [
+  { action: "walkIn", weight: 3, range: [110, Infinity], isAnswerToFireballs: true },
+  { action: "fireball", weight: 2.5, range: [140, Infinity], kind: TacticKind.SPECIAL },
+  { action: "yogaFlame", weight: 1.5, range: [70, 135], kind: TacticKind.SPECIAL },
+  { action: "teleport", weight: 0.7, range: [90, Infinity], kind: TacticKind.SPECIAL, isAnswerToFireballs: true },
+  { action: "escape", weight: 0.7, range: [0, 100], kind: TacticKind.SPECIAL, isPassive: true },
+  { action: "dive", weight: 1, range: [110, 270], kind: TacticKind.SPECIAL },
+  { action: "jumpIn", weight: 0.5, range: [130, 200] },
+  { action: "poke", weight: 3, range: [0, 200] },
+  { action: "sweep", weight: 1, range: [60, 145] },
+  { action: "combo", weight: 2, range: [0, 100], kind: TacticKind.COMBO },
+  { action: "throwOpponent", weight: 2, range: [0, 80], kind: TacticKind.THROW },
+  { action: "guard", weight: 2.5, range: [0, 200], kind: TacticKind.GUARD, isPassive: true },
+  { action: "retreat", weight: 1.5, range: [0, 160], isPassive: true },
+];
+
 // How far ahead or behind on health it has to be to play safer or bolder
 export const HEALTH_LEAD = 40;
 export const PASSIVE_WEIGHT = { ahead: 1.5, behind: 0.5 };
@@ -176,6 +197,15 @@ export const PASSIVE_WEIGHT = { ahead: 1.5, behind: 0.5 };
 // Throws work better on someone who keeps blocking: extra weight for each
 // attack in a row they blocked
 export const THROW_WEIGHT_PER_BLOCK = 1.5;
+
+// Against someone with a much longer reach, such as Dhalsim, jumping in works
+// better than coming in along the floor
+export const OUTRANGED_WEIGHTS = {
+  jumpIn: 2.5,
+  walkIn: 0.7,
+  rollingAttack: 0.25,
+  backstepRoll: 0.25,
+};
 
 // While the opponent keeps attacking from close by, it blocks more
 export const PRESSURE_TIME = 1200; // Since their last attack (ms)
@@ -253,6 +283,19 @@ export const bisonPokes = [
   { button: Control.HEAVY_KICK, isLow: false, reach: 118 },
 ];
 
+export const dhalsimPokes = [
+  { button: Control.LIGHT_PUNCH, isLow: true, reach: 93 },
+  { button: Control.LIGHT_KICK, isLow: true, reach: 98 },
+  { button: Control.LIGHT_PUNCH, isLow: false, reach: 108 },
+  { button: Control.LIGHT_KICK, isLow: false, reach: 142 },
+  { button: Control.MEDIUM_KICK, isLow: true, reach: 143 },
+  { button: Control.MEDIUM_KICK, isLow: false, reach: 162 },
+  { button: Control.HEAVY_KICK, isLow: false, reach: 168 },
+  { button: Control.MEDIUM_PUNCH, isLow: true, reach: 178 },
+  { button: Control.MEDIUM_PUNCH, isLow: false, reach: 188 },
+  { button: Control.HEAVY_PUNCH, isLow: false, reach: 218 },
+];
+
 // Up to where the Spiral Arrow hits, from light to heavy
 export const SPIRAL_ARROW_REACH = [170, 230, Infinity];
 // From here it still arrives in time to hit back after a miss
@@ -278,6 +321,24 @@ export const SLIDE_REACH = 145;
 export const HIGH_KICK_REACH = 130;
 export const HIGH_KICK_CHANCE = 0.4; // Against a jump, else it blocks
 export const HEAD_PRESS_ANSWER_TIME = 540; // Any less, and the fireball hits him
+
+// Dhalsim. His jumps are slow, so everything in the air happens later
+export const YOGA_DISTANCE = [140, 200]; // Where he likes to stand
+export const YOGA_SLIDE_REACH = 143;
+export const LONG_PUNCH_REACH = 215;
+export const STRETCH_KICK_RANGE = [90, 165]; // Stops a jump, closer it's a chop
+export const STRETCH_KICK_CHANCE = 0.5; // Else it blocks
+export const YOGA_FIRE_ANSWER_TIME = 420; // Any less, and it's too late (ms)
+export const YOGA_FIRE_ANSWER_CHANCE = 0.4;
+export const TELEPORT_ANSWER_TIME = 200;
+export const TELEPORT_ANSWER_CHANCE = 0.3;
+export const YOGA_DIVE_DELAY = [200, 420];
+export const STEEP_DIVE_DISTANCE = 130;
+export const SLOW_JUMP_ATTACK_DELAY = 600;
+export const DHALSIM_FIREBALL_JUMPS = [
+  { isForward: true, speed: 150, earliest: 470, latest: 330 },
+  { isForward: false, speed: 0, earliest: 500, latest: 360 },
+];
 
 // Blanka and Bison
 export const CLOSE_COMBO_REACH = 75;

@@ -3,6 +3,7 @@ import { FighterId, SpecialMoveDirection } from "./fighter.js";
 // What the move list shows for each fighter, facing right. There has to be a
 // space between directions, buttons and words. P and K are any punch or kick,
 // LP to HK a certain one, and the list shows the player's own keys for them.
+// The small font only has capital letters.
 //
 // Moves that need a charge can have its direction at the end. Their name lights
 // up when it's ready.
@@ -87,5 +88,16 @@ export const moveLists = {
       "HOLD ↙ HP > PSYCHO CRUSHER",
       "JUMP HK > ↓ HK",
     ],
+  },
+  [FighterId.DHALSIM]: {
+    moves: [
+      ["YOGA FIRE", "↓↘→ P"],
+      ["YOGA FLAME", "↓↙← P"],
+      ["YOGA BLAST", "↓↙← K"],
+      ["TELEPORT", "→↓↘ P OR K"],
+      ["DIVE", "JUMP ↓ + P OR K"],
+      THROW,
+    ],
+    combos: ["↓ MK > YOGA FIRE", "HP > YOGA FIRE", "JUMP HK > ↓ MK"],
   },
 };

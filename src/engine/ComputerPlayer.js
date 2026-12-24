@@ -17,6 +17,7 @@ import {
   LOW_HEIGHT,
   MAX_FIREBALL_JUMP_CHANCE,
   MOTION_STEP_TIME,
+  OUTRANGED_WEIGHTS,
   PASSIVE_WEIGHT,
   pokes,
   PRESSURE_DISTANCE,
@@ -36,6 +37,7 @@ import {
 } from "../constants/computer.js";
 import { Control } from "../constants/control.js";
 import {
+  BLOCK_ATTACK_DISTANCE,
   FighterAttackStrength,
   FighterDirection,
   FighterHurtBy,
@@ -77,6 +79,8 @@ const airStates = [
   ...jumpStates,
   ...jumpAttackStates,
   FighterState.AIR_TATSUMAKI,
+  FighterState.DRILL_KICK,
+  FighterState.YOGA_MUMMY,
 ];
 
 const downStates = [
@@ -128,6 +132,9 @@ const busyStates = [
   FighterState.HEAD_STOMP,
   FighterState.STOMP_BOUNCE,
   FighterState.SKULL_DIVER,
+  FighterState.YOGA_FLAME,
+  FighterState.YOGA_BLAST,
+  FighterState.YOGA_TELEPORT,
   FighterState.SPECIAL_LAND,
   FighterState.THROW_FORWARD,
   FighterState.THROW_BACKWARD,
@@ -140,6 +147,7 @@ const lastingSpecialStates = [
   FighterState.CANNON_SPIKE,
   FighterState.TIGER_UPPERCUT,
   FighterState.VERTICAL_ROLL,
+  FighterState.YOGA_BLAST,
 ];
 
 export const chance = (probability) => Math.random() < probability;
@@ -173,6 +181,7 @@ export class ComputerPlayer {
   hasRisingCombo = true; // Its rising attack is fast enough for combos
   walkInDistance = [50, 110]; // How close it walks up to someone
   fireballJumps = FIREBALL_JUMPS;
+  jumpAttackDelay = JUMP_ATTACK_DELAY;
   counterReach = PUNISH_REACH; // For hitting back after a block
 
   time = 0;
@@ -210,6 +219,7 @@ export class ComputerPlayer {
     airStates.includes(this.view.state) && this.getOpponentHeight() > 0;
   isOpponentDown = () => downStates.includes(this.view.state);
   isOpponentCrouching = () => crouchingStates.includes(this.view.state);
+  isOutranged = () => this.opponent.blockDistance > BLOCK_ATTACK_DISTANCE;
 
   // Its own attack just landed. No need to react, it was waiting for this
   hasHit = () =>
@@ -481,7 +491,7 @@ export class ComputerPlayer {
       return;
     }
 
-    yield* this.hold(JUMP_ATTACK_DELAY);
+    yield* this.hold(this.jumpAttackDelay);
     yield* this.attack(
       pickFrom([Control.HEAVY_KICK, Control.HEAVY_PUNCH, Control.MEDIUM_KICK])
     );
@@ -597,6 +607,8 @@ export class ComputerPlayer {
       yield* this.finishMove();
     } else if (distance <= this.counterReach) {
       yield* this.longKick();
+    } else if (this.isOutranged() && chance(this.settings.punish)) {
+      yield* this.jumpCloser(); // Staying here would only get it hit again
     } else if (guard.length > 0) {
       yield* this.guard(300);
     }
@@ -827,7 +839,7 @@ export class ComputerPlayer {
 
   // Choosing what to do next
 
-  getTacticWeight({ weight, kind, isPassive, isAnswerToFireballs }) {
+  getTacticWeight({ action, weight, kind, isPassive, isAnswerToFireballs }) {
     const { hitPoints } = gameState.fighters[this.fighter.playerId];
     const lead =
       hitPoints - gameState.fighters[this.opponent.playerId].hitPoints;
@@ -838,6 +850,9 @@ export class ComputerPlayer {
     if (isPassive && lead < -HEALTH_LEAD) result *= PASSIVE_WEIGHT.behind;
     if (isAnswerToFireballs) {
       result *= 1 + this.settings.adapts * 5 * this.fireballsInARow;
+    }
+    if (this.isOutranged() && this.settings.adapts > 0) {
+      result *= OUTRANGED_WEIGHTS[action] ?? 1;
     }
     if (kind === TacticKind.THROW) {
       result *= 1 + this.blockedInARow * THROW_WEIGHT_PER_BLOCK;

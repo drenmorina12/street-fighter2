@@ -21,6 +21,12 @@ export const tigerShotVelocity = {
   [Control.HEAVY_KICK]: 310,
 };
 
+export const yogaFireVelocity = {
+  [Control.LIGHT_PUNCH]: 130,
+  [Control.MEDIUM_PUNCH]: 180,
+  [Control.HEAVY_PUNCH]: 240,
+};
+
 export const sonicBoomVelocity = {
   [Control.LIGHT_PUNCH]: 130,
   [Control.MEDIUM_PUNCH]: 210,

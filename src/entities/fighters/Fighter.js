@@ -125,6 +125,7 @@ export class Fighter {
   spinsLeft = 0;
   attackStruck = false;
   attackStruckTime = 0;
+  blockDistance = BLOCK_ATTACK_DISTANCE; // From here on they guard against it
 
   hurtBy = undefined;
   hurtShake = 0;
@@ -142,6 +143,8 @@ export class Fighter {
   throwHolds = {};
   throwVelocity = THROW_VELOCITY;
   throwsBehind = true; // Over the attacker, or away in front of them
+  throwHits = {}; // The frames of a throw that hit the victim while they are held
+  throwHitsLeft = [];
 
   voiceKoVolume = LOUD_VOICE_VOLUME;
 
@@ -193,6 +196,9 @@ export class Fighter {
         FighterState.ELECTRIC_THUNDER,
         FighterState.PSYCHO_CRUSHER,
         FighterState.SCISSOR_KICK,
+        FighterState.YOGA_FLAME,
+        FighterState.YOGA_BLAST,
+        FighterState.YOGA_TELEPORT,
         FighterState.SPECIAL_LAND,
       ],
     },
@@ -512,6 +518,8 @@ export class Fighter {
         FighterState.HEAD_STOMP,
         FighterState.STOMP_BOUNCE,
         FighterState.SKULL_DIVER,
+        FighterState.DRILL_KICK,
+        FighterState.YOGA_MUMMY,
       ],
     },
     [FighterState.SHOCKED]: {
@@ -712,7 +720,7 @@ export class Fighter {
 
     return (
       (this.opponent.isAttackActive() &&
-        isInRange(this.opponent.position, BLOCK_ATTACK_DISTANCE)) ||
+        isInRange(this.opponent.position, this.opponent.blockDistance)) ||
       this.entityList.entities.some(
         (entity) =>
           entity instanceof Fireball &&
@@ -947,6 +955,7 @@ export class Fighter {
   handleThrowInit(time, camera) {
     this.resetVelocities();
     this.resetSlide();
+    this.throwHitsLeft = [...(this.throwHits[this.currentState] ?? [])];
 
     // Both buttons are used up, so they don't come out as attacks afterwards
     control.isMediumPunch(this.playerId);
@@ -1380,9 +1389,31 @@ export class Fighter {
     opponent.setAnimationFrame(frame, time);
   }
 
+  // Blanka's bites, for example
+  hitThrownOpponent(time) {
+    playSound(
+      this.soundHits[FighterAttackStrength.LIGHT][FighterAttackType.PUNCH]
+    );
+
+    // Nothing counts anymore after the round is over
+    if (!this.opponent.isInvincible) {
+      this.opponent.takeDamage(
+        time,
+        undefined,
+        FighterAttackStrength.LIGHT,
+        false
+      );
+    }
+  }
+
   handleThrowState(time, _, camera) {
     const { opponent } = this;
     const side = this.throwsBehind ? 1 : -1;
+
+    if (this.animationFrame === this.throwHitsLeft[0]) {
+      this.throwHitsLeft.shift();
+      this.hitThrownOpponent(time);
+    }
 
     if (opponent.currentState === FighterState.THROWN) {
       if (this.animationFrame < this.throwHolds[this.currentState].length) {
@@ -1825,13 +1856,12 @@ export class Fighter {
     return this.frames.get(frameKey)[0];
   }
 
-  draw(ctx, camera) {
-    const [frameKey] = this.animations[this.currentState][this.animationFrame];
+  drawSprite(ctx, camera, sprite) {
     const [
       [x, y, width, height],
       [originX, originY],
       isMirrored = this.facesLeft,
-    ] = this.getSprite(frameKey);
+    ] = sprite;
 
     const drawDirection = isMirrored ? -this.direction : this.direction;
     const drawOriginX = isMirrored ? width - originX : originX;
@@ -1851,6 +1881,11 @@ export class Fighter {
       height
     );
     ctx.setTransform(1, 0, 0, 1, 0, 0);
+  }
+
+  draw(ctx, camera) {
+    const [frameKey] = this.animations[this.currentState][this.animationFrame];
+    this.drawSprite(ctx, camera, this.getSprite(frameKey));
 
     if (!ENABLE_DEBUG) return;
 

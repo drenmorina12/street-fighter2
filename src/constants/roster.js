@@ -203,7 +203,7 @@ export const roster = [
     winQuote: ["MY STRENGTH IS MUCH", "GREATER THAN YOURS!"],
   },
   {
-    id: "Dhalsim",
+    id: FighterId.DHALSIM,
     tag: [144, 72, 65, 9],
     face: [254, 605, 32, 32],
     name: [333, 380, 95, 15],
@@ -217,6 +217,27 @@ export const roster = [
       [518, 754, 128, 112],
     ],
     winQuote: ["I WILL MEDITATE", "AND THEN DESTROY YOU."],
+    secondCostume: [
+      [0xf8c898, 0xb8b8d8],
+      [0xd8a870, 0x9898b8],
+      [0xb88860, 0x707098],
+      [0x987050, 0x505070],
+      [0x885030, 0x404060],
+      [0x704020, 0x303050],
+      [0xf88800, 0xf860b8],
+      [0xe86000, 0xd84098],
+      [0xc82000, 0xb82070],
+      [0xf8e8b8, 0xf8f8f8],
+      [0xf8d870, 0xf89860],
+      [0xd8b850, 0xc89888],
+    ],
+    keptAreas: {
+      portraits: [
+        [366, 824, 6, 2], [364, 826, 2, 14], [369, 826, 2, 8], [362, 840, 10, 10],
+        [494, 824, 6, 2], [493, 826, 2, 14], [498, 826, 2, 7], [491, 840, 10, 10],
+        [618, 824, 6, 2], [617, 826, 2, 8], [622, 826, 2, 3], [622, 837, 2, 3], [620, 840, 10, 10],
+      ],
+    },
   },
   {
     id: FighterId.CAMMY,
