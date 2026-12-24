@@ -19,6 +19,7 @@ export const FighterId = {
   CAMMY: "Cammy",
   SAGAT: "Sagat",
   BLANKA: "Blanka",
+  BISON: "M.Bison",
 };
 
 export const FighterAttackType = {
@@ -179,6 +180,11 @@ export const FighterState = {
   VERTICAL_ROLL: "verticalRoll",
   ROLL_BOUNCE: "rollBounce",
   ELECTRIC_THUNDER: "electricThunder",
+  PSYCHO_CRUSHER: "psychoCrusher",
+  SCISSOR_KICK: "scissorKick",
+  HEAD_STOMP: "headStomp",
+  STOMP_BOUNCE: "stompBounce",
+  SKULL_DIVER: "skullDiver",
   SPECIAL_LAND: "specialLand",
   THROW_FORWARD: "throwForward",
   THROW_BACKWARD: "throwBackward",
@@ -217,8 +223,8 @@ export const FLASH_KICK_VELOCITY = {
   [Control.HEAVY_KICK]: { x: 80, y: -410 },
 };
 
-// A kick pressed slightly late can still turn a jump into a Flash Kick or a
-// Vertical Roll, as long as the feet aren't higher than this
+// A kick pressed slightly late can still turn a jump into a Flash Kick, a
+// Vertical Roll or a Head Press, as long as the feet aren't higher than this
 export const LATE_KICK_MAX_HEIGHT = 40;
 
 // The Rolling Sobat, Guile's medium kick, hops towards the opponent
@@ -302,6 +308,39 @@ export const VERTICAL_ROLL_VELOCITY = {
 
 // How long the Electric Thunder goes on after the last tap (ms)
 export const ELECTRIC_THUNDER_TIME = 500;
+
+// Bison's crouching heavy kick
+export const SLIDE_VELOCITY = 260;
+
+export const PSYCHO_CRUSHER_VELOCITY = {
+  [Control.LIGHT_PUNCH]: 300,
+  [Control.MEDIUM_PUNCH]: 350,
+  [Control.HEAVY_PUNCH]: 400,
+};
+export const PSYCHO_CRUSHER_SPINS = {
+  [Control.LIGHT_PUNCH]: 4,
+  [Control.MEDIUM_PUNCH]: 5,
+  [Control.HEAVY_PUNCH]: 6,
+};
+
+export const CRUSHER_STEP_VELOCITY = 170;
+
+export const SCISSOR_KICK_VELOCITY = {
+  [Control.LIGHT_KICK]: 190,
+  [Control.MEDIUM_KICK]: 240,
+  [Control.HEAVY_KICK]: 290,
+};
+
+// The Head Press looks for the opponent, x is the fastest it can go
+export const HEAD_STOMP_VELOCITY = {
+  [Control.LIGHT_KICK]: { x: 260, y: -460 },
+  [Control.MEDIUM_KICK]: { x: 320, y: -480 },
+  [Control.HEAVY_KICK]: { x: 400, y: -500 },
+};
+export const HEAD_STOMP_HEIGHT = 85; // Of the head it's meant for
+export const STOMP_BOUNCE_VELOCITY = { x: -60, y: -310 };
+export const STOMP_BOUNCE_SPEED = 150; // While holding left or right
+export const SKULL_DIVER_VELOCITY = { x: 170, y: 120 };
 
 export const FrameDelay = {
   FREEZE: 0,
@@ -551,6 +590,11 @@ export const hurtStateValidFrom = [
   FighterState.VERTICAL_ROLL,
   FighterState.ROLL_BOUNCE,
   FighterState.ELECTRIC_THUNDER,
+  FighterState.PSYCHO_CRUSHER,
+  FighterState.SCISSOR_KICK,
+  FighterState.HEAD_STOMP,
+  FighterState.STOMP_BOUNCE,
+  FighterState.SKULL_DIVER,
   FighterState.SPECIAL_LAND,
   ...standingAttackStates,
   ...crouchAttackStates,

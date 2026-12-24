@@ -154,6 +154,21 @@ export const blankaTactics = [
   { action: "retreat", weight: 1.5, range: [0, 140], isPassive: true },
 ];
 
+// Bison charges all the time, so he rather flies in than walks
+export const bisonTactics = [
+  { action: "walkIn", weight: 2.5, range: [120, Infinity], isAnswerToFireballs: true },
+  { action: "psychoCrusher", weight: 1.5, range: [90, 230], kind: TacticKind.SPECIAL },
+  { action: "scissorKick", weight: 2, range: [40, 170], kind: TacticKind.SPECIAL },
+  { action: "headPress", weight: 2, range: [80, 300], kind: TacticKind.SPECIAL, isAnswerToFireballs: true },
+  { action: "jumpIn", weight: 0.5, range: [150, 210] },
+  { action: "poke", weight: 3, range: [0, 118] },
+  { action: "sweep", weight: 1.5, range: [0, 140] },
+  { action: "combo", weight: 2, range: [0, 80], kind: TacticKind.COMBO },
+  { action: "throwOpponent", weight: 2, range: [0, 80], kind: TacticKind.THROW },
+  { action: "guard", weight: 2.5, range: [0, 230], kind: TacticKind.GUARD, isPassive: true },
+  { action: "retreat", weight: 2, range: [0, 140], isPassive: true },
+];
+
 // How far ahead or behind on health it has to be to play safer or bolder
 export const HEALTH_LEAD = 40;
 export const PASSIVE_WEIGHT = { ahead: 1.5, behind: 0.5 };
@@ -226,6 +241,18 @@ export const blankaPokes = [
   { button: Control.HEAVY_PUNCH, isLow: true, reach: 136 },
 ];
 
+export const bisonPokes = [
+  { button: Control.LIGHT_PUNCH, isLow: true, reach: 80 },
+  { button: Control.MEDIUM_PUNCH, isLow: true, reach: 80 },
+  { button: Control.LIGHT_KICK, isLow: true, reach: 84 },
+  { button: Control.MEDIUM_KICK, isLow: true, reach: 84 },
+  { button: Control.MEDIUM_PUNCH, isLow: false, reach: 96 },
+  { button: Control.HEAVY_PUNCH, isLow: false, reach: 96 },
+  { button: Control.LIGHT_KICK, isLow: false, reach: 118 },
+  { button: Control.MEDIUM_KICK, isLow: false, reach: 118 },
+  { button: Control.HEAVY_KICK, isLow: false, reach: 118 },
+];
+
 // Up to where the Spiral Arrow hits, from light to heavy
 export const SPIRAL_ARROW_REACH = [170, 230, Infinity];
 // From here it still arrives in time to hit back after a miss
@@ -243,11 +270,25 @@ export const TAP_TIME = 60;
 export const THUNDER_TIME = [500, 1300];
 export const THUNDER_REACH = 95; // Everyone else stays out of it
 
-export const BLANKA_COMBO_REACH = 75;
-export const BLANKA_JUMP_CHANCE = 0.4; // More often over fireballs than others
+// Bison
+export const DIVE_CHANCE = 0.4; // After a Head Press
+export const DIVE_DELAY = [0, 250];
+export const SHORT_KICK_REACH = 84; // Crouching medium kick
+export const SLIDE_REACH = 145;
+export const HIGH_KICK_REACH = 130;
+export const HIGH_KICK_CHANCE = 0.4; // Against a jump, else it blocks
+export const HEAD_PRESS_ANSWER_TIME = 540; // Any less, and the fireball hits him
+
+// Blanka and Bison
+export const CLOSE_COMBO_REACH = 75;
+export const RUSH_JUMP_CHANCE = 0.4; // More often over fireballs than others
 export const BLANKA_FIREBALL_JUMPS = [
   { isForward: true, speed: 172, earliest: 400, latest: 170 },
   { isForward: false, speed: 0, earliest: 320, latest: 220 },
+];
+export const BISON_FIREBALL_JUMPS = [
+  { isForward: true, speed: 180, earliest: 400, latest: 180 },
+  { isForward: false, speed: 0, earliest: 340, latest: 230 },
 ];
 
 // Distances

@@ -191,6 +191,8 @@ export class Fighter {
         FighterState.SPIRAL_ARROW,
         FighterState.SPIN_KNUCKLE,
         FighterState.ELECTRIC_THUNDER,
+        FighterState.PSYCHO_CRUSHER,
+        FighterState.SCISSOR_KICK,
         FighterState.SPECIAL_LAND,
       ],
     },
@@ -507,6 +509,9 @@ export class Fighter {
         FighterState.BACKSTEP_ROLL,
         FighterState.VERTICAL_ROLL,
         FighterState.ROLL_BOUNCE,
+        FighterState.HEAD_STOMP,
+        FighterState.STOMP_BOUNCE,
+        FighterState.SKULL_DIVER,
       ],
     },
     [FighterState.SHOCKED]: {
@@ -651,6 +656,11 @@ export class Fighter {
       this.opponent.boxes.push.width,
       this.opponent.boxes.push.height
     );
+
+  // Some moves go on through the opponent after they hit
+  isPassingThrough() {
+    return false;
+  }
 
   canBeHit = () =>
     !this.isInvincible && !invincibleStates.includes(this.currentState);
@@ -1552,7 +1562,12 @@ export class Fighter {
       this.resetSlide(true);
     }
 
-    if (!this.isInThrow() && this.hasCollidedWithOpponent()) {
+    if (
+      !this.isInThrow() &&
+      !this.isPassingThrough() &&
+      !this.opponent.isPassingThrough() &&
+      this.hasCollidedWithOpponent()
+    ) {
       if (this.position.x <= this.opponent.position.x) {
         this.position.x = Math.max(
           this.opponent.position.x +
@@ -1805,15 +1820,18 @@ export class Fighter {
     this.updateAttackBoxCollided(time);
   }
 
+  // Where a frame is on the sheet, and its origin
+  getSprite(frameKey) {
+    return this.frames.get(frameKey)[0];
+  }
+
   draw(ctx, camera) {
     const [frameKey] = this.animations[this.currentState][this.animationFrame];
     const [
-      [
-        [x, y, width, height],
-        [originX, originY],
-        isMirrored = this.facesLeft,
-      ],
-    ] = this.frames.get(frameKey);
+      [x, y, width, height],
+      [originX, originY],
+      isMirrored = this.facesLeft,
+    ] = this.getSprite(frameKey);
 
     const drawDirection = isMirrored ? -this.direction : this.direction;
     const drawOriginX = isMirrored ? width - originX : originX;

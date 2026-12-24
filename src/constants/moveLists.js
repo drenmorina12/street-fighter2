@@ -74,4 +74,18 @@ export const moveLists = {
       "JUMP HP > ↓ HK",
     ],
   },
+  [FighterId.BISON]: {
+    moves: [
+      ["PSYCHO CRUSHER", "HOLD ←, → P", SpecialMoveDirection.BACKWARD],
+      ["SCISSOR KICK", "HOLD ←, → K", SpecialMoveDirection.BACKWARD],
+      ["HEAD PRESS", "HOLD ↓, ↑ K", SpecialMoveDirection.DOWN],
+      ["SKULL DIVER", "HEAD PRESS > P"],
+      THROW,
+    ],
+    combos: [
+      "HOLD ↙ MK > SCISSOR KICK",
+      "HOLD ↙ HP > PSYCHO CRUSHER",
+      "JUMP HK > ↓ HK",
+    ],
+  },
 };

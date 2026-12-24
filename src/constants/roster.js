@@ -268,6 +268,34 @@ export const roster = [
       [0x603010, 0x603000],
     ],
   },
+  {
+    id: FighterId.BISON,
+    menuImage: "bison-menu",
+    tag: [97, 113, 61, 9],
+    face: [160, 113, 32, 32],
+    name: [0, 113, 95, 15],
+    portrait: [0, 0, 96, 96],
+    versusName: [194, 113, 95, 15],
+    versusPortrait: [355, 0, 128, 112],
+    winPortrait: [97, 0, 128, 112],
+    beatenPortraits: [[226, 0, 128, 112]],
+    winQuote: ["ANYONE WHO OPPOSES ME", "WILL BE DESTROYED!"],
+    secondCostume: [
+      [0x980000, 0x309850],
+      [0x600000, 0x007030],
+      [0xc84000, 0x60b870],
+      [0xd87030, 0x98b888],
+      [0xe87030, 0x98b888],
+    ],
+    keptAreas: {
+      "bison-menu": [
+        [30, 54, 36, 34],
+        [143, 54, 36, 34],
+        [268, 54, 37, 34],
+        [401, 54, 36, 34],
+      ],
+    },
+  },
 ];
 
 export const getRosterFighter = (fighterId) =>

@@ -123,6 +123,11 @@ const busyStates = [
   FighterState.VERTICAL_ROLL,
   FighterState.ROLL_BOUNCE,
   FighterState.ELECTRIC_THUNDER,
+  FighterState.PSYCHO_CRUSHER,
+  FighterState.SCISSOR_KICK,
+  FighterState.HEAD_STOMP,
+  FighterState.STOMP_BOUNCE,
+  FighterState.SKULL_DIVER,
   FighterState.SPECIAL_LAND,
   FighterState.THROW_FORWARD,
   FighterState.THROW_BACKWARD,
@@ -168,6 +173,7 @@ export class ComputerPlayer {
   hasRisingCombo = true; // Its rising attack is fast enough for combos
   walkInDistance = [50, 110]; // How close it walks up to someone
   fireballJumps = FIREBALL_JUMPS;
+  counterReach = PUNISH_REACH; // For hitting back after a block
 
   time = 0;
   controls = [];
@@ -557,6 +563,12 @@ export class ComputerPlayer {
     }
   }
 
+  // The normal attack for someone up to LONG_KICK_REACH away
+  *longKick() {
+    yield* this.attack(Control.MEDIUM_KICK, true);
+    yield* this.cancelIntoSpecial();
+  }
+
   // Hits back after blocking an attack
   *counter(guard) {
     const isHeavy =
@@ -583,9 +595,8 @@ export class ComputerPlayer {
     if (!isHeavy && distance <= JAB_REACH) {
       yield* this.attack(Control.LIGHT_PUNCH, true);
       yield* this.finishMove();
-    } else if (distance <= PUNISH_REACH) {
-      yield* this.attack(Control.MEDIUM_KICK, true);
-      yield* this.cancelIntoSpecial();
+    } else if (distance <= this.counterReach) {
+      yield* this.longKick();
     } else if (guard.length > 0) {
       yield* this.guard(300);
     }
@@ -649,8 +660,7 @@ export class ComputerPlayer {
       this.getDistance() <= LONG_KICK_REACH &&
       chance(this.settings.punish)
     ) {
-      yield* this.attack(Control.MEDIUM_KICK, true);
-      yield* this.cancelIntoSpecial();
+      yield* this.longKick();
     }
   }
 
@@ -675,8 +685,7 @@ export class ComputerPlayer {
       ...guard
     );
     if (this.getDistance() <= LONG_KICK_REACH) {
-      yield* this.attack(Control.MEDIUM_KICK, true);
-      yield* this.cancelIntoSpecial();
+      yield* this.longKick();
     }
   }
 
@@ -694,8 +703,7 @@ export class ComputerPlayer {
       this.getDistance() <= LONG_KICK_REACH &&
       chance(this.settings.punish)
     ) {
-      yield* this.attack(Control.MEDIUM_KICK, true);
-      yield* this.cancelIntoSpecial();
+      yield* this.longKick();
     } else {
       yield* this.holdWhile(() => !isOver(), 300, BACK, Control.DOWN);
     }
