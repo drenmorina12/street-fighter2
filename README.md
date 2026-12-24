@@ -24,6 +24,8 @@ This is a browser-based 2D fighting game inspired by Street Fighter II. The game
 - ✅ Special moves: **Hadouken**, **Shoryuken**, **Tatsumaki**, **Sonic Boom**, **Flash Kick**, **Spiral Arrow**, **Cannon Spike** and **Spin Knuckle**
 - ✅ Throws
 - ✅ Combos with a hit counter
+- ✅ Three stages with their own music: Ryu's, Ken's and Guile's
+- ✅ Signs and crates that break when someone is knocked down onto them
 - ✅ Camera system with sliding stage
 - ✅ Depth illusion with animated background
 - ✅ UI with animated health bars
@@ -44,8 +46,9 @@ npm run dev     # starts the game and opens it in your browser
 The page reloads when you save a file.
 
 - **In the menus:** move with the arrow keys or your own keys, confirm with Enter or any attack, go back with Esc.
-- **1 player:** pick your fighter, then the computer's, then how good it is. You play on the left.
-- **2 players:** both pick at the same time. Player 1 (left) confirms with Space or an attack, player 2 (right) with Enter or an attack.
+- **1 player:** pick your fighter, then the computer's, then how good it is, then the stage. You play on the left.
+- **2 players:** both pick at the same time. Player 1 (left) confirms with Space or an attack, player 2 (right) with Enter or an attack. Then either of you picks the stage.
+- **Stage:** change it with ← and →. It starts on the home stage of the fighter on the right.
 - **Esc** pauses a match. Going to another window does too.
 
 To make a version you can publish:
@@ -158,7 +161,7 @@ Change `difficultySettings` for one level, or `tactics` for all of them (`guileT
 Planned features:
 
 - Add more fighters
-- Add more stages, and a stage select
+- Add more stages
 - Effects and polish
 
 ---

@@ -84,10 +84,14 @@ Rounds, KOs, time over, draws, knockdowns, result screens and rematches. `src/en
 
 **Per stage (~2-3 days each):**
 
-1. Create stage class (similar to KenStage)
-2. Add background layers
-3. Add animated elements
-4. Add music
+1. Create a stage class in `src/entities/stage/`, `RyuStage.js` is the shortest example. It needs `music`, `update`, `drawBackground` and `drawForeground`
+2. Add the background layers. `getLayerX` in `shared/parallax.js` gives the position of a layer, its speed follows from its width: (width - 384) / 384
+3. Add the floor with `SkewedFloor`. What stands on it scrolls with `getFloorSpeed`
+4. Add animated elements with `BackgroundAnimation`, and objects that break with `Breakable`
+5. Add the image and the music to `index.html`
+6. Unlock it: a `StageId` and an entry in `stages` in `src/constants/stage.js`, the class in `src/entities/stage/index.js`, and the `stageId` of its owner in the roster
+
+Every round gets a new stage, so nothing is broken at the start. The background of a sheet has to be transparent.
 
 ---
 
@@ -229,6 +233,6 @@ src/
 
 ## 🎯 Current Status
 
-**Done:** M1 (Solid base), M2 (Full ground game), M3 (Complete match), M4 (Full movesets), M5 (Single player), M6 (Real game), Guile, Cammy  
-**Next:** More characters and stages  
+**Done:** M1 (Solid base), M2 (Full ground game), M3 (Complete match), M4 (Full movesets), M5 (Single player), M6 (Real game), Guile, Cammy, stage select, Ryu's and Guile's stage  
+**Next:** More characters  
 **See:** `PROJECT_ROADMAP.md`

@@ -1,7 +1,7 @@
 # Street Fighter 2 Clone - Project Roadmap
 
 **Last Updated:** December 24, 2026  
-**Status:** M1 to M6 done, Guile and Cammy added, more characters and stages next
+**Status:** M1 to M6 done, Guile, Cammy and two more stages added, more characters next
 
 ---
 
@@ -194,7 +194,7 @@ How to do each move is in the README.
 - [x] Same fighter on both sides, the right one in a second costume
 - [x] Versus screen before the match, any attack skips it
 
-Stage selection comes with the second stage, see below.
+The stage select came later, see below.
 
 ### **Pause Menu**
 
@@ -249,11 +249,11 @@ The portraits, names and win quotes of the original eight are ready for all menu
 
 ### **New Stages**
 
-The announcer's country names (`announcer-japan.wav` etc.) and sounds for breaking objects (`break-*.wav`) are already in `sounds/`.
+The announcer's country names (`announcer-china.wav` etc.) and more sounds for breaking objects (`break-*.wav`) are already in `sounds/`.
 
-- [ ] Stage selection in the character select
-- [ ] Ryu's stage (Japan)
-- [ ] Guile's stage (USA)
+- [x] Stage selection after the character select, with a moving preview. It starts on the home stage of the fighter on the right
+- [x] Ryu's stage (Japan), with two signs that break
+- [x] Guile's stage (USA), with a crate that breaks
 - [ ] Blanka's stage (Brazil)
 - [ ] Chun-Li's stage (China)
 
