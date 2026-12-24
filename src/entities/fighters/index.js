@@ -3,14 +3,16 @@ import { Cammy } from "./Cammy.js";
 import { Guile } from "./Guile.js";
 import { Ken } from "./Ken.js";
 import { Ryu } from "./Ryu.js";
+import { Sagat } from "./Sagat.js";
 
-export { Cammy, Guile, Ken, Ryu };
+export { Cammy, Guile, Ken, Ryu, Sagat };
 
 const fighterClasses = {
   [FighterId.RYU]: Ryu,
   [FighterId.KEN]: Ken,
   [FighterId.GUILE]: Guile,
   [FighterId.CAMMY]: Cammy,
+  [FighterId.SAGAT]: Sagat,
 };
 
 export const isFighterAvailable = (id) => id in fighterClasses;

@@ -51,7 +51,7 @@ const MAP_COLOR = "#000066";
 const CURSOR_LABEL_HEIGHT = 4; // How far it's above the face
 
 const PREVIEW_X = 34; // From the edge of the screen
-const PREVIEW_FLOOR = 111; // Low enough to raise a fist
+const PREVIEW_FLOOR = 111; // Lower for someone who doesn't fit above it
 
 const DIFFICULTY_PANEL = [122, 36, 140, 82];
 
@@ -62,6 +62,19 @@ const START_DELAY = 1100; // Long enough to hear the country (ms)
 const BLINK_DURATION = 150;
 
 const difficulties = Object.values(Difficulty);
+
+// Tall fighters stand lower, with their feet behind the portrait
+function getPreviewFloor({ animations, frames }) {
+  const heights = [
+    ...animations[FighterState.IDLE],
+    ...animations[FighterState.VICTORY],
+  ].map(([frameKey]) => {
+    const [[, [, originY]]] = frames.get(frameKey);
+    return originY;
+  });
+
+  return Math.max(PREVIEW_FLOOR, ...heights);
+}
 
 // In faces, how far the last row is moved to be in the middle
 function getRow(row) {
@@ -181,7 +194,7 @@ export class CharacterSelectScene {
     const preview = new FighterPreview(
       fighter,
       edge + PREVIEW_X * direction,
-      PREVIEW_FLOOR,
+      getPreviewFloor(fighter),
       direction
     );
     side.preview = preview;

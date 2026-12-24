@@ -46,4 +46,18 @@ export const moveLists = {
     ],
     combos: ["↓ MK > SPIRAL ARROW", "↓ HP > SPIRAL ARROW", "JUMP HK > ↓ MK"],
   },
+  [FighterId.SAGAT]: {
+    moves: [
+      ["TIGER SHOT", "↓↘→ P"],
+      ["LOW TIGER SHOT", "↓↘→ K"],
+      ["TIGER UPPERCUT", "→↓↘ P"],
+      ["TIGER KNEE", "→↓↘ K"],
+      THROW,
+    ],
+    combos: [
+      "↓ MP > LOW TIGER SHOT",
+      "↓ HP > LOW TIGER SHOT",
+      "JUMP HK > ↓ MP",
+    ],
+  },
 };

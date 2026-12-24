@@ -17,6 +17,7 @@ export const FighterId = {
   RYU: "Ryu",
   GUILE: "Guile",
   CAMMY: "Cammy",
+  SAGAT: "Sagat",
 };
 
 export const FighterAttackType = {
@@ -82,7 +83,7 @@ export const FighterAttackBaseData = {
 // Blocking
 export const BLOCK_DAMAGE_MULTIPLIER = 0.25;
 export const BLOCK_SCORE_MULTIPLIER = 0.5;
-export const BLOCK_ATTACK_DISTANCE = 130; // Just past the longest attack
+export const BLOCK_ATTACK_DISTANCE = 145; // Just past the longest attack
 export const BLOCK_FIREBALL_DISTANCE = 120;
 
 // These files are twice as loud as the other effects
@@ -168,6 +169,9 @@ export const FighterState = {
   SPIRAL_ARROW: "spiralArrow",
   CANNON_SPIKE: "cannonSpike",
   SPIN_KNUCKLE: "spinKnuckle",
+  LOW_TIGER_SHOT: "lowTigerShot",
+  TIGER_UPPERCUT: "tigerUppercut",
+  TIGER_KNEE: "tigerKnee",
   SPECIAL_LAND: "specialLand",
   THROW_FORWARD: "throwForward",
   THROW_BACKWARD: "throwBackward",
@@ -183,6 +187,7 @@ export const THROW_VELOCITY = {
 
 // The other voice files are louder than the Hadouken one
 export const LOUD_VOICE_VOLUME = 0.07;
+export const TIGER_VOICE_VOLUME = 0.045; // Louder still
 
 // Special moves: how far they go depends on the button
 export const SHORYUKEN_VELOCITY = {
@@ -237,6 +242,18 @@ export const SPIN_KNUCKLE_SPINS = {
   [Control.LIGHT_PUNCH]: 2,
   [Control.MEDIUM_PUNCH]: 3,
   [Control.HEAVY_PUNCH]: 4,
+};
+
+export const TIGER_UPPERCUT_VELOCITY = {
+  [Control.LIGHT_PUNCH]: { x: 60, y: -280 },
+  [Control.MEDIUM_PUNCH]: { x: 85, y: -350 },
+  [Control.HEAVY_PUNCH]: { x: 110, y: -410 },
+};
+
+export const TIGER_KNEE_VELOCITY = {
+  [Control.LIGHT_KICK]: { x: 170, y: -210 },
+  [Control.MEDIUM_KICK]: { x: 210, y: -240 },
+  [Control.HEAVY_KICK]: { x: 250, y: -270 },
 };
 
 export const FrameDelay = {
@@ -406,6 +423,7 @@ export const throwableStates = [
   FighterState.BLOCK_STAND,
   FighterState.BLOCK_CROUCH,
   FighterState.SPECIAL_1,
+  FighterState.LOW_TIGER_SHOT,
   FighterState.SPIRAL_ARROW,
   FighterState.SPIN_KNUCKLE,
   FighterState.SPECIAL_LAND,
@@ -477,6 +495,9 @@ export const hurtStateValidFrom = [
   FighterState.SPIRAL_ARROW,
   FighterState.CANNON_SPIKE,
   FighterState.SPIN_KNUCKLE,
+  FighterState.LOW_TIGER_SHOT,
+  FighterState.TIGER_UPPERCUT,
+  FighterState.TIGER_KNEE,
   FighterState.SPECIAL_LAND,
   ...standingAttackStates,
   ...crouchAttackStates,

@@ -86,7 +86,7 @@ const jumpAttackInputs = [
   [control.isHeavyKick, FighterState.JUMP_HEAVY_KICK],
 ];
 
-// The frame of the SPECIAL_1 animation that lets go of the fireball
+// The frame of the animation that lets go of the fireball
 const FIREBALL_FRAME = 3;
 
 const pushableStates = [
@@ -183,6 +183,7 @@ export class Fighter {
         FighterState.THROW_FORWARD,
         FighterState.THROW_BACKWARD,
         FighterState.SPECIAL_1,
+        FighterState.LOW_TIGER_SHOT,
         FighterState.SPIRAL_ARROW,
         FighterState.SPIN_KNUCKLE,
         FighterState.SPECIAL_LAND,
@@ -495,6 +496,8 @@ export class Fighter {
         FighterState.AIR_TATSUMAKI,
         FighterState.FLASH_KICK,
         FighterState.CANNON_SPIKE,
+        FighterState.TIGER_UPPERCUT,
+        FighterState.TIGER_KNEE,
       ],
     },
     [FighterState.KNOCKDOWN]: {

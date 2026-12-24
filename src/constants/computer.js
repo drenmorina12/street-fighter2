@@ -125,6 +125,20 @@ export const cammyTactics = [
   { action: "retreat", weight: 1, range: [0, 140], isPassive: true },
 ];
 
+// Sagat keeps everyone away with Tiger Shots and his long arms and legs
+export const sagatTactics = [
+  { action: "walkIn", weight: 3, range: [100, Infinity], isAnswerToFireballs: true },
+  { action: "fireball", weight: 3, range: [130, Infinity], kind: TacticKind.SPECIAL },
+  { action: "tigerKnee", weight: 1, range: [95, 135], kind: TacticKind.SPECIAL },
+  { action: "jumpIn", weight: 1, range: [130, 200] },
+  { action: "poke", weight: 4, range: [0, 125] },
+  { action: "sweep", weight: 1.5, range: [0, 115] },
+  { action: "combo", weight: 2, range: [0, 100], kind: TacticKind.COMBO },
+  { action: "throwOpponent", weight: 1.5, range: [0, 80], kind: TacticKind.THROW },
+  { action: "guard", weight: 2, range: [0, 160], kind: TacticKind.GUARD, isPassive: true },
+  { action: "retreat", weight: 1.5, range: [0, 130], isPassive: true },
+];
+
 // How far ahead or behind on health it has to be to play safer or bolder
 export const HEALTH_LEAD = 40;
 export const PASSIVE_WEIGHT = { ahead: 1.5, behind: 0.5 };
@@ -173,6 +187,18 @@ export const cammyPokes = [
   { button: Control.HEAVY_PUNCH, isLow: false, reach: 108 },
 ];
 
+export const sagatPokes = [
+  { button: Control.LIGHT_PUNCH, isLow: false, reach: 74 },
+  { button: Control.MEDIUM_PUNCH, isLow: false, reach: 86 },
+  { button: Control.LIGHT_PUNCH, isLow: true, reach: 104 },
+  { button: Control.HEAVY_PUNCH, isLow: false, reach: 110 },
+  { button: Control.HEAVY_KICK, isLow: false, reach: 110 },
+  { button: Control.MEDIUM_KICK, isLow: true, reach: 114 },
+  { button: Control.MEDIUM_PUNCH, isLow: true, reach: 116 },
+  { button: Control.LIGHT_KICK, isLow: false, reach: 122 },
+  { button: Control.MEDIUM_KICK, isLow: false, reach: 128 },
+];
+
 // Up to where the Spiral Arrow hits, from light to heavy
 export const SPIRAL_ARROW_REACH = [170, 230, Infinity];
 // From here it still arrives in time to hit back after a miss
@@ -210,6 +236,12 @@ export const FIREBALL_CONTACT_DISTANCE = 35;
 // Cammy can spin through a fireball instead, starting when it is this close (ms)
 export const SPIN_THROUGH_TIME = 170;
 export const SPIN_THROUGH_CHANCE = 0.6;
+
+// Sagat answers some fireballs with one of his own. It has to be far enough away
+// for that (ms), and high ones need a high Tiger Shot
+export const TIGER_SHOT_ANSWER_TIME = 450;
+export const TIGER_SHOT_ANSWER_CHANCE = 0.5;
+export const HIGH_FIREBALL_HEIGHT = 65;
 export const MAX_FIREBALL_JUMP_CHANCE = 0.85;
 export const FIREBALL_ANSWER_RANGE = [130, 250];
 

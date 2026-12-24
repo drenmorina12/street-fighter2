@@ -223,6 +223,27 @@ export const roster = [
       [0x804000, 0xa04010],
     ],
   },
+  {
+    id: FighterId.SAGAT,
+    menuImage: "sagat-menu",
+    tag: [80, 113, 47, 9],
+    face: [130, 113, 32, 32],
+    name: [0, 113, 78, 15],
+    portrait: [0, 0, 96, 96],
+    versusName: [164, 113, 78, 15],
+    versusPortrait: [355, 0, 128, 112],
+    winPortrait: [97, 0, 128, 112],
+    beatenPortraits: [[226, 0, 128, 112]],
+    winQuote: ["YOU ARE NOT A WARRIOR,", "YOU'RE A BEGINNER!"],
+    secondCostume: [
+      [0xe8d8a8, 0xf8c8a8],
+      [0xd8b870, 0xd89870],
+      [0xb89860, 0xb87050],
+      [0x987050, 0x985040],
+      [0x885030, 0x704000],
+      [0x603010, 0x603000],
+    ],
+  },
 ];
 
 export const getRosterFighter = (fighterId) =>

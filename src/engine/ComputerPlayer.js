@@ -98,6 +98,8 @@ const helplessStates = [
   FighterState.THROWN,
 ];
 
+const fireballStates = [FighterState.SPECIAL_1, FighterState.LOW_TIGER_SHOT];
+
 const busyStates = [
   ...helplessStates,
   ...standingAttackStates,
@@ -105,13 +107,15 @@ const busyStates = [
   ...airStates,
   FighterState.JUMP_START,
   FighterState.JUMP_LAND,
-  FighterState.SPECIAL_1,
+  ...fireballStates,
   FighterState.SHORYUKEN,
   FighterState.TATSUMAKI,
   FighterState.FLASH_KICK,
   FighterState.SPIRAL_ARROW,
   FighterState.CANNON_SPIKE,
   FighterState.SPIN_KNUCKLE,
+  FighterState.TIGER_UPPERCUT,
+  FighterState.TIGER_KNEE,
   FighterState.SPECIAL_LAND,
   FighterState.THROW_FORWARD,
   FighterState.THROW_BACKWARD,
@@ -122,6 +126,7 @@ const lastingSpecialStates = [
   FighterState.TATSUMAKI,
   FighterState.FLASH_KICK,
   FighterState.CANNON_SPIKE,
+  FighterState.TIGER_UPPERCUT,
 ];
 
 export const chance = (probability) => Math.random() < probability;
@@ -223,7 +228,7 @@ export class ComputerPlayer {
     const isNewMove =
       last?.state !== currentState || animationFrame < last.animationFrame;
 
-    if (isNewMove && currentState === FighterState.SPECIAL_1) {
+    if (isNewMove && fireballStates.includes(currentState)) {
       this.castTime = this.time;
     }
 

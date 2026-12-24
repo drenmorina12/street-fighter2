@@ -5,16 +5,20 @@ export const FireballState = {
   COLLIDED: "collided",
 };
 
-export const FireballCollidedState = {
-  NONE: "none",
-  OPPONENT: "opponent",
-  FIREBALL: "fireball",
-};
-
 export const hadoukenVelocity = {
   [Control.LIGHT_PUNCH]: 150,
   [Control.MEDIUM_PUNCH]: 220,
   [Control.HEAVY_PUNCH]: 300,
+};
+
+// The high one is done with a punch, the low one with a kick
+export const tigerShotVelocity = {
+  [Control.LIGHT_PUNCH]: 160,
+  [Control.MEDIUM_PUNCH]: 230,
+  [Control.HEAVY_PUNCH]: 310,
+  [Control.LIGHT_KICK]: 160,
+  [Control.MEDIUM_KICK]: 230,
+  [Control.HEAVY_KICK]: 310,
 };
 
 export const sonicBoomVelocity = {

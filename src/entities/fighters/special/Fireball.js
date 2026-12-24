@@ -8,7 +8,6 @@ import {
 import {
   hadoukenVelocity,
   FireballState,
-  FireballCollidedState,
 } from "../../../constants/fireball.js";
 import { ENABLE_DEBUG, FRAME_TIME } from "../../../constants/game.js";
 import {
@@ -44,6 +43,7 @@ const animations = {
 
 // - spawnOffset: where it appears, seen from the fighter
 // - velocity: depends on the button
+// - facesLeft: on the sheet
 const hadouken = {
   imageName: "ken",
   frames,
@@ -64,6 +64,7 @@ export class Fireball {
     this.frames = type.frames;
     this.animations = type.animations;
     this.spawnOffset = type.spawnOffset;
+    this.facesLeft = type.facesLeft ?? false;
 
     this.fighter = fighter;
     this.entityList = entityList;
@@ -80,9 +81,19 @@ export class Fireball {
   getFrameDelay = () => this.animations[this.state][this.animationFrame][1];
   getHitBox = () => this.frames.get(this.getFrameKey())[1];
 
+  getActualHitBox() {
+    const [x, y, width, height] = this.getHitBox();
+    return getActualBoxDimensions(this.position, this.direction, {
+      x,
+      y,
+      width,
+      height,
+    });
+  }
+
   hasCollidedWithOpponent(hitBox) {
     if (!this.fighter.opponent.canBeHitByFireball()) {
-      return;
+      return false;
     }
 
     for (const [, hurtBox] of Object.entries(
@@ -96,53 +107,21 @@ export class Fireball {
       );
 
       if (boxOverlap(hitBox, actualOpponentHurtBox)) {
-        return FireballCollidedState.OPPONENT;
+        return true;
       }
     }
+
+    return false;
   }
 
-  hasCollidedWithOtherFireball(hitBox) {
-    const otherFireballs = this.entityList.entities.filter(
-      (fireball) => fireball instanceof Fireball && fireball !== this
+  getTouchedFireball = (hitBox) =>
+    this.entityList.entities.find(
+      (entity) =>
+        entity instanceof Fireball &&
+        entity !== this &&
+        entity.state === FireballState.ACTIVE &&
+        boxOverlap(hitBox, entity.getActualHitBox())
     );
-
-    if (otherFireballs.length === 0) {
-      return;
-    }
-
-    for (const fireball of otherFireballs) {
-      const [x, y, width, height] = fireball.getHitBox();
-      const otherActualHitBox = getActualBoxDimensions(
-        fireball.position,
-        fireball.direction,
-        {
-          x,
-          y,
-          width,
-          height,
-        }
-      );
-
-      if (boxOverlap(hitBox, otherActualHitBox)) {
-        return FireballCollidedState.FIREBALL;
-      }
-    }
-  }
-
-  hasCollided() {
-    const [x, y, width, height] = this.getHitBox();
-    const actualHitBox = getActualBoxDimensions(this.position, this.direction, {
-      x,
-      y,
-      width,
-      height,
-    });
-
-    return (
-      this.hasCollidedWithOpponent(actualHitBox) ??
-      this.hasCollidedWithOtherFireball(actualHitBox)
-    );
-  }
 
   // The fireball appears at arm's length, so an opponent standing closer than
   // that is already behind it. Move it back to them and return true if so
@@ -174,6 +153,12 @@ export class Fireball {
     return true;
   }
 
+  collide(time) {
+    this.state = FireballState.COLLIDED;
+    this.animationFrame = 0;
+    this.animationTimer = time.previous + this.getFrameDelay() * FRAME_TIME;
+  }
+
   updateMovement(time, camera) {
     if (this.state !== FireballState.ACTIVE) {
       return;
@@ -188,21 +173,22 @@ export class Fireball {
       this.entityList.remove(this);
     }
 
-    const hasCollided = this.hasHitAtLaunch()
-      ? FireballCollidedState.OPPONENT
-      : this.hasCollided();
-    if (!hasCollided) {
+    const hitBox = this.getActualHitBox();
+    const hasHitOpponent =
+      this.hasHitAtLaunch() || this.hasCollidedWithOpponent(hitBox);
+
+    // Two fireballs that meet are both gone
+    if (!hasHitOpponent) {
+      const otherFireball = this.getTouchedFireball(hitBox);
+
+      if (otherFireball) {
+        this.collide(time);
+        otherFireball.collide(time);
+      }
       return;
     }
 
-    this.state = FireballState.COLLIDED;
-    this.animationFrame = 0;
-    this.animationTimer = time.previous + this.getFrameDelay() * FRAME_TIME;
-
-    if (hasCollided !== FireballCollidedState.OPPONENT) {
-      return;
-    }
-
+    this.collide(time);
     this.fighter.opponent.handleAttackHit(
       time,
       FighterAttackStrength.HEAVY,
@@ -237,16 +223,18 @@ export class Fireball {
   draw(ctx, camera) {
     const [[[x, y, width, height], [originX, originY]], collisionDimensions] =
       this.frames.get(this.getFrameKey());
+    const left =
+      Math.floor((this.position.x - camera.position.x) * this.direction) -
+      originX;
 
-    ctx.scale(this.direction, 1);
+    ctx.scale(this.facesLeft ? -this.direction : this.direction, 1);
     ctx.drawImage(
       this.image,
       x,
       y,
       width,
       height,
-      Math.floor((this.position.x - camera.position.x) * this.direction) -
-        originX,
+      this.facesLeft ? -left - width : left,
       Math.floor(this.position.y - camera.position.y) - originY,
       width,
       height
