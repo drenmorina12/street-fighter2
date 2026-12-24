@@ -6,3 +6,16 @@ export const STAGE_MID_POINT = STAGE_WIDTH / 2;
 export const STAGE_PADDING = 256;
 
 export const SCROLL_BOUNDRY = 100;
+
+export const StageId = {
+  RYU: "ryu",
+  KEN: "ken",
+  GUILE: "guile",
+};
+
+// In the order of the stage select. The announcer says the country
+export const stages = [
+  { id: StageId.RYU, name: "RYU", country: "japan" },
+  { id: StageId.KEN, name: "KEN", country: "usa" },
+  { id: StageId.GUILE, name: "GUILE", country: "usa" },
+];

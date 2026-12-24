@@ -1,4 +1,5 @@
 import { FighterId } from "./fighter.js";
+import { StageId } from "./stage.js";
 
 export const ROSTER_COLUMNS = 4;
 
@@ -11,6 +12,7 @@ export const ROSTER_COLUMNS = 4;
 // - winPortrait, beatenPortraits: in portraits-world-warrior.png
 // - menuImage: the name of an image that has all of the above instead, for
 //   someone who isn't in those
+// - stageId: their own stage, for the ones that have one
 // - secondCostume: the colors of all portraits when the opponent is the same
 //   fighter, they match the second costume of the sprites
 // - keptAreas: faces in each image where the colors stay the same, for eyes,
@@ -19,6 +21,7 @@ export const ROSTER_COLUMNS = 4;
 export const roster = [
   {
     id: FighterId.RYU,
+    stageId: StageId.RYU,
     tag: [16, 56, 28, 9],
     face: [158, 573, 32, 32],
     name: [40, 254, 47, 15],
@@ -89,6 +92,7 @@ export const roster = [
   },
   {
     id: FighterId.GUILE,
+    stageId: StageId.GUILE,
     tag: [88, 72, 42, 9],
     face: [254, 573, 32, 32],
     name: [343, 254, 74, 15],
@@ -113,6 +117,7 @@ export const roster = [
   },
   {
     id: FighterId.KEN,
+    stageId: StageId.KEN,
     tag: [128, 56, 30, 9],
     face: [158, 605, 32, 32],
     name: [38, 380, 50, 15],

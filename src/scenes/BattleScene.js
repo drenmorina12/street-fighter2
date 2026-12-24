@@ -1,6 +1,6 @@
 import { Camera } from "../engine/Camera.js";
 import { getFighterClass } from "../entities/fighters/index.js";
-import { KenStage } from "../entities/stage/KenStage.js";
+import { createStage } from "../entities/stage/index.js";
 import { StatusBar } from "../entities/overlays/StatusBar.js";
 import { Announcer } from "../entities/overlays/Announcer.js";
 import { ComboCounter } from "../entities/overlays/ComboCounter.js";
@@ -35,9 +35,16 @@ import {
   setComputerPlayers,
 } from "../engine/InputHandler.js";
 import { isMenuPressed } from "../engine/MenuInput.js";
-import { pauseMusic, resumeMusic, stopMusic } from "../engine/soundHandler.js";
+import {
+  pauseMusic,
+  playMusic,
+  resumeMusic,
+  stopMusic,
+} from "../engine/soundHandler.js";
 import { MenuAction } from "../constants/menu.js";
 import { getSecondCostume } from "../utils/recolor.js";
+
+const MUSIC_VOLUME = 0.03;
 
 export class BattleScene {
   fighters = [];
@@ -61,10 +68,10 @@ export class BattleScene {
     gameState.difficulty = difficulty;
     setComputerPlayers(difficulty ? [COMPUTER_ID] : []);
 
-    this.stage = new KenStage();
     this.match = new Match(this);
 
     this.startRound();
+    playMusic(this.stage.music, MUSIC_VOLUME);
   }
 
   getFighterEntity(fighterState, index) {
@@ -152,6 +159,7 @@ export class BattleScene {
     this.menu = undefined;
     this.hurtTimer = undefined;
     this.fighterDrawOrder = [0, 1];
+    this.stage = createStage(gameState.stageId); // With nothing broken
     this.entities = new EntityList();
     this.fighters = this.getFighterEntities();
 
@@ -256,7 +264,7 @@ export class BattleScene {
     this.updateFighters(time, ctx);
     this.updateShadows(time, ctx);
     this.moveList.update(time);
-    this.stage.update(time);
+    this.stage.update(time, this);
     this.entities.update(time, ctx, this.camera);
     this.camera.update(time, ctx);
     this.match.update(time);

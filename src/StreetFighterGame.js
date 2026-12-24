@@ -88,23 +88,24 @@ export class StreetFighterGame {
     );
   }
 
-  openVersus = ({ fighterIds, difficulty }) => {
+  openVersus = ({ fighterIds, stageId, difficulty }) => {
     this.setScene(
       new VersusScene({
         fighterIds,
-        onDone: () => this.startBattle({ fighterIds, difficulty }),
+        onDone: () => this.startBattle({ fighterIds, stageId, difficulty }),
       })
     );
   };
 
-  startBattle = ({ fighterIds, difficulty }) => {
+  startBattle = ({ fighterIds, stageId, difficulty }) => {
     this.difficulty = difficulty ?? this.difficulty;
 
     this.scene.stop?.(); // Before the new one starts its music
     this.scene = undefined;
-    resetMatchState(fighterIds);
+    resetMatchState(fighterIds, stageId);
 
-    const onRestart = () => this.startBattle({ fighterIds, difficulty });
+    const onRestart = () =>
+      this.startBattle({ fighterIds, stageId, difficulty });
     const onSelect = () => this.openCharacterSelect(difficulty !== undefined);
     const onQuit = this.openMainMenu;
 

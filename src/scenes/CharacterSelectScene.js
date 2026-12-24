@@ -1,18 +1,22 @@
 import { COMPUTER_ID, Difficulty } from "../constants/computer.js";
 import { FighterState } from "../constants/fighter.js";
 import { SCREEN_WIDTH } from "../constants/game.js";
+import { ANNOUNCER_VOLUME } from "../constants/match.js";
 import {
   HIGHLIGHT_COLOR,
   MenuAction,
   SHADE_COLOR,
 } from "../constants/menu.js";
 import { ROSTER_COLUMNS, roster } from "../constants/roster.js";
+import { stages } from "../constants/stage.js";
 import { isMenuPressed } from "../engine/MenuInput.js";
+import { playSound } from "../engine/soundHandler.js";
 import {
   getFighterClass,
   isFighterAvailable,
 } from "../entities/fighters/index.js";
 import { FighterPreview } from "../entities/overlays/FighterPreview.js";
+import { StagePreview } from "../entities/overlays/StagePreview.js";
 import { LEFT_FIGHTER, RIGHT_FIGHTER } from "../entities/overlays/StatusBar.js";
 import { drawFrame } from "../utils/context.js";
 import { drawCenteredText, getTextWidth } from "../utils/font.js";
@@ -51,7 +55,10 @@ const PREVIEW_FLOOR = 111; // Low enough to raise a fist
 
 const DIFFICULTY_PANEL = [122, 36, 140, 82];
 
-const START_DELAY = 1100; // Long enough to see the victory pose (ms)
+const STAGE_PANEL = [121, 23, 142, 98];
+const STAGE_PREVIEW_SIZE = [132, 77]; // The size of the screen divided by 2.91
+
+const START_DELAY = 1100; // Long enough to hear the country (ms)
 const BLINK_DURATION = 150;
 
 const difficulties = Object.values(Difficulty);
@@ -87,14 +94,17 @@ const Step = {
   FIGHTER: "fighter",
   OPPONENT: "opponent",
   DIFFICULTY: "difficulty",
+  STAGE: "stage",
   DONE: "done",
 };
 
 // Two players pick a fighter each. Someone alone picks their own fighter, then
-// the computer's, then how good it is
+// the computer's, then how good it is. The stage always comes last
 export class CharacterSelectScene {
   image = document.querySelector('img[alt="misc"]');
   sheet = document.querySelector('img[alt="character-select"]');
+  stageIndex = 0;
+  stagePreview = undefined;
   doneTime = undefined;
 
   constructor({ isOnePlayer, fighterIds, difficulty, onStart, onBack }) {
@@ -104,8 +114,14 @@ export class CharacterSelectScene {
     this.onBack = onBack;
 
     this.steps = isOnePlayer
-      ? [Step.FIGHTER, Step.OPPONENT, Step.DIFFICULTY, Step.DONE]
-      : [Step.FIGHTERS, Step.DONE];
+      ? [
+          Step.FIGHTER,
+          Step.OPPONENT,
+          Step.DIFFICULTY,
+          Step.STAGE,
+          Step.DONE,
+        ]
+      : [Step.FIGHTERS, Step.STAGE, Step.DONE];
     this.step = this.steps[0];
 
     this.sides = fighterIds.map((fighterId, id) => {
@@ -196,6 +212,10 @@ export class CharacterSelectScene {
 
   setStep(change) {
     this.step = this.steps[this.steps.indexOf(this.step) + change];
+
+    if (this.step === Step.STAGE) {
+      this.selectHomeStage();
+    }
   }
 
   moveCursor(side, time) {
@@ -264,6 +284,46 @@ export class CharacterSelectScene {
     }
   }
 
+  selectStage(index) {
+    this.stageIndex = index;
+    this.stagePreview = new StagePreview(stages[index].id);
+  }
+
+  // The fight is where the opponent lives, unless someone picks another stage
+  selectHomeStage() {
+    const homeStageId = [RIGHT_FIGHTER, LEFT_FIGHTER]
+      .map((id) => roster[this.sides[id].selected].stageId)
+      .find((stageId) => stageId);
+
+    this.selectStage(
+      Math.max(
+        stages.findIndex(({ id }) => id === homeStageId),
+        0
+      )
+    );
+  }
+
+  updateStage(time) {
+    const isPressed = (action) => Number(isMenuPressed(action, { time }));
+    const move = isPressed(MenuAction.RIGHT) - isPressed(MenuAction.LEFT);
+
+    if (move !== 0) {
+      this.selectStage(
+        (this.stageIndex + move + stages.length) % stages.length
+      );
+      playMenuSound.move();
+    } else if (isMenuPressed(MenuAction.CONFIRM)) {
+      const { country } = stages[this.stageIndex];
+
+      this.setStep(1);
+      playMenuSound.confirm();
+      playSound(
+        document.querySelector(`audio#sound-announcer-${country}`),
+        ANNOUNCER_VOLUME
+      );
+    }
+  }
+
   // Undoes the last choice. Without one, it goes back to the main menu
   goBack() {
     playMenuSound.back();
@@ -293,11 +353,13 @@ export class CharacterSelectScene {
     for (const side of undoneSides) {
       this.setReady(side, false);
     }
+    this.step = Step.FIGHTERS;
   }
 
   start() {
     this.onStart({
       fighterIds: this.sides.map(({ selected }) => roster[selected].id),
+      stageId: stages[this.stageIndex].id,
       difficulty: this.isOnePlayer ? this.difficulty : undefined,
     });
   }
@@ -320,6 +382,10 @@ export class CharacterSelectScene {
       this.updateDifficulty(time);
       return;
     }
+    if (this.step === Step.STAGE) {
+      this.updateStage(time);
+      return;
+    }
 
     for (const side of this.getActiveSides()) {
       this.moveCursor(side, time);
@@ -338,6 +404,7 @@ export class CharacterSelectScene {
       this.updateCostume(side);
       side.preview?.update(time);
     }
+    this.stagePreview?.update(time);
   }
 
   drawText(ctx, text, centerX, y, scale) {
@@ -428,13 +495,17 @@ export class CharacterSelectScene {
     return isReady ? "READY!" : undefined;
   }
 
-  drawDifficulties(ctx) {
-    const [x, y, width, height] = DIFFICULTY_PANEL;
-
+  drawPanel(ctx, [x, y, width, height]) {
     ctx.fillStyle = FRAME_COLOR;
     ctx.fillRect(x, y, width, height);
     ctx.fillStyle = "#000";
     ctx.fillRect(x + 1, y + 1, width - 2, height - 2);
+  }
+
+  drawDifficulties(ctx) {
+    const [, y] = DIFFICULTY_PANEL;
+
+    this.drawPanel(ctx, DIFFICULTY_PANEL);
     this.drawText(ctx, "DIFFICULTY", CENTER_X, y + 8);
 
     for (const [index, difficulty] of difficulties.entries()) {
@@ -448,6 +519,27 @@ export class CharacterSelectScene {
       }
       this.drawText(ctx, text, CENTER_X, textY);
     }
+  }
+
+  drawStage(ctx) {
+    const [, y] = STAGE_PANEL;
+    const [previewWidth, previewHeight] = STAGE_PREVIEW_SIZE;
+    const { name } = stages[this.stageIndex];
+
+    this.drawPanel(ctx, STAGE_PANEL);
+    this.stagePreview.draw(
+      ctx,
+      CENTER_X - previewWidth / 2,
+      y + 5,
+      previewWidth,
+      previewHeight
+    );
+    this.drawText(
+      ctx,
+      this.step === Step.STAGE ? `< ${name} >` : name,
+      CENTER_X,
+      y + 85
+    );
   }
 
   draw(ctx) {
@@ -470,8 +562,10 @@ export class CharacterSelectScene {
       this.drawCursor(ctx, side);
     }
 
-    if (this.isOnePlayer && this.sides[COMPUTER_ID].isReady) {
+    if (this.step === Step.DIFFICULTY) {
       this.drawDifficulties(ctx);
+    } else if (this.step === Step.STAGE || this.step === Step.DONE) {
+      this.drawStage(ctx);
     }
   }
 }
