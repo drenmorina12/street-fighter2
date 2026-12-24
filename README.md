@@ -18,6 +18,7 @@ This is a browser-based 2D fighting game inspired by Street Fighter II. The game
 - ✅ Main menu, character select, versus and win screens with the original art
 - ✅ The original intro, any key skips it (turn it off under **Settings > Intro**)
 - ✅ Pause menu and settings
+- ✅ Move list on the screen while you fight (**Settings > Move list**)
 - ✅ Same fighter on both sides, with a second costume colour
 - ✅ Best of three matches with KOs, a timer, victory poses and rematches
 - ✅ Special moves: **Hadouken**, **Shoryuken**, **Tatsumaki**, **Sonic Boom**, **Flash Kick**, **Spiral Arrow**, **Cannon Spike** and **Spin Knuckle**
@@ -72,6 +73,13 @@ The keys go by their position on a US keyboard. The first controller is player 1
 ## 🥋 Moves
 
 Written for a fighter facing right. Facing left, swap ← and →.
+
+To see the special moves and some combos while you play, turn on **Settings > Move list**, from the main menu or the pause menu. It shows them on your side of the screen, with your own keys, or the buttons if your controller is connected. The arrows turn around together with your fighter. Against the computer, only your own list shows up.
+
+Everything before a `>` in the list has to hit first:
+
+- **A special after it:** do it as soon as the attack hits.
+- **After a jump attack:** hit late in the jump, then press the next attack once you have landed.
 
 ### Everyone
 

@@ -1,6 +1,6 @@
 # Street Fighter 2 Clone - Project Roadmap
 
-**Last Updated:** December 23, 2026  
+**Last Updated:** December 24, 2026  
 **Status:** M1 to M6 done, Guile and Cammy added, more characters and stages next
 
 ---
@@ -215,6 +215,7 @@ Stage selection comes with the second stage, see below.
 - [x] Volume controls (music, sounds)
 - [x] Control remapping, for both keyboards and the gamepads
 - [x] Screen settings (full screen, intro, FPS counter)
+- [x] Move list during a fight, with the player's own keys
 - [x] Save/load settings
 
 **Known limit:** the first gamepad is player 1 now, on the left. Before M6 it was the fighter on the right.

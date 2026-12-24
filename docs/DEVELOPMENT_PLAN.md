@@ -54,7 +54,7 @@ Rounds, KOs, time over, draws, knockdowns, result screens and rematches. `src/en
 - **Pausing:** `BattleScene.getGameTime` leaves out the time in the pause menu. Everything in a fight has to use the time it gets in `update`, never the real clock.
 - **Settings** are in `src/state/settings.js` and saved in the browser. Only changed controls are saved, so new defaults still reach everyone.
 - **The roster** is `src/constants/roster.js`: everyone on the character select, with their win quote and the coordinates of their portraits and names.
-- **To add a fighter:** add the class with a `secondCostume` to `src/entities/fighters/index.js`, under the same id as in the roster. Then give the roster entry a `secondCostume` too, for the portraits, and `keptAreas` if eyes or blood would change color with it. That unlocks them.
+- **To add a fighter:** add the class with a `secondCostume` to `src/entities/fighters/index.js`, under the same id as in the roster. Then give the roster entry a `secondCostume` too, for the portraits, and `keptAreas` if eyes or blood would change color with it. That unlocks them. Their moves and combos go into `src/constants/moveLists.js`.
 - **The end of a match:** `BattleScene` calls `onMatchOver`, then `WinScene` takes over. A rematch is a new `BattleScene`.
 
 ### **After M6: More Content**
@@ -92,6 +92,12 @@ Rounds, KOs, time over, draws, knockdowns, result screens and rematches. `src/en
 ---
 
 ## 🔧 Technical Implementation Notes
+
+**Move list** ✅ Done
+
+- **What it shows** is in `src/constants/moveLists.js`, `src/entities/overlays/MoveList.js` draws it. Only list combos that were tested at several distances against everyone, many attacks push the opponent too far away for the next one.
+- **Behind the fighters:** `BattleScene` draws it right after the background and not with the other overlays, so it never hides anyone.
+- **The font** is `src/utils/smallFont.js`. For a new letter or symbol, add its pixels there.
 
 ### **New Features Checklist:**
 
@@ -135,6 +141,7 @@ src/
     computer.js           # Difficulty levels and tactics
     fighter.js            # Add new states here
     roster.js             # Everyone on the character select
+    moveLists.js          # The moves and combos that a player can show
     battle.js             # Match/round configuration
 ```
 
