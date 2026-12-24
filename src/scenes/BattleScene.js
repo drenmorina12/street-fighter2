@@ -255,6 +255,7 @@ export class BattleScene {
     this.computer?.update(time);
     this.updateFighters(time, ctx);
     this.updateShadows(time, ctx);
+    this.moveList.update(time);
     this.stage.update(time);
     this.entities.update(time, ctx, this.camera);
     this.camera.update(time, ctx);

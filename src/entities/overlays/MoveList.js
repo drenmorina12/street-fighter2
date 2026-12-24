@@ -5,6 +5,7 @@ import { FighterDirection } from "../../constants/fighter.js";
 import { SCREEN_WIDTH } from "../../constants/game.js";
 import { MatchPhase } from "../../constants/match.js";
 import { moveLists } from "../../constants/moveLists.js";
+import { isCharged } from "../../engine/controlHistory.js";
 import { hasGamePad } from "../../engine/InputHandler.js";
 import { gameState } from "../../state/gameState.js";
 import { settings } from "../../state/settings.js";
@@ -26,6 +27,7 @@ const BACKGROUND_COLOR = "rgba(0, 0, 0, 0.6)";
 const LINE_COLOR = "rgba(255, 255, 255, 0.35)";
 const TEXT_COLOR = "#F8F8F8";
 const INPUT_COLOR = "#F8D838";
+const CHARGED_COLOR = "#58F868";
 
 // Later there are big texts in the same place
 const visiblePhases = [
@@ -60,6 +62,8 @@ const mirrorArrows = (text) =>
 // The special moves, the throw and some combos of each player, on their side of
 // the screen. The arrows turn around together with the fighter
 export class MoveList {
+  time = 0;
+
   constructor(fighters, match) {
     this.match = match;
 
@@ -75,6 +79,10 @@ export class MoveList {
         contents: undefined, // What is drawn on the canvas
         canvas: document.createElement("canvas"),
       }));
+  }
+
+  update(time) {
+    this.time = time.previous;
   }
 
   getButtonNames({ playerId }, button) {
@@ -108,8 +116,12 @@ export class MoveList {
 
   getContents({ fighter, moveList: { moves, combos } }) {
     return {
-      moves: moves.map(([name, input]) => ({
+      moves: moves.map(([name, input, charge]) => ({
         name,
+        color:
+          charge && isCharged(this.time, fighter.playerId, charge)
+            ? CHARGED_COLOR
+            : TEXT_COLOR,
         input: this.getParts(fighter, input),
       })),
       combos: combos.map((combo) => this.getParts(fighter, combo)),
@@ -150,11 +162,11 @@ export class MoveList {
     ctx.fillStyle = LINE_COLOR;
     ctx.fillRect(PADDING, combosY - COMBOS_GAP + 1, width - PADDING * 2, 1);
 
-    for (const [index, { name, input }] of moves.entries()) {
+    for (const [index, { name, color, input }] of moves.entries()) {
       const y = PADDING + index * LINE_HEIGHT;
       const inputX = width - PADDING - this.getPartsWidth(input);
 
-      drawSmallText(ctx, name, PADDING, y, TEXT_COLOR);
+      drawSmallText(ctx, name, PADDING, y, color);
       this.drawParts(ctx, input, inputX, y);
     }
     for (const [index, parts] of combos.entries()) {
@@ -171,7 +183,7 @@ export class MoveList {
       const { fighter, canvas } = panel;
       const contents = this.getContents(panel);
 
-      // Only after turning around, or with other controls
+      // Only after turning around, with other controls, or for a charge
       if (JSON.stringify(contents) !== panel.contents) {
         panel.contents = JSON.stringify(contents);
         this.drawPanel(canvas, contents);

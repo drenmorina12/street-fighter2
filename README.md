@@ -74,7 +74,7 @@ The keys go by their position on a US keyboard. The first controller is player 1
 
 Written for a fighter facing right. Facing left, swap ← and →.
 
-To see the special moves and some combos while you play, turn on **Settings > Move list**, from the main menu or the pause menu. It shows them on your side of the screen, with your own keys, or the buttons if your controller is connected. The arrows turn around together with your fighter. Against the computer, only your own list shows up.
+To see the special moves and some combos while you play, turn on **Settings > Move list**, from the main menu or the pause menu. It shows them on your side of the screen, with your own keys, or the buttons if your controller is connected. The arrows turn around together with your fighter. Against the computer, only your own list shows up. Guile's moves light up green when you have held the direction for long enough.
 
 Everything before a `>` in the list has to hit first:
 

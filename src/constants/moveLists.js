@@ -1,8 +1,11 @@
-import { FighterId } from "./fighter.js";
+import { FighterId, SpecialMoveDirection } from "./fighter.js";
 
 // What the move list shows for each fighter, facing right. There has to be a
 // space between directions, buttons and words. P and K are any punch or kick,
 // LP to HK a certain one, and the list shows the player's own keys for them.
+//
+// Moves that need a charge can have its direction at the end. Their name lights
+// up when it's ready.
 //
 // The combos all work from up close, against everyone. The special can have any
 // strength, unless there is a button in front of its name
@@ -24,8 +27,8 @@ export const moveLists = {
   [FighterId.KEN]: shotoMoveList,
   [FighterId.GUILE]: {
     moves: [
-      ["SONIC BOOM", "HOLD ←, → P"],
-      ["FLASH KICK", "HOLD ↓, ↑ K"],
+      ["SONIC BOOM", "HOLD ←, → P", SpecialMoveDirection.BACKWARD],
+      ["FLASH KICK", "HOLD ↓, ↑ K", SpecialMoveDirection.DOWN],
       THROW,
     ],
     combos: [
