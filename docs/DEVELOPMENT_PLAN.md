@@ -86,7 +86,7 @@ Rounds, KOs, time over, draws, knockdowns, result screens and rematches. `src/en
 - **Fast tapping:** give a special move a number of `taps`, see the Electric Thunder in `Blanka.js`. They have to fit into `TAPPING_TIME` in `controlHistory.js`, with any of the three buttons.
 - **Shocks:** an attack state with `isShocking` puts the opponent into `SHOCKED`. Every fighter needs a `"shocked"` frame and an animation for it.
 - **Rolls that bounce back:** `handleRollHit` changes to `ROLL_BOUNCE` as soon as a roll has struck, blocked or not.
-- **Throws that hit several times:** he bites them in `handleThrowState`. `throwHolds` has the positions, and `throwVelocity` how they fly off. With `isHarmless` the landing doesn't hurt, the bites already did. `throwsBehind` says if they go over the attacker or away in front of them.
+- **Throws that hit several times:** `throwHits` has the frames of the throw in which he bites. `throwHolds` has the positions, and `throwVelocity` how they fly off. With `isHarmless` the landing doesn't hurt, the bites already did. `throwsBehind` says if they go over the attacker or away in front of them.
 - **The computer:** `BlankaComputer.js` extends `RushComputer.js`, a `ChargeComputer.js` for fighters without a fireball. It rolls in from far away and taps for a shock up close. The others stay away from the shocks, see `avoidThunder` in `ComputerPlayer.js`.
 - **His stage:** the people are part of the picture on the sheet. `villagePieces` in `BlankaStage.js` leaves out the ones who move, and their animations fill the gaps.
 
@@ -97,6 +97,15 @@ Rounds, KOs, time over, draws, knockdowns, result screens and rematches. `src/en
 - **The Head Press** aims: `getStompSpeed` works out how fast he has to go to come down on the opponent's head. After it struck, `STOMP_BOUNCE` can be steered, and a punch turns it into `SKULL_DIVER`.
 - **Two hits:** the Scissor Kick clears `attackStruck` before the second kick.
 - **The computer:** `BisonComputer.js` extends `RushComputer.js` too. It keeps its charge while it blocks, flies in, and punishes a miss with the slide.
+
+**Dhalsim** ✅ Done
+
+- **Long and close attacks:** `changeState` in `Dhalsim.js` picks the animation from `longAttacks` or `closeAttacks`, by the distance to the opponent. The stretched arms and legs have hurtboxes, and `blockDistance` is longer, so that people can guard against them.
+- **Flames** are drawn on top of him with `drawSprite`, because they are separate pictures on the sheet. `repeatSpin` keeps them burning until they hit.
+- **The teleport:** `travelUnseen` moves him a bit in every frame while he is gone, otherwise the camera would jump.
+- **Dives:** `getDiveButton` turns a jump into a `DRILL_KICK` or a `YOGA_MUMMY`.
+- **The computer:** `DhalsimComputer.js` stays far away and hits from there, `keepsDistance` says how often. The others jump in more when they can't reach him, see `isOutranged` in `ComputerPlayer.js` and `OUTRANGED_WEIGHTS`.
+- **His stage:** `shared/Elephant.js` raises its trunk from time to time, and all of them do at a KO. The preview on the character select has no match, so a stage can't count on `battle.match`.
 
 **Per character (~1 week each):**
 
@@ -125,7 +134,7 @@ Every round gets a new stage, so nothing is broken at the start. The background 
 
 - **What it shows** is in `src/constants/moveLists.js`, `src/entities/overlays/MoveList.js` draws it. Only list combos that were tested at several distances against everyone, many attacks push the opponent too far away for the next one.
 - **Behind the fighters:** `BattleScene` draws it right after the background and not with the other overlays, so it never hides anyone.
-- **The font** is `src/utils/smallFont.js`. For a new letter or symbol, add its pixels there.
+- **The font** is `src/utils/smallFont.js`. It only has capital letters. For a new letter or symbol, add its pixels there.
 
 ### **New Features Checklist:**
 
@@ -149,7 +158,7 @@ src/
     fighters/
       Fighter.js          # Base class - modify for new mechanics
       Shoto.js            # The special moves of Ken and Ryu
-      Ken.js, Ryu.js, Guile.js, Cammy.js, Sagat.js, Blanka.js, Bison.js  # Character-specific data
+      Ken.js, Ryu.js, Guile.js, Cammy.js, Sagat.js, Blanka.js, Bison.js, Dhalsim.js  # Character-specific data
       shared/             # Shared components (shadows, effects)
       special/            # Special move entities (fireballs)
 
@@ -163,7 +172,7 @@ src/
     ComputerPlayer.js     # The computer opponent
     ChargeComputer.js     # The same for fighters who charge
     RushComputer.js       # The same for those of them without a fireball
-    GuileComputer.js, CammyComputer.js, SagatComputer.js, BlankaComputer.js, BisonComputer.js  # The same, playing as them
+    GuileComputer.js, CammyComputer.js, SagatComputer.js, BlankaComputer.js, BisonComputer.js, DhalsimComputer.js  # The same, playing as them
     InputHandler.js       # Keyboard, gamepads and the computer's controls
     MenuInput.js          # The same for the menus
 
@@ -259,6 +268,6 @@ src/
 
 ## 🎯 Current Status
 
-**Done:** M1 (Solid base), M2 (Full ground game), M3 (Complete match), M4 (Full movesets), M5 (Single player), M6 (Real game), Guile, Cammy, Sagat, Blanka, M. Bison, stage select, Ryu's, Guile's and Blanka's stage  
+**Done:** M1 (Solid base), M2 (Full ground game), M3 (Complete match), M4 (Full movesets), M5 (Single player), M6 (Real game), Guile, Cammy, Sagat, Blanka, M. Bison, Dhalsim, stage select, Ryu's, Guile's, Blanka's and Dhalsim's stage  
 **Next:** More characters  
 **See:** `PROJECT_ROADMAP.md`

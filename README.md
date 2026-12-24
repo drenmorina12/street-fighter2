@@ -6,7 +6,7 @@ This is a browser-based 2D fighting game inspired by Street Fighter II. The game
 
 ## 🕹️ Features
 
-- ✅ Seven playable characters: **Ryu**, **Ken**, **Guile**, **Cammy**, **Sagat**, **Blanka** and **M. Bison**
+- ✅ Eight playable characters: **Ryu**, **Ken**, **Guile**, **Cammy**, **Sagat**, **Blanka**, **M. Bison** and **Dhalsim**
 - ✅ Controller & keyboard support
 - ✅ Fully animated basic attacks:
   - Light, Medium, and Heavy Punch
@@ -21,11 +21,11 @@ This is a browser-based 2D fighting game inspired by Street Fighter II. The game
 - ✅ Move list on the screen while you fight (**Settings > Move list**)
 - ✅ Same fighter on both sides, with a second costume colour
 - ✅ Best of three matches with KOs, a timer, victory poses and rematches
-- ✅ Special moves: **Hadouken**, **Shoryuken**, **Tatsumaki**, **Sonic Boom**, **Flash Kick**, **Spiral Arrow**, **Cannon Spike**, **Spin Knuckle**, **Tiger Shot** (high and low), **Tiger Uppercut**, **Tiger Knee**, **Rolling Attack**, **Backstep Roll**, **Vertical Roll**, **Electric Thunder**, **Psycho Crusher**, **Scissor Kick**, **Head Press** and **Skull Diver**
+- ✅ Special moves: **Hadouken**, **Shoryuken**, **Tatsumaki**, **Sonic Boom**, **Flash Kick**, **Spiral Arrow**, **Cannon Spike**, **Spin Knuckle**, **Tiger Shot** (high and low), **Tiger Uppercut**, **Tiger Knee**, **Rolling Attack**, **Backstep Roll**, **Vertical Roll**, **Electric Thunder**, **Psycho Crusher**, **Scissor Kick**, **Head Press**, **Skull Diver**, **Yoga Fire**, **Yoga Flame**, **Yoga Blast** and **Yoga Teleport**
 - ✅ Throws
 - ✅ Combos with a hit counter
-- ✅ Four stages with their own music: Ryu's, Ken's, Guile's and Blanka's
-- ✅ Signs and crates that break when someone is knocked down onto them
+- ✅ Five stages with their own music: Ryu's, Ken's, Guile's, Blanka's and Dhalsim's
+- ✅ Signs, crates and vases that break when someone is knocked down onto them
 - ✅ Camera system with sliding stage
 - ✅ Depth illusion with animated background
 - ✅ UI with animated health bars
@@ -159,6 +159,19 @@ Holding ↙ charges all three rolls and blocks at the same time. After a roll hi
 
 Holding ↙ charges everything and blocks at the same time. After a Head Press he bounces up, blocked or not: steer with ← and →, or dive with a punch. For a combo, hold ↙, hit with a crouching medium kick, then → + any kick. He has no special move against people who jump in, so block them, or use the standing heavy kick.
 
+### Dhalsim
+
+| Move          | Input                               | Good to know                                                                     |
+| ------------- | ----------------------------------- | -------------------------------------------------------------------------------- |
+| Yoga Fire     | ↓ ↘ → + any punch                   | His fireball. Stronger punches make it faster                                    |
+| Yoga Flame    | ↓ ↙ ← + any punch                   | Fire right in front of him, knocks down. Stronger punches burn longer            |
+| Yoga Blast    | ↓ ↙ ← + any kick                    | Fire up into the air, against people who jump in. Misses crouching fighters      |
+| Yoga Teleport | → ↓ ↘ + any punch or kick           | A punch takes him behind them, a kick far away from them. Goes through fireballs |
+| Dive          | ↓ + any punch or kick during a jump | Head first with a punch, feet first with a kick. Has to be blocked standing      |
+| Slide         | ↓ + medium or heavy kick            | Has to be blocked low. The heavy one knocks down                                 |
+
+His arms and legs stretch when the opponent is further away, and are short and fast up close. They can be hit too while they are out, so don't miss with them. He is slow, so keep people away with long punches and the Yoga Fire, and teleport when they get too close. For a combo, hit with a crouching medium kick, then do the Yoga Fire.
+
 ---
 
 ## 🧠 Project Structure
@@ -189,7 +202,7 @@ Set the `ENABLE_DEBUG` constant to `true`:
 Reaction times, how often it blocks, and how much it likes each move:
 
 **File:** `src/constants/computer.js`  
-Change `difficultySettings` for one level, or `tactics` for all of them (`guileTactics` for Guile, `cammyTactics` for Cammy, `sagatTactics` for Sagat, `blankaTactics` for Blanka, `bisonTactics` for M. Bison).
+Change `difficultySettings` for one level, or `tactics` for all of them (`guileTactics` for Guile, `cammyTactics` for Cammy, `sagatTactics` for Sagat, `blankaTactics` for Blanka, `bisonTactics` for M. Bison, `dhalsimTactics` for Dhalsim).
 
 ## 🚧 TODO
 

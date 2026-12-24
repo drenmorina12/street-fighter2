@@ -1,7 +1,7 @@
 # Street Fighter 2 Clone - Project Roadmap
 
 **Last Updated:** December 24, 2026  
-**Status:** M1 to M6 done, Guile, Cammy, Sagat, Blanka, M. Bison and three more stages added, more characters next
+**Status:** M1 to M6 done, Guile, Cammy, Sagat, Blanka, M. Bison, Dhalsim and four more stages added, more characters next
 
 ---
 
@@ -248,13 +248,17 @@ The portraits, names and win quotes of the original eight are ready for all menu
 - There is no voice for him in the sound files, so he laughs like Sagat, and his Psycho Crusher has the sound of a strong wind.
 - His intro with the cape and the Devil Reverse are left out.
 - The computer's M. Bison wins about half of his matches against the other computers on every difficulty. On hard, Guile beats him most often, 4 out of 5 times.
+- Nobody burns when Dhalsim's fire hits them, there are no sprites for that on the sheets. They fall down like after any other strong hit.
+- He has no air throws, and only one throw from up close for each direction.
+- The computer's Dhalsim wins about half of his matches against the other computers on every difficulty.
+- The computer's Blanka has trouble with someone who only uses Dhalsim's long punches and kicks.
 
 - [ ] E. Honda
 - [x] Blanka (Rolling Attack, Backstep Roll, Vertical Roll and Electric Thunder, and the computer can play him)
 - [x] Guile (Sonic Boom and Flash Kick with the original charge inputs, and the computer can play him)
 - [ ] Chun-Li
 - [ ] Zangief
-- [ ] Dhalsim
+- [x] Dhalsim (Yoga Fire, Yoga Flame, Yoga Blast, Yoga Teleport and dives, and the computer can play him)
 - [x] Cammy (Spiral Arrow, Cannon Spike and Spin Knuckle, and the computer can play her)
 - [x] Sagat (high and low Tiger Shot, Tiger Uppercut and Tiger Knee, and the computer can play him)
 - [ ] T. Hawk, Fei Long and Dee Jay
@@ -269,6 +273,7 @@ The announcer's country names (`announcer-china.wav` etc.) and more sounds for b
 - [x] Ryu's stage (Japan), with two signs that break
 - [x] Guile's stage (USA), with a crate that breaks
 - [x] Blanka's stage (Brazil), with a village that watches the fight
+- [x] Dhalsim's stage (India), with six elephants and two vases that break
 - [ ] Chun-Li's stage (China)
 - [ ] Sagat's stage (Thailand)
 
