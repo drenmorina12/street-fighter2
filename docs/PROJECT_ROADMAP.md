@@ -1,7 +1,7 @@
 # Street Fighter 2 Clone - Project Roadmap
 
 **Last Updated:** December 24, 2026  
-**Status:** M1 to M6 done, Guile, Cammy, Sagat and two more stages added, more characters next
+**Status:** M1 to M6 done, Guile, Cammy, Sagat, Blanka and three more stages added, more characters next
 
 ---
 
@@ -240,9 +240,13 @@ The portraits, names and win quotes of the original eight are ready for all menu
 - The computer's Sagat wins more often than not too, about 6 out of 10 matches against the other computers on medium and hard, and 8 out of 10 on easy.
 - Sagat has no stage of his own yet, so a match against him starts on the other fighter's stage.
 - Only the heavy Shoryuken gets through a high Tiger Shot without perfect timing.
+- There is only one scream for Blanka in the sound files, so he uses it for winning and for the KO.
+- His portraits in the menus are greener than he is in a fight, because the two come from different versions of the game.
+- His three bites count as light hits, so his throw scores 300 points instead of 1000.
+- The computer's Blanka wins about 6 or 7 out of 10 matches against the other computers on easy, half of them on medium and 4 out of 10 on hard. Guile and Sagat beat him most often.
 
 - [ ] E. Honda
-- [ ] Blanka
+- [x] Blanka (Rolling Attack, Backstep Roll, Vertical Roll and Electric Thunder, and the computer can play him)
 - [x] Guile (Sonic Boom and Flash Kick with the original charge inputs, and the computer can play him)
 - [ ] Chun-Li
 - [ ] Zangief
@@ -259,7 +263,7 @@ The announcer's country names (`announcer-china.wav` etc.) and more sounds for b
 - [x] Stage selection after the character select, with a moving preview. It starts on the home stage of the fighter on the right
 - [x] Ryu's stage (Japan), with two signs that break
 - [x] Guile's stage (USA), with a crate that breaks
-- [ ] Blanka's stage (Brazil)
+- [x] Blanka's stage (Brazil), with a village that watches the fight
 - [ ] Chun-Li's stage (China)
 - [ ] Sagat's stage (Thailand)
 

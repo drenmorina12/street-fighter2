@@ -6,7 +6,7 @@ This is a browser-based 2D fighting game inspired by Street Fighter II. The game
 
 ## 🕹️ Features
 
-- ✅ Five playable characters: **Ryu**, **Ken**, **Guile**, **Cammy** and **Sagat**
+- ✅ Six playable characters: **Ryu**, **Ken**, **Guile**, **Cammy**, **Sagat** and **Blanka**
 - ✅ Controller & keyboard support
 - ✅ Fully animated basic attacks:
   - Light, Medium, and Heavy Punch
@@ -21,10 +21,10 @@ This is a browser-based 2D fighting game inspired by Street Fighter II. The game
 - ✅ Move list on the screen while you fight (**Settings > Move list**)
 - ✅ Same fighter on both sides, with a second costume colour
 - ✅ Best of three matches with KOs, a timer, victory poses and rematches
-- ✅ Special moves: **Hadouken**, **Shoryuken**, **Tatsumaki**, **Sonic Boom**, **Flash Kick**, **Spiral Arrow**, **Cannon Spike**, **Spin Knuckle**, **Tiger Shot** (high and low), **Tiger Uppercut** and **Tiger Knee**
+- ✅ Special moves: **Hadouken**, **Shoryuken**, **Tatsumaki**, **Sonic Boom**, **Flash Kick**, **Spiral Arrow**, **Cannon Spike**, **Spin Knuckle**, **Tiger Shot** (high and low), **Tiger Uppercut**, **Tiger Knee**, **Rolling Attack**, **Backstep Roll**, **Vertical Roll** and **Electric Thunder**
 - ✅ Throws
 - ✅ Combos with a hit counter
-- ✅ Three stages with their own music: Ryu's, Ken's and Guile's
+- ✅ Four stages with their own music: Ryu's, Ken's, Guile's and Blanka's
 - ✅ Signs and crates that break when someone is knocked down onto them
 - ✅ Camera system with sliding stage
 - ✅ Depth illusion with animated background
@@ -77,7 +77,7 @@ The keys go by their position on a US keyboard. The first controller is player 1
 
 Written for a fighter facing right. Facing left, swap ← and →.
 
-To see the special moves and some combos while you play, turn on **Settings > Move list**, from the main menu or the pause menu. It shows them on your side of the screen, with your own keys, or the buttons if your controller is connected. The arrows turn around together with your fighter. Against the computer, only your own list shows up. Guile's moves light up green when you have held the direction for long enough.
+To see the special moves and some combos while you play, turn on **Settings > Move list**, from the main menu or the pause menu. It shows them on your side of the screen, with your own keys, or the buttons if your controller is connected. The arrows turn around together with your fighter. Against the computer, only your own list shows up. The moves of Guile and Blanka light up green when you have held the direction for long enough.
 
 Everything before a `>` in the list has to hit first:
 
@@ -135,6 +135,18 @@ She has no fireball, but she walks the fastest. For a combo, hit with a crouchin
 
 He walks slowly and is easy to hit, but his arms and legs reach far. Keep people away with both Tiger Shots, and use the Tiger Uppercut when they jump in. For a combo, hit with a crouching medium punch, then do the Low Tiger Shot.
 
+### Blanka
+
+| Move             | Input                                         | Good to know                                                                  |
+| ---------------- | --------------------------------------------- | ----------------------------------------------------------------------------- |
+| Rolling Attack   | Hold ← for about a second, then → + any punch | Stronger punches go faster and further, the heavy one across the whole screen |
+| Backstep Roll    | Hold ← for about a second, then → + any kick  | Hops back first, then comes down on them. Stronger kicks go further           |
+| Vertical Roll    | Hold ↓ for about a second, then ↑ + any kick  | Beats jump attacks. You can't be hit before you take off                      |
+| Electric Thunder | Tap any punches four times, fast              | Shocks anyone who touches him. Goes on for as long as you keep tapping        |
+| Bite             | → or ← + medium punch and medium kick         | His throw, with three bites                                                   |
+
+Holding ↙ charges all three rolls and blocks at the same time. After a roll hits, or is blocked, he bounces back. If it misses he is easy to hit, so don't roll at people who are waiting for it. For a combo, hold ↙, hit with a crouching medium kick, then → + heavy punch. To make the tapping easier, change `TAPPING_TIME` in `src/engine/controlHistory.js`.
+
 ---
 
 ## 🧠 Project Structure
@@ -165,7 +177,7 @@ Set the `ENABLE_DEBUG` constant to `true`:
 Reaction times, how often it blocks, and how much it likes each move:
 
 **File:** `src/constants/computer.js`  
-Change `difficultySettings` for one level, or `tactics` for all of them (`guileTactics` for Guile, `cammyTactics` for Cammy, `sagatTactics` for Sagat).
+Change `difficultySettings` for one level, or `tactics` for all of them (`guileTactics` for Guile, `cammyTactics` for Cammy, `sagatTactics` for Sagat, `blankaTactics` for Blanka).
 
 ## 🚧 TODO
 

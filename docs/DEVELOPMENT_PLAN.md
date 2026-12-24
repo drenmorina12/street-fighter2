@@ -63,7 +63,7 @@ Rounds, KOs, time over, draws, knockdowns, result screens and rematches. `src/en
 
 - **Charge moves:** give a special move a `charge` direction, see `specialMoves` in `Guile.js`. `controlHistory.js` keeps track of how long it was held, outside of the history, because a charge can take longer than what that remembers.
 - **Fireballs:** set `fireballClass` on the fighter. `SonicBoom.js` only has its own frames, sizes and speeds, the rest comes from `Fireball.js`.
-- **The computer:** `GuileComputer.js` extends `ComputerPlayer.js` with his own tactics and charging. `createComputerPlayer.js` picks the class for each fighter.
+- **The computer:** `ChargeComputer.js` extends `ComputerPlayer.js` for everyone who has to charge, and `GuileComputer.js` adds his own tactics. `createComputerPlayer.js` picks the class for each fighter.
 
 **Cammy** ✅ Done
 
@@ -81,6 +81,15 @@ Rounds, KOs, time over, draws, knockdowns, result screens and rematches. `src/en
 - **Fireballs that meet:** both disappear, even at different heights. `getTouchedFireball` in `Fireball.js` looks for that.
 - **The computer:** `SagatComputer.js` mixes both heights, and answers a fireball with one of his own. Its other numbers are in `sagatTactics` and `sagatPokes`.
 
+**Blanka** ✅ Done
+
+- **Fast tapping:** give a special move a number of `taps`, see the Electric Thunder in `Blanka.js`. They have to fit into `TAPPING_TIME` in `controlHistory.js`, with any of the three buttons.
+- **Shocks:** an attack state with `isShocking` puts the opponent into `SHOCKED`. Every fighter needs a `"shocked"` frame and an animation for it.
+- **Rolls that bounce back:** `handleRollHit` changes to `ROLL_BOUNCE` as soon as a roll has struck, blocked or not.
+- **Throws that hit several times:** he bites them in `handleThrowState`. `throwHolds` has the positions, and `throwVelocity` how they fly off. With `isHarmless` the landing doesn't hurt, the bites already did. `throwsBehind` says if they go over the attacker or away in front of them.
+- **The computer:** `BlankaComputer.js` extends `ChargeComputer.js` too. It rolls in from far away and taps for a shock up close. The others stay away from the shocks, see `avoidThunder` in `ComputerPlayer.js`.
+- **His stage:** the people are part of the picture on the sheet. `villagePieces` in `BlankaStage.js` leaves out the ones who move, and their animations fill the gaps.
+
 **Per character (~1 week each):**
 
 1. Extract sprite coordinates
@@ -92,7 +101,7 @@ Rounds, KOs, time over, draws, knockdowns, result screens and rematches. `src/en
 **Per stage (~2-3 days each):**
 
 1. Create a stage class in `src/entities/stage/`, `RyuStage.js` is the shortest example. It needs `music`, `update`, `drawBackground` and `drawForeground`
-2. Add the background layers. `getLayerX` in `shared/parallax.js` gives the position of a layer, its speed follows from its width: (width - 384) / 384
+2. Add the background layers. `getLayerX` in `shared/parallax.js` gives the position of a layer, its fastest speed follows from its width: (width - 384) / 384. What stands behind the floor should be slower than the floor's far edge
 3. Add the floor with `SkewedFloor`. What stands on it scrolls with `getFloorSpeed`
 4. Add animated elements with `BackgroundAnimation`, and objects that break with `Breakable`
 5. Add the image and the music to `index.html`
@@ -132,7 +141,7 @@ src/
     fighters/
       Fighter.js          # Base class - modify for new mechanics
       Shoto.js            # The special moves of Ken and Ryu
-      Ken.js, Ryu.js, Guile.js, Cammy.js, Sagat.js  # Character-specific data
+      Ken.js, Ryu.js, Guile.js, Cammy.js, Sagat.js, Blanka.js  # Character-specific data
       shared/             # Shared components (shadows, effects)
       special/            # Special move entities (fireballs)
 
@@ -144,7 +153,8 @@ src/
 
   engine/
     ComputerPlayer.js     # The computer opponent
-    GuileComputer.js, CammyComputer.js, SagatComputer.js  # The same, playing as them
+    ChargeComputer.js     # The same for fighters who charge
+    GuileComputer.js, CammyComputer.js, SagatComputer.js, BlankaComputer.js  # The same, playing as them
     InputHandler.js       # Keyboard, gamepads and the computer's controls
     MenuInput.js          # The same for the menus
 
@@ -240,6 +250,6 @@ src/
 
 ## 🎯 Current Status
 
-**Done:** M1 (Solid base), M2 (Full ground game), M3 (Complete match), M4 (Full movesets), M5 (Single player), M6 (Real game), Guile, Cammy, Sagat, stage select, Ryu's and Guile's stage  
+**Done:** M1 (Solid base), M2 (Full ground game), M3 (Complete match), M4 (Full movesets), M5 (Single player), M6 (Real game), Guile, Cammy, Sagat, Blanka, stage select, Ryu's, Guile's and Blanka's stage  
 **Next:** More characters  
 **See:** `PROJECT_ROADMAP.md`
