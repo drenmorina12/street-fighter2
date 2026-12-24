@@ -13,13 +13,14 @@ const VOLUME = 0.1;
 //   the stage, as seen from there
 // - frames: from whole to broken, all with the same width
 // - pieces: [frame, velocityX, velocityY], they fly off with every hit
+// - material: what it sounds like, "wood" or "glass"
 export class Breakable {
-  sound = document.querySelector("audio#sound-break-wood");
   damage = 0;
   flyingPieces = [];
   lyingFighters = new Set();
 
-  constructor(image, { x, y, frames, pieces }) {
+  constructor(image, { x, y, frames, pieces, material = "wood" }) {
+    this.sound = document.querySelector(`audio#sound-break-${material}`);
     this.image = image;
     this.x = x;
     this.y = y;
@@ -59,10 +60,7 @@ export class Breakable {
     }
 
     this.lyingFighters.add(fighter); // Every fall counts once
-    if (
-      this.damage < this.frames.length - 1 &&
-      this.isHitBy(fighter, camera)
-    ) {
+    if (this.damage < this.frames.length - 1 && this.isHitBy(fighter, camera)) {
       this.break();
     }
   }

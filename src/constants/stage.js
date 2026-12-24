@@ -12,6 +12,7 @@ export const StageId = {
   KEN: "ken",
   GUILE: "guile",
   BLANKA: "blanka",
+  DHALSIM: "dhalsim",
 };
 
 // In the order of the stage select. The announcer says the country
@@ -20,4 +21,5 @@ export const stages = [
   { id: StageId.KEN, name: "KEN", country: "usa" },
   { id: StageId.GUILE, name: "GUILE", country: "usa" },
   { id: StageId.BLANKA, name: "BLANKA", country: "brazil" },
+  { id: StageId.DHALSIM, name: "DHALSIM", country: "india" },
 ];

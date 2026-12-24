@@ -204,6 +204,7 @@ export const roster = [
   },
   {
     id: FighterId.DHALSIM,
+    stageId: StageId.DHALSIM,
     tag: [144, 72, 65, 9],
     face: [254, 605, 32, 32],
     name: [333, 380, 95, 15],
