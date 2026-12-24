@@ -139,6 +139,21 @@ export const sagatTactics = [
   { action: "retreat", weight: 1.5, range: [0, 130], isPassive: true },
 ];
 
+// Blanka rolls in from far away and gives shocks from up close
+export const blankaTactics = [
+  { action: "walkIn", weight: 4, range: [90, Infinity], isAnswerToFireballs: true },
+  { action: "rollingAttack", weight: 1.5, range: [110, 300], kind: TacticKind.SPECIAL },
+  { action: "backstepRoll", weight: 1, range: [90, 210], kind: TacticKind.SPECIAL },
+  { action: "electricThunder", weight: 1.5, range: [40, 100], kind: TacticKind.SPECIAL },
+  { action: "jumpIn", weight: 1.5, range: [130, 210] },
+  { action: "poke", weight: 6, range: [0, 135] },
+  { action: "sweep", weight: 2, range: [0, 115] },
+  { action: "combo", weight: 2, range: [0, 95], kind: TacticKind.COMBO },
+  { action: "throwOpponent", weight: 2, range: [0, 80], kind: TacticKind.THROW },
+  { action: "guard", weight: 2.5, range: [0, 180], kind: TacticKind.GUARD, isPassive: true },
+  { action: "retreat", weight: 1.5, range: [0, 140], isPassive: true },
+];
+
 // How far ahead or behind on health it has to be to play safer or bolder
 export const HEALTH_LEAD = 40;
 export const PASSIVE_WEIGHT = { ahead: 1.5, behind: 0.5 };
@@ -199,6 +214,18 @@ export const sagatPokes = [
   { button: Control.MEDIUM_KICK, isLow: false, reach: 128 },
 ];
 
+export const blankaPokes = [
+  { button: Control.HEAVY_PUNCH, isLow: false, reach: 96 },
+  { button: Control.LIGHT_PUNCH, isLow: false, reach: 98 },
+  { button: Control.LIGHT_KICK, isLow: true, reach: 110 },
+  { button: Control.MEDIUM_KICK, isLow: true, reach: 110 },
+  { button: Control.LIGHT_PUNCH, isLow: true, reach: 116 },
+  { button: Control.MEDIUM_KICK, isLow: false, reach: 118 },
+  { button: Control.HEAVY_KICK, isLow: false, reach: 124 },
+  { button: Control.MEDIUM_PUNCH, isLow: true, reach: 126 },
+  { button: Control.HEAVY_PUNCH, isLow: true, reach: 136 },
+];
+
 // Up to where the Spiral Arrow hits, from light to heavy
 export const SPIRAL_ARROW_REACH = [170, 230, Infinity];
 // From here it still arrives in time to hit back after a miss
@@ -209,6 +236,19 @@ export const SPIRAL_ARROW_PUNISH_RANGE = [100, 230];
 export const BAIT_DISTANCE = 125;
 export const BAIT_CHANCE = 0.6;
 export const BAIT_TIME = [150, 400];
+
+// Blanka's Electric Thunder: a new tap after each TAP_TIME, for THUNDER_TIME or
+// until the opponent is out of reach (ms)
+export const TAP_TIME = 60;
+export const THUNDER_TIME = [500, 1300];
+export const THUNDER_REACH = 95; // Everyone else stays out of it
+
+export const BLANKA_COMBO_REACH = 75;
+export const BLANKA_JUMP_CHANCE = 0.4; // More often over fireballs than others
+export const BLANKA_FIREBALL_JUMPS = [
+  { isForward: true, speed: 172, earliest: 400, latest: 170 },
+  { isForward: false, speed: 0, earliest: 320, latest: 220 },
+];
 
 // Distances
 export const SWEEP_REACH = 88;

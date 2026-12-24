@@ -18,6 +18,7 @@ export const FighterId = {
   GUILE: "Guile",
   CAMMY: "Cammy",
   SAGAT: "Sagat",
+  BLANKA: "Blanka",
 };
 
 export const FighterAttackType = {
@@ -83,7 +84,7 @@ export const FighterAttackBaseData = {
 // Blocking
 export const BLOCK_DAMAGE_MULTIPLIER = 0.25;
 export const BLOCK_SCORE_MULTIPLIER = 0.5;
-export const BLOCK_ATTACK_DISTANCE = 145; // Just past the longest attack
+export const BLOCK_ATTACK_DISTANCE = 150; // Just past the longest attack
 export const BLOCK_FIREBALL_DISTANCE = 120;
 
 // These files are twice as loud as the other effects
@@ -152,6 +153,7 @@ export const FighterState = {
   HURT_CROUCH_LIGHT: "hurt-crouch-light",
   HURT_CROUCH_MEDIUM: "hurt-crouch-medium",
   HURT_CROUCH_HEAVY: "hurt-crouch-heavy",
+  SHOCKED: "shocked",
   KNOCKDOWN: "knockdown",
   LYING: "lying",
   GET_UP: "getUp",
@@ -172,6 +174,11 @@ export const FighterState = {
   LOW_TIGER_SHOT: "lowTigerShot",
   TIGER_UPPERCUT: "tigerUppercut",
   TIGER_KNEE: "tigerKnee",
+  ROLLING_ATTACK: "rollingAttack",
+  BACKSTEP_ROLL: "backstepRoll",
+  VERTICAL_ROLL: "verticalRoll",
+  ROLL_BOUNCE: "rollBounce",
+  ELECTRIC_THUNDER: "electricThunder",
   SPECIAL_LAND: "specialLand",
   THROW_FORWARD: "throwForward",
   THROW_BACKWARD: "throwBackward",
@@ -185,9 +192,17 @@ export const THROW_VELOCITY = {
   [FighterState.THROW_BACKWARD]: { x: -190, y: -260 },
 };
 
+// Blanka bites instead. That already does the damage, so letting go doesn't
+export const BITE_THROW_VELOCITY = {
+  [FighterState.THROW_FORWARD]: { x: -150, y: -200, isHarmless: true },
+  [FighterState.THROW_BACKWARD]: { x: -150, y: -200, isHarmless: true },
+};
+
 // The other voice files are louder than the Hadouken one
 export const LOUD_VOICE_VOLUME = 0.07;
 export const TIGER_VOICE_VOLUME = 0.045; // Louder still
+export const SCREAM_VOLUME = 0.045;
+export const ZAP_VOLUME = 0.045;
 
 // Special moves: how far they go depends on the button
 export const SHORYUKEN_VELOCITY = {
@@ -202,9 +217,9 @@ export const FLASH_KICK_VELOCITY = {
   [Control.HEAVY_KICK]: { x: 80, y: -410 },
 };
 
-// A kick pressed slightly late can still turn a jump into a Flash Kick, as long
-// as the feet aren't higher than this
-export const FLASH_KICK_MAX_HEIGHT = 40;
+// A kick pressed slightly late can still turn a jump into a Flash Kick or a
+// Vertical Roll, as long as the feet aren't higher than this
+export const LATE_KICK_MAX_HEIGHT = 40;
 
 // The Rolling Sobat, Guile's medium kick, hops towards the opponent
 export const SOBAT_VELOCITY = 70;
@@ -255,6 +270,38 @@ export const TIGER_KNEE_VELOCITY = {
   [Control.MEDIUM_KICK]: { x: 210, y: -240 },
   [Control.HEAVY_KICK]: { x: 250, y: -270 },
 };
+
+// Blanka's rolls. He bounces back off whatever he hits
+export const ROLL_HEIGHT = 24;
+export const ROLL_LIFT_VELOCITY = -240;
+export const ROLL_BOUNCE_VELOCITY = { x: -140, y: -230 };
+
+export const ROLLING_ATTACK_VELOCITY = {
+  [Control.LIGHT_PUNCH]: 280,
+  [Control.MEDIUM_PUNCH]: 330,
+  [Control.HEAVY_PUNCH]: 380,
+};
+export const ROLLING_ATTACK_SPINS = {
+  [Control.LIGHT_PUNCH]: 2,
+  [Control.MEDIUM_PUNCH]: 3,
+  [Control.HEAVY_PUNCH]: 4,
+};
+
+export const BACKSTEP_VELOCITY = -170;
+export const BACKSTEP_ROLL_VELOCITY = {
+  [Control.LIGHT_KICK]: { x: 190, y: -330 },
+  [Control.MEDIUM_KICK]: { x: 240, y: -350 },
+  [Control.HEAVY_KICK]: { x: 290, y: -370 },
+};
+
+export const VERTICAL_ROLL_VELOCITY = {
+  [Control.LIGHT_KICK]: { x: 70, y: -330 },
+  [Control.MEDIUM_KICK]: { x: 90, y: -390 },
+  [Control.HEAVY_KICK]: { x: 110, y: -440 },
+};
+
+// How long the Electric Thunder goes on after the last tap (ms)
+export const ELECTRIC_THUNDER_TIME = 500;
 
 export const FrameDelay = {
   FREEZE: 0,
@@ -381,6 +428,7 @@ export const crouchingStates = [
 
 // A fighter who is down or part of a throw can't be hit
 export const invincibleStates = [
+  FighterState.SHOCKED,
   FighterState.KNOCKDOWN,
   FighterState.LYING,
   FighterState.GET_UP,
@@ -498,6 +546,11 @@ export const hurtStateValidFrom = [
   FighterState.LOW_TIGER_SHOT,
   FighterState.TIGER_UPPERCUT,
   FighterState.TIGER_KNEE,
+  FighterState.ROLLING_ATTACK,
+  FighterState.BACKSTEP_ROLL,
+  FighterState.VERTICAL_ROLL,
+  FighterState.ROLL_BOUNCE,
+  FighterState.ELECTRIC_THUNDER,
   FighterState.SPECIAL_LAND,
   ...standingAttackStates,
   ...crouchAttackStates,

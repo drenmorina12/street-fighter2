@@ -1,13 +1,13 @@
 import { Fighter } from "./Fighter.js";
 import {
   FIGHTER_HURT_DELAY,
-  FLASH_KICK_MAX_HEIGHT,
   FLASH_KICK_VELOCITY,
   FighterAttackStrength,
   FighterAttackType,
   FighterState,
   FrameDelay,
   HurtBox,
+  LATE_KICK_MAX_HEIGHT,
   LOUD_VOICE_VOLUME,
   PushBox,
   SOBAT_VELOCITY,
@@ -46,7 +46,7 @@ export class Guile extends Fighter {
       state: FighterState.FLASH_KICK,
       charge: SpecialMoveDirection.DOWN,
       sequence: [SpecialMoveDirection.UP, SpecialMoveButton.ANY_KICK],
-      maxHeight: FLASH_KICK_MAX_HEIGHT,
+      maxHeight: LATE_KICK_MAX_HEIGHT,
     },
     {
       state: FighterState.SPECIAL_1,
@@ -239,6 +239,9 @@ export class Guile extends Fighter {
     ["block-stand-hit", [[[112, 6972, 84, 76], [52, 73]], PushBox.IDLE, [[-18, -76, 24, 18], [-26, -62, 44, 34], [-28, -31, 46, 32]]]],
     ["block-crouch", [[[462, 6980, 68, 68], [31, 65]], PushBox.CROUCH, HurtBox.BLOCK_CROUCH]],
     ["block-crouch-hit", [[[561, 6981, 62, 67], [24, 64]], PushBox.CROUCH, HurtBox.BLOCK_CROUCH]],
+
+    // Shocked, by Blanka's Electric Thunder
+    ["shocked", [[[544, 6632, 95, 96], [47, 93]], PushBox.IDLE]],
 
     // Knockdown (no hurtboxes, a fighter who is down can't be hit)
     ["knockdown-1", [[[22, 6526, 97, 87], [48, 84]], PushBox.CROUCH]],
@@ -570,6 +573,14 @@ export class Guile extends Fighter {
     [FighterState.BLOCK_CROUCH]: [["block-crouch", FrameDelay.FREEZE]],
     [FighterState.BLOCK_STAND_HIT]: [["block-stand-hit", FrameDelay.FREEZE]],
     [FighterState.BLOCK_CROUCH_HIT]: [["block-crouch-hit", FrameDelay.FREEZE]],
+    [FighterState.SHOCKED]: [
+      ["shocked", FIGHTER_HURT_DELAY],
+      ["hit-face-1", 4],
+      ["shocked", 4],
+      ["hit-face-1", 4],
+      ["shocked", 4],
+      ["shocked", FrameDelay.TRANSITION],
+    ],
     [FighterState.KNOCKDOWN]: [
       ["knockdown-1", FIGHTER_HURT_DELAY],
       ["knockdown-1", 10],

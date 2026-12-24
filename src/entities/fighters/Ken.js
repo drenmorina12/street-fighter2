@@ -174,6 +174,9 @@ export class Ken extends Shoto {
     ["block-crouch", [[[228, 3211, 55, 61], [25, 58]], PushBox.CROUCH, HurtBox.BLOCK_CROUCH]],
     ["block-crouch-hit", [[[290, 3208, 58, 64], [28, 61]], PushBox.CROUCH, HurtBox.BLOCK_CROUCH]],
 
+    // Shocked, by Blanka's Electric Thunder
+    ["shocked", [[[1264, 3499, 85, 101], [49, 98]], PushBox.IDLE]],
+
     // Knockdown (no hurtboxes, a fighter who is down can't be hit)
     ["knockdown-1", [[[1, 3504, 82, 68], [36, 65]], PushBox.CROUCH]],
     ["knockdown-2", [[[84, 3460, 102, 45], [46, 50]], PushBox.CROUCH]],
@@ -495,6 +498,14 @@ export class Ken extends Shoto {
     [FighterState.BLOCK_CROUCH]: [["block-crouch", FrameDelay.FREEZE]],
     [FighterState.BLOCK_STAND_HIT]: [["block-stand-hit", FrameDelay.FREEZE]],
     [FighterState.BLOCK_CROUCH_HIT]: [["block-crouch-hit", FrameDelay.FREEZE]],
+    [FighterState.SHOCKED]: [
+      ["shocked", FIGHTER_HURT_DELAY],
+      ["hit-face-1", 4],
+      ["shocked", 4],
+      ["hit-face-1", 4],
+      ["shocked", 4],
+      ["shocked", FrameDelay.TRANSITION],
+    ],
     [FighterState.KNOCKDOWN]: [
       ["knockdown-1", FIGHTER_HURT_DELAY],
       ["knockdown-1", 10],

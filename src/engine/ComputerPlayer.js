@@ -32,6 +32,7 @@ import {
   tactics,
   THROW_REACH,
   THROW_WEIGHT_PER_BLOCK,
+  THUNDER_REACH,
 } from "../constants/computer.js";
 import { Control } from "../constants/control.js";
 import {
@@ -79,6 +80,7 @@ const airStates = [
 ];
 
 const downStates = [
+  FighterState.SHOCKED,
   FighterState.KNOCKDOWN,
   FighterState.TOSSED,
   FighterState.LYING,
@@ -116,6 +118,11 @@ const busyStates = [
   FighterState.SPIN_KNUCKLE,
   FighterState.TIGER_UPPERCUT,
   FighterState.TIGER_KNEE,
+  FighterState.ROLLING_ATTACK,
+  FighterState.BACKSTEP_ROLL,
+  FighterState.VERTICAL_ROLL,
+  FighterState.ROLL_BOUNCE,
+  FighterState.ELECTRIC_THUNDER,
   FighterState.SPECIAL_LAND,
   FighterState.THROW_FORWARD,
   FighterState.THROW_BACKWARD,
@@ -127,6 +134,7 @@ const lastingSpecialStates = [
   FighterState.FLASH_KICK,
   FighterState.CANNON_SPIKE,
   FighterState.TIGER_UPPERCUT,
+  FighterState.VERTICAL_ROLL,
 ];
 
 export const chance = (probability) => Math.random() < probability;
@@ -157,6 +165,9 @@ export class ComputerPlayer {
   crouchControls = [Control.DOWN];
   waitingControls = []; // Held while it waits for the right moment
   hasAirSpecial = true;
+  hasRisingCombo = true; // Its rising attack is fast enough for combos
+  walkInDistance = [50, 110]; // How close it walks up to someone
+  fireballJumps = FIREBALL_JUMPS;
 
   time = 0;
   controls = [];
@@ -355,7 +366,7 @@ export class ComputerPlayer {
   // Actions
 
   *walkIn() {
-    const target = randomBetween([50, 110]);
+    const target = randomBetween(this.walkInDistance);
     const time = randomBetween([250, 700]);
 
     yield* this.holdWhile(() => this.getDistance() > target, time, FORWARD);
@@ -400,6 +411,7 @@ export class ComputerPlayer {
 
     if (this.fighter.attackStruck) {
       const isStrong =
+        this.hasRisingCombo &&
         this.settings.hasStrongCombos &&
         this.hasHit() &&
         this.getDistance() <= STRONG_COMBO_REACH;
@@ -595,7 +607,7 @@ export class ComputerPlayer {
 
   *jumpOverFireball(fireball) {
     // Forward if there is still time for it, else straight up
-    const jump = FIREBALL_JUMPS.find(
+    const jump = this.fireballJumps.find(
       ({ speed, latest }) => this.getFireballTime(fireball, speed) >= latest
     );
 
@@ -665,6 +677,27 @@ export class ComputerPlayer {
     if (this.getDistance() <= LONG_KICK_REACH) {
       yield* this.attack(Control.MEDIUM_KICK, true);
       yield* this.cancelIntoSpecial();
+    }
+  }
+
+  // Gets away from the Electric Thunder, then kicks from out of its reach
+  *avoidThunder() {
+    const isOver = () => this.view.state !== FighterState.ELECTRIC_THUNDER;
+
+    yield* this.holdWhile(
+      () => this.getDistance() < THUNDER_REACH && !isOver(),
+      1500,
+      BACK
+    );
+
+    if (
+      this.getDistance() <= LONG_KICK_REACH &&
+      chance(this.settings.punish)
+    ) {
+      yield* this.attack(Control.MEDIUM_KICK, true);
+      yield* this.cancelIntoSpecial();
+    } else {
+      yield* this.holdWhile(() => !isOver(), 300, BACK, Control.DOWN);
     }
   }
 
@@ -747,6 +780,10 @@ export class ComputerPlayer {
       return;
     }
     this.fireballsInARow = 0;
+
+    if (state === FighterState.ELECTRIC_THUNDER) {
+      return chance(this.settings.guard) ? this.avoidThunder() : undefined;
+    }
 
     // Still coming: block. Already missed: hit back
     const isComing =

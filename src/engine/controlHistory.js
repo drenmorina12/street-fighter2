@@ -20,6 +20,9 @@ export const CHARGE_TIME = 800;
 const CHARGE_KEEP_TIME = 250;
 const CHARGE_EARLY_PRESS = 100;
 
+// Moves that need fast tapping: how long the taps can take in total
+export const TAPPING_TIME = 800;
+
 // What can be charged, and the direction that uses the charge
 const chargeEnds = {
   [SpecialMoveDirection.BACKWARD]: SpecialMoveDirection.FORWARD,
@@ -264,12 +267,44 @@ function isChargeUsed(charge, id, pressTime) {
   );
 }
 
+// Returns the last one of the buttons, if they were pressed often enough in a
+// short time. It doesn't matter which ones
+function getTappedButton(buttons, taps, id, earliestPress) {
+  const history = controlHistory[id];
+
+  const presses = history.flatMap((snapshot, index) =>
+    buttons
+      .filter((button) => {
+        const buttonIndex = buttonOrder.indexOf(button);
+        return (
+          snapshot.buttons[buttonIndex] &&
+          !history[index + 1]?.buttons[buttonIndex]
+        );
+      })
+      .map((button) => ({ button, time: snapshot.time }))
+  );
+  const first = presses[taps - 1];
+  const last = presses[0];
+
+  if (
+    first &&
+    last.time >= earliestPress &&
+    last.time - first.time <= TAPPING_TIME
+  ) {
+    return last.button;
+  }
+}
+
 // Returns the button that finished the special move, undefined if it wasn't done.
 // Buttons pressed before earliestPress don't count
 export function getSpecialMoveButton(specialMove, id, earliestPress) {
-  const { sequence, cancelledBy, charge } = specialMove;
+  const { sequence, cancelledBy, charge, taps } = specialMove;
   const directions = sequence.slice(0, -1);
   const buttons = specialMoveButtons[sequence.at(-1)];
+
+  if (taps) {
+    return getTappedButton(buttons, taps, id, earliestPress);
+  }
 
   return buttons.find((button) => {
     const pressTime = getButtonPressTime(id, button);

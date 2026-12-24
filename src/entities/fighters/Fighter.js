@@ -140,6 +140,10 @@ export class Fighter {
   // Where the victim is held on each frame of a throw, seen from the attacker.
   // frame is a frame of the THROWN animation, facing 1 is the attacker's direction
   throwHolds = {};
+  throwVelocity = THROW_VELOCITY;
+  throwsBehind = true; // Over the attacker, or away in front of them
+
+  voiceKoVolume = LOUD_VOICE_VOLUME;
 
   boxes = {
     push: { x: 0, y: 0, width: 0, height: 0 },
@@ -186,6 +190,7 @@ export class Fighter {
         FighterState.LOW_TIGER_SHOT,
         FighterState.SPIRAL_ARROW,
         FighterState.SPIN_KNUCKLE,
+        FighterState.ELECTRIC_THUNDER,
         FighterState.SPECIAL_LAND,
       ],
     },
@@ -498,12 +503,21 @@ export class Fighter {
         FighterState.CANNON_SPIKE,
         FighterState.TIGER_UPPERCUT,
         FighterState.TIGER_KNEE,
+        FighterState.ROLLING_ATTACK,
+        FighterState.BACKSTEP_ROLL,
+        FighterState.VERTICAL_ROLL,
+        FighterState.ROLL_BOUNCE,
       ],
+    },
+    [FighterState.SHOCKED]: {
+      init: this.handleShockedInit.bind(this),
+      update: this.handleShockedState.bind(this),
+      validFrom: hurtStateValidFrom,
     },
     [FighterState.KNOCKDOWN]: {
       init: this.handleKnockdownInit.bind(this),
       update: this.handleKnockdownState.bind(this),
-      validFrom: hurtStateValidFrom,
+      validFrom: [...hurtStateValidFrom, FighterState.SHOCKED],
     },
     [FighterState.LYING]: {
       init: this.handleLyingInit.bind(this),
@@ -898,6 +912,12 @@ export class Fighter {
     this.hurtShakeTimer = time.previous + FRAME_TIME;
   }
 
+  handleShockedInit(time) {
+    this.handleHurtInit(time);
+    this.slideVelocity = 0;
+    this.slideFriction = 0;
+  }
+
   handleKnockdownInit(time) {
     const { x, y } = this.isKo ? KO_VELOCITY : KNOCKDOWN_VELOCITY;
 
@@ -922,9 +942,10 @@ export class Fighter {
     control.isMediumPunch(this.playerId);
     control.isMediumKick(this.playerId);
 
-    // The victim always goes over the attacker. To throw them forward, the
+    // The victim always goes the same way. To throw them the other way, the
     // attacker first changes places with them and turns around
-    if (this.currentState === FighterState.THROW_FORWARD) {
+    const isForward = this.currentState === FighterState.THROW_FORWARD;
+    if (isForward === this.throwsBehind) {
       this.position.x = this.opponent.position.x;
       this.direction = -this.direction;
     }
@@ -940,11 +961,11 @@ export class Fighter {
     this.hurtBy = undefined;
   }
 
-  handleTossedInit(time, { x, y }) {
+  handleTossedInit(time, { x, y, isHarmless = false }) {
     this.velocity = { x, y };
 
     // A throw that ends after the round is over does no damage
-    if (!this.isInvincible) {
+    if (!isHarmless && !this.isInvincible) {
       this.takeDamage(time, undefined, FighterAttackStrength.THROW, false);
     }
   }
@@ -960,7 +981,7 @@ export class Fighter {
     );
 
     if (this.isKo) {
-      playSound(this.voiceKo, LOUD_VOICE_VOLUME);
+      playSound(this.voiceKo, this.voiceKoVolume);
     }
   }
 
@@ -1351,6 +1372,7 @@ export class Fighter {
 
   handleThrowState(time, _, camera) {
     const { opponent } = this;
+    const side = this.throwsBehind ? 1 : -1;
 
     if (opponent.currentState === FighterState.THROWN) {
       if (this.animationFrame < this.throwHolds[this.currentState].length) {
@@ -1358,11 +1380,11 @@ export class Fighter {
         return;
       }
 
-      opponent.direction = this.direction; // The victim is behind the attacker now
+      opponent.direction = this.direction * side; // Falls away from the attacker
       opponent.changeState(
         FighterState.TOSSED,
         time,
-        THROW_VELOCITY[this.currentState]
+        this.throwVelocity[this.currentState]
       );
     }
 
@@ -1370,12 +1392,23 @@ export class Fighter {
     const isTooClose =
       Math.abs(opponent.position.x - this.position.x) <
       this.boxes.push.width + 1;
-    this.velocity.x = isTooClose ? THROW_STEP_VELOCITY : 0;
+    this.velocity.x = isTooClose ? THROW_STEP_VELOCITY * side : 0;
 
     if (!this.isAnimationCompleted()) {
       return;
     }
     this.changeState(FighterState.IDLE, time);
+  }
+
+  // Everyone lights up for a moment, even in the air, and falls afterwards
+  handleShockedState(time) {
+    this.hurtShake = 0;
+    this.hurtShakeTimer = 0;
+
+    if (!this.isAnimationCompleted()) {
+      return;
+    }
+    this.changeState(FighterState.KNOCKDOWN, time);
   }
 
   handleKnockdownState(time) {
@@ -1456,7 +1489,8 @@ export class Fighter {
     hurtLocation,
     hurtBy,
     knocksDown = false,
-    attackHeight = undefined
+    attackHeight = undefined,
+    isShocking = false
   ) {
     const isBlocked = this.isBlockingHit(attackHeight);
     const { velocity, friction } = FighterAttackBaseData[attackStrength].slide;
@@ -1488,6 +1522,8 @@ export class Fighter {
         time,
         attackStrength
       );
+    } else if (isShocking) {
+      this.changeState(FighterState.SHOCKED, time);
     } else if (this.isKo || knocksDown) {
       this.changeState(FighterState.KNOCKDOWN, time);
     } else {
@@ -1559,8 +1595,13 @@ export class Fighter {
   }
 
   updateAttackBoxCollided(time) {
-    const { attackStrength, attackType, attackHeight, knocksDown } =
-      this.states[this.currentState];
+    const {
+      attackStrength,
+      attackType,
+      attackHeight,
+      knocksDown,
+      isShocking,
+    } = this.states[this.currentState];
 
     if (
       !attackType ||
@@ -1621,7 +1662,8 @@ export class Fighter {
         hurtLocation,
         FighterHurtBy.FIGHTER,
         knocksDown,
-        attackHeight
+        attackHeight,
+        isShocking
       );
 
       return;
@@ -1680,16 +1722,16 @@ export class Fighter {
   }
 
   updateSpecialMoves(time) {
-    const earliestPress = this.getEarliestSpecialPress(time);
-
-    if (earliestPress === undefined) {
-      return;
-    }
-
     for (const specialMove of this.specialMoves) {
-      const { state, maxHeight = Infinity } = specialMove;
+      const { state, maxHeight = Infinity, taps } = specialMove;
+
+      // Every tap starts an attack, so the last one has to cancel it at any time
+      const earliestPress = taps
+        ? time.previous - MOVE_DELAY
+        : this.getEarliestSpecialPress(time);
 
       if (
+        earliestPress === undefined ||
         !this.states[state].validFrom.includes(this.currentState) ||
         STAGE_FLOOR - this.position.y > maxHeight
       ) {

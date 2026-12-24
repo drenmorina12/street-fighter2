@@ -60,4 +60,18 @@ export const moveLists = {
       "JUMP HK > ↓ MP",
     ],
   },
+  [FighterId.BLANKA]: {
+    moves: [
+      ["ROLLING ATTACK", "HOLD ←, → P", SpecialMoveDirection.BACKWARD],
+      ["BACKSTEP ROLL", "HOLD ←, → K", SpecialMoveDirection.BACKWARD],
+      ["VERTICAL ROLL", "HOLD ↓, ↑ K", SpecialMoveDirection.DOWN],
+      ["ELECTRIC THUNDER", "TAP P FAST"],
+      THROW,
+    ],
+    combos: [
+      "HOLD ↙ MK > HP ROLLING ATTACK",
+      "HOLD ↙ MP > HP ROLLING ATTACK",
+      "JUMP HP > ↓ HK",
+    ],
+  },
 };

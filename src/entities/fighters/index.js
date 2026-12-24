@@ -1,11 +1,12 @@
 import { FighterId } from "../../constants/fighter.js";
+import { Blanka } from "./Blanka.js";
 import { Cammy } from "./Cammy.js";
 import { Guile } from "./Guile.js";
 import { Ken } from "./Ken.js";
 import { Ryu } from "./Ryu.js";
 import { Sagat } from "./Sagat.js";
 
-export { Cammy, Guile, Ken, Ryu, Sagat };
+export { Blanka, Cammy, Guile, Ken, Ryu, Sagat };
 
 const fighterClasses = {
   [FighterId.RYU]: Ryu,
@@ -13,6 +14,7 @@ const fighterClasses = {
   [FighterId.GUILE]: Guile,
   [FighterId.CAMMY]: Cammy,
   [FighterId.SAGAT]: Sagat,
+  [FighterId.BLANKA]: Blanka,
 };
 
 export const isFighterAvailable = (id) => id in fighterClasses;

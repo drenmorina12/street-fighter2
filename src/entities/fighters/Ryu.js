@@ -175,6 +175,9 @@ export class Ryu extends Shoto {
     ["block-crouch", [[[751, 46, 53, 61], [26, 58]], PushBox.CROUCH, HurtBox.BLOCK_CROUCH]],
     ["block-crouch-hit", [[[816, 46, 52, 61], [27, 58]], PushBox.CROUCH, HurtBox.BLOCK_CROUCH]],
 
+    // Shocked, by Blanka's Electric Thunder
+    ["shocked", [[[593, 2259, 85, 101], [49, 98]], PushBox.IDLE]],
+
     // Knockdown (no hurtboxes, a fighter who is down can't be hit)
     ["knockdown-1", [[[636, 2164, 82, 77], [36, 74]], PushBox.CROUCH]],
     ["knockdown-2", [[[726, 2197, 102, 45], [46, 50]], PushBox.CROUCH]],
@@ -492,6 +495,14 @@ export class Ryu extends Shoto {
     [FighterState.BLOCK_CROUCH]: [["block-crouch", FrameDelay.FREEZE]],
     [FighterState.BLOCK_STAND_HIT]: [["block-stand-hit", FrameDelay.FREEZE]],
     [FighterState.BLOCK_CROUCH_HIT]: [["block-crouch-hit", FrameDelay.FREEZE]],
+    [FighterState.SHOCKED]: [
+      ["shocked", FIGHTER_HURT_DELAY],
+      ["hit-face-1", 4],
+      ["shocked", 4],
+      ["hit-face-1", 4],
+      ["shocked", 4],
+      ["shocked", FrameDelay.TRANSITION],
+    ],
     [FighterState.KNOCKDOWN]: [
       ["knockdown-1", FIGHTER_HURT_DELAY],
       ["knockdown-1", 10],

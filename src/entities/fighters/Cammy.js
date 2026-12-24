@@ -274,6 +274,9 @@ export class Cammy extends Fighter {
     ["block-crouch", [[[169, 640, 62, 57], [25, 54]], PushBox.CROUCH, HurtBox.BLOCK_CROUCH]],
     ["block-crouch-hit", [[[250, 639, 63, 59], [21, 56]], PushBox.CROUCH, HurtBox.BLOCK_CROUCH]],
 
+    // Shocked, by Blanka's Electric Thunder
+    ["shocked", [[[11, 2688, 111, 119], [54, 107]], PushBox.IDLE]],
+
     // Knockdown (no hurtboxes, a fighter who is down can't be hit)
     ["knockdown-1", [[[6, 828, 113, 74], [57, 82]], PushBox.CROUCH]],
     ["knockdown-2", [[[140, 822, 130, 50], [62, 58]], PushBox.CROUCH]],
@@ -617,6 +620,14 @@ export class Cammy extends Fighter {
     [FighterState.BLOCK_CROUCH]: [["block-crouch", FrameDelay.FREEZE]],
     [FighterState.BLOCK_STAND_HIT]: [["block-stand-hit", FrameDelay.FREEZE]],
     [FighterState.BLOCK_CROUCH_HIT]: [["block-crouch-hit", FrameDelay.FREEZE]],
+    [FighterState.SHOCKED]: [
+      ["shocked", FIGHTER_HURT_DELAY],
+      ["hit-face-1", 4],
+      ["shocked", 4],
+      ["hit-face-1", 4],
+      ["shocked", 4],
+      ["shocked", FrameDelay.TRANSITION],
+    ],
     [FighterState.KNOCKDOWN]: [
       ["knockdown-1", FIGHTER_HURT_DELAY],
       ["knockdown-1", 10],

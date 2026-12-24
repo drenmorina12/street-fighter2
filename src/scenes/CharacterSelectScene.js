@@ -50,7 +50,7 @@ const MAP_COLOR = "#000066";
 
 const CURSOR_LABEL_HEIGHT = 4; // How far it's above the face
 
-const PREVIEW_X = 34; // From the edge of the screen
+const PREVIEW_X = 34; // From the edge of the screen, more for wide fighters
 const PREVIEW_FLOOR = 111; // Lower for someone who doesn't fit above it
 
 const DIFFICULTY_PANEL = [122, 36, 140, 82];
@@ -74,6 +74,16 @@ function getPreviewFloor({ animations, frames }) {
   });
 
   return Math.max(PREVIEW_FLOOR, ...heights);
+}
+
+// How far the fighter reaches behind their own position while standing
+function getPreviewX({ animations, frames, facesLeft }) {
+  const lengths = animations[FighterState.IDLE].map(([frameKey]) => {
+    const [[[, , width], [originX]]] = frames.get(frameKey);
+    return facesLeft ? width - originX : originX;
+  });
+
+  return Math.max(PREVIEW_X, ...lengths);
 }
 
 // In faces, how far the last row is moved to be in the middle
@@ -193,7 +203,7 @@ export class CharacterSelectScene {
     const fighter = new (getFighterClass(id))(side.id);
     const preview = new FighterPreview(
       fighter,
-      edge + PREVIEW_X * direction,
+      edge + getPreviewX(fighter) * direction,
       getPreviewFloor(fighter),
       direction
     );

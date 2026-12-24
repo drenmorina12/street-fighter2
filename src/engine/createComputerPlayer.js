@@ -1,5 +1,6 @@
 import { FighterId } from "../constants/fighter.js";
 import { gameState } from "../state/gameState.js";
+import { BlankaComputer } from "./BlankaComputer.js";
 import { CammyComputer } from "./CammyComputer.js";
 import { ComputerPlayer } from "./ComputerPlayer.js";
 import { GuileComputer } from "./GuileComputer.js";
@@ -9,6 +10,7 @@ const computerClasses = {
   [FighterId.GUILE]: GuileComputer,
   [FighterId.CAMMY]: CammyComputer,
   [FighterId.SAGAT]: SagatComputer,
+  [FighterId.BLANKA]: BlankaComputer,
 };
 
 export function createComputerPlayer(fighter, scene, difficulty) {

@@ -263,6 +263,9 @@ export class Sagat extends Fighter {
     ["block-stand", [[[6, 2913, 81, 123], [32, 120]], PushBox.IDLE, [[-8, -119, 24, 20], [-22, -100, 46, 48], [-18, -56, 46, 56]]]],
     ["block-crouch", [[[9, 3038, 88, 63], [33, 60]], PushBox.CROUCH, SagatHurtBox.CROUCH]],
 
+    // Shocked, by Blanka's Electric Thunder
+    ["shocked", [[[1, 3425, 96, 128], [55, 125]], PushBox.IDLE]],
+
     // Knockdown (no hurtboxes, a fighter who is down can't be hit)
     ["knockdown-1", [[[4, 3690, 107, 118], [54, 115]], PushBox.CROUCH]],
     ["knockdown-2", [[[114, 3717, 118, 58], [59, 62]], PushBox.CROUCH]],
@@ -538,6 +541,14 @@ export class Sagat extends Fighter {
     [FighterState.BLOCK_CROUCH]: [["block-crouch", FrameDelay.FREEZE]],
     [FighterState.BLOCK_STAND_HIT]: [["block-stand", FrameDelay.FREEZE]],
     [FighterState.BLOCK_CROUCH_HIT]: [["block-crouch", FrameDelay.FREEZE]],
+    [FighterState.SHOCKED]: [
+      ["shocked", FIGHTER_HURT_DELAY],
+      ["hit-face-1", 4],
+      ["shocked", 4],
+      ["hit-face-1", 4],
+      ["shocked", 4],
+      ["shocked", FrameDelay.TRANSITION],
+    ],
     [FighterState.KNOCKDOWN]: [
       ["knockdown-1", FIGHTER_HURT_DELAY],
       ["knockdown-1", 10],
