@@ -87,8 +87,16 @@ Rounds, KOs, time over, draws, knockdowns, result screens and rematches. `src/en
 - **Shocks:** an attack state with `isShocking` puts the opponent into `SHOCKED`. Every fighter needs a `"shocked"` frame and an animation for it.
 - **Rolls that bounce back:** `handleRollHit` changes to `ROLL_BOUNCE` as soon as a roll has struck, blocked or not.
 - **Throws that hit several times:** he bites them in `handleThrowState`. `throwHolds` has the positions, and `throwVelocity` how they fly off. With `isHarmless` the landing doesn't hurt, the bites already did. `throwsBehind` says if they go over the attacker or away in front of them.
-- **The computer:** `BlankaComputer.js` extends `ChargeComputer.js` too. It rolls in from far away and taps for a shock up close. The others stay away from the shocks, see `avoidThunder` in `ComputerPlayer.js`.
+- **The computer:** `BlankaComputer.js` extends `RushComputer.js`, a `ChargeComputer.js` for fighters without a fireball. It rolls in from far away and taps for a shock up close. The others stay away from the shocks, see `avoidThunder` in `ComputerPlayer.js`.
 - **His stage:** the people are part of the picture on the sheet. `villagePieces` in `BlankaStage.js` leaves out the ones who move, and their animations fill the gaps.
+
+**M. Bison** ✅ Done
+
+- **Through the opponent:** fighters don't push each other while `isPassingThrough` is true. The Psycho Crusher uses it from the moment it strikes. If it ends right on top of someone, `getStepSpeed` takes him off to the closest side.
+- **Two pictures for one frame:** his hands glow in two colors that take turns. `getSprite` in `Fighter.js` says where a frame is on the sheet, and `Bison.js` overrides it with the places in `secondGlow`.
+- **The Head Press** aims: `getStompSpeed` works out how fast he has to go to come down on the opponent's head. After it struck, `STOMP_BOUNCE` can be steered, and a punch turns it into `SKULL_DIVER`.
+- **Two hits:** the Scissor Kick clears `attackStruck` before the second kick.
+- **The computer:** `BisonComputer.js` extends `RushComputer.js` too. It keeps its charge while it blocks, flies in, and punishes a miss with the slide.
 
 **Per character (~1 week each):**
 
@@ -141,7 +149,7 @@ src/
     fighters/
       Fighter.js          # Base class - modify for new mechanics
       Shoto.js            # The special moves of Ken and Ryu
-      Ken.js, Ryu.js, Guile.js, Cammy.js, Sagat.js, Blanka.js  # Character-specific data
+      Ken.js, Ryu.js, Guile.js, Cammy.js, Sagat.js, Blanka.js, Bison.js  # Character-specific data
       shared/             # Shared components (shadows, effects)
       special/            # Special move entities (fireballs)
 
@@ -154,7 +162,8 @@ src/
   engine/
     ComputerPlayer.js     # The computer opponent
     ChargeComputer.js     # The same for fighters who charge
-    GuileComputer.js, CammyComputer.js, SagatComputer.js, BlankaComputer.js  # The same, playing as them
+    RushComputer.js       # The same for those of them without a fireball
+    GuileComputer.js, CammyComputer.js, SagatComputer.js, BlankaComputer.js, BisonComputer.js  # The same, playing as them
     InputHandler.js       # Keyboard, gamepads and the computer's controls
     MenuInput.js          # The same for the menus
 
@@ -250,6 +259,6 @@ src/
 
 ## 🎯 Current Status
 
-**Done:** M1 (Solid base), M2 (Full ground game), M3 (Complete match), M4 (Full movesets), M5 (Single player), M6 (Real game), Guile, Cammy, Sagat, Blanka, stage select, Ryu's, Guile's and Blanka's stage  
+**Done:** M1 (Solid base), M2 (Full ground game), M3 (Complete match), M4 (Full movesets), M5 (Single player), M6 (Real game), Guile, Cammy, Sagat, Blanka, M. Bison, stage select, Ryu's, Guile's and Blanka's stage  
 **Next:** More characters  
 **See:** `PROJECT_ROADMAP.md`

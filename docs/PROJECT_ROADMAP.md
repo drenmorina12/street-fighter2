@@ -1,7 +1,7 @@
 # Street Fighter 2 Clone - Project Roadmap
 
 **Last Updated:** December 24, 2026  
-**Status:** M1 to M6 done, Guile, Cammy, Sagat, Blanka and three more stages added, more characters next
+**Status:** M1 to M6 done, Guile, Cammy, Sagat, Blanka, M. Bison and three more stages added, more characters next
 
 ---
 
@@ -228,7 +228,7 @@ The stage select came later, see below.
 
 Voices for everyone except Zangief are already in `sounds/` (`voice-<name>-*.wav`), along with shared grunts, a hurt voice and a laugh.
 
-The portraits, names and win quotes of the original eight are ready for all menu screens too (`src/constants/roster.js`), so only their fighting sprites are missing. The other New Challengers need those as well, the character select has room for two more next to Cammy and Sagat.
+The portraits, names and win quotes of the original eight are ready for all menu screens too (`src/constants/roster.js`), so only their fighting sprites are missing. The other New Challengers need those as well, the character select has room for one more next to Cammy, Sagat and M. Bison.
 
 **Known limits:**
 
@@ -244,6 +244,10 @@ The portraits, names and win quotes of the original eight are ready for all menu
 - His portraits in the menus are greener than he is in a fight, because the two come from different versions of the game.
 - His three bites count as light hits, so his throw scores 300 points instead of 1000.
 - The computer's Blanka wins about 6 or 7 out of 10 matches against the other computers on easy, half of them on medium and 4 out of 10 on hard. Guile and Sagat beat him most often.
+- M. Bison has no stage of his own yet either.
+- There is no voice for him in the sound files, so he laughs like Sagat, and his Psycho Crusher has the sound of a strong wind.
+- His intro with the cape and the Devil Reverse are left out.
+- The computer's M. Bison wins about half of his matches against the other computers on every difficulty. On hard, Guile beats him most often, 4 out of 5 times.
 
 - [ ] E. Honda
 - [x] Blanka (Rolling Attack, Backstep Roll, Vertical Roll and Electric Thunder, and the computer can play him)
@@ -254,7 +258,8 @@ The portraits, names and win quotes of the original eight are ready for all menu
 - [x] Cammy (Spiral Arrow, Cannon Spike and Spin Knuckle, and the computer can play her)
 - [x] Sagat (high and low Tiger Shot, Tiger Uppercut and Tiger Knee, and the computer can play him)
 - [ ] T. Hawk, Fei Long and Dee Jay
-- [ ] Balrog, Vega and M. Bison
+- [x] M. Bison (Psycho Crusher, Scissor Kick, Head Press and Skull Diver, and the computer can play him)
+- [ ] Balrog and Vega
 
 ### **New Stages**
 

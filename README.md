@@ -6,7 +6,7 @@ This is a browser-based 2D fighting game inspired by Street Fighter II. The game
 
 ## 🕹️ Features
 
-- ✅ Six playable characters: **Ryu**, **Ken**, **Guile**, **Cammy**, **Sagat** and **Blanka**
+- ✅ Seven playable characters: **Ryu**, **Ken**, **Guile**, **Cammy**, **Sagat**, **Blanka** and **M. Bison**
 - ✅ Controller & keyboard support
 - ✅ Fully animated basic attacks:
   - Light, Medium, and Heavy Punch
@@ -21,7 +21,7 @@ This is a browser-based 2D fighting game inspired by Street Fighter II. The game
 - ✅ Move list on the screen while you fight (**Settings > Move list**)
 - ✅ Same fighter on both sides, with a second costume colour
 - ✅ Best of three matches with KOs, a timer, victory poses and rematches
-- ✅ Special moves: **Hadouken**, **Shoryuken**, **Tatsumaki**, **Sonic Boom**, **Flash Kick**, **Spiral Arrow**, **Cannon Spike**, **Spin Knuckle**, **Tiger Shot** (high and low), **Tiger Uppercut**, **Tiger Knee**, **Rolling Attack**, **Backstep Roll**, **Vertical Roll** and **Electric Thunder**
+- ✅ Special moves: **Hadouken**, **Shoryuken**, **Tatsumaki**, **Sonic Boom**, **Flash Kick**, **Spiral Arrow**, **Cannon Spike**, **Spin Knuckle**, **Tiger Shot** (high and low), **Tiger Uppercut**, **Tiger Knee**, **Rolling Attack**, **Backstep Roll**, **Vertical Roll**, **Electric Thunder**, **Psycho Crusher**, **Scissor Kick**, **Head Press** and **Skull Diver**
 - ✅ Throws
 - ✅ Combos with a hit counter
 - ✅ Four stages with their own music: Ryu's, Ken's, Guile's and Blanka's
@@ -77,7 +77,7 @@ The keys go by their position on a US keyboard. The first controller is player 1
 
 Written for a fighter facing right. Facing left, swap ← and →.
 
-To see the special moves and some combos while you play, turn on **Settings > Move list**, from the main menu or the pause menu. It shows them on your side of the screen, with your own keys, or the buttons if your controller is connected. The arrows turn around together with your fighter. Against the computer, only your own list shows up. The moves of Guile and Blanka light up green when you have held the direction for long enough.
+To see the special moves and some combos while you play, turn on **Settings > Move list**, from the main menu or the pause menu. It shows them on your side of the screen, with your own keys, or the buttons if your controller is connected. The arrows turn around together with your fighter. Against the computer, only your own list shows up. The moves of Guile, Blanka and M. Bison light up green when you have held the direction for long enough.
 
 Everything before a `>` in the list has to hit first:
 
@@ -147,6 +147,18 @@ He walks slowly and is easy to hit, but his arms and legs reach far. Keep people
 
 Holding ↙ charges all three rolls and blocks at the same time. After a roll hits, or is blocked, he bounces back. If it misses he is easy to hit, so don't roll at people who are waiting for it. For a combo, hold ↙, hit with a crouching medium kick, then → + heavy punch. To make the tapping easier, change `TAPPING_TIME` in `src/engine/controlHistory.js`.
 
+### M. Bison
+
+| Move           | Input                                         | Good to know                                                               |
+| -------------- | --------------------------------------------- | -------------------------------------------------------------------------- |
+| Psycho Crusher | Hold ← for about a second, then → + any punch | Flies through them and knocks down. Stronger punches go faster and further |
+| Scissor Kick   | Hold ← for about a second, then → + any kick  | Hits twice. Stronger kicks go further                                      |
+| Head Press     | Hold ↓ for about a second, then ↑ + any kick  | Aims for their head. Stronger kicks reach further. Can go over fireballs   |
+| Skull Diver    | Any punch after a Head Press                  | Dives down on them. Has to be blocked standing                             |
+| Slide          | ↓ + heavy kick                                | Slides far and knocks down. Has to be blocked low                          |
+
+Holding ↙ charges everything and blocks at the same time. After a Head Press he bounces up, blocked or not: steer with ← and →, or dive with a punch. For a combo, hold ↙, hit with a crouching medium kick, then → + any kick. He has no special move against people who jump in, so block them, or use the standing heavy kick.
+
 ---
 
 ## 🧠 Project Structure
@@ -177,7 +189,7 @@ Set the `ENABLE_DEBUG` constant to `true`:
 Reaction times, how often it blocks, and how much it likes each move:
 
 **File:** `src/constants/computer.js`  
-Change `difficultySettings` for one level, or `tactics` for all of them (`guileTactics` for Guile, `cammyTactics` for Cammy, `sagatTactics` for Sagat, `blankaTactics` for Blanka).
+Change `difficultySettings` for one level, or `tactics` for all of them (`guileTactics` for Guile, `cammyTactics` for Cammy, `sagatTactics` for Sagat, `blankaTactics` for Blanka, `bisonTactics` for M. Bison).
 
 ## 🚧 TODO
 
