@@ -1,7 +1,7 @@
 # Street Fighter 2 Clone - Project Roadmap
 
 **Last Updated:** December 24, 2026  
-**Status:** M1 to M6 done, Guile, Cammy and two more stages added, more characters next
+**Status:** M1 to M6 done, Guile, Cammy, Sagat and two more stages added, more characters next
 
 ---
 
@@ -228,7 +228,7 @@ The stage select came later, see below.
 
 Voices for everyone except Zangief are already in `sounds/` (`voice-<name>-*.wav`), along with shared grunts, a hurt voice and a laugh.
 
-The portraits, names and win quotes of the original eight are ready for all menu screens too (`src/constants/roster.js`), so only their fighting sprites are missing. The other New Challengers need those as well, the character select has room for three more next to Cammy.
+The portraits, names and win quotes of the original eight are ready for all menu screens too (`src/constants/roster.js`), so only their fighting sprites are missing. The other New Challengers need those as well, the character select has room for two more next to Cammy and Sagat.
 
 **Known limits:**
 
@@ -237,6 +237,9 @@ The portraits, names and win quotes of the original eight are ready for all menu
 - Her sheet has no beaten portrait, so the win screen shows her with her eyes closed or half closed.
 - The Hooligan Combination, super combos and air throws are left out.
 - On hard, the computer's Guile wins most matches against the computer's Cammy. He also beats Ken and Ryu more often than not.
+- The computer's Sagat wins more often than not too, about 6 out of 10 matches against the other computers on medium and hard, and 8 out of 10 on easy.
+- Sagat has no stage of his own yet, so a match against him starts on the other fighter's stage.
+- Only the heavy Shoryuken gets through a high Tiger Shot without perfect timing.
 
 - [ ] E. Honda
 - [ ] Blanka
@@ -245,7 +248,9 @@ The portraits, names and win quotes of the original eight are ready for all menu
 - [ ] Zangief
 - [ ] Dhalsim
 - [x] Cammy (Spiral Arrow, Cannon Spike and Spin Knuckle, and the computer can play her)
+- [x] Sagat (high and low Tiger Shot, Tiger Uppercut and Tiger Knee, and the computer can play him)
 - [ ] T. Hawk, Fei Long and Dee Jay
+- [ ] Balrog, Vega and M. Bison
 
 ### **New Stages**
 
@@ -256,6 +261,7 @@ The announcer's country names (`announcer-china.wav` etc.) and more sounds for b
 - [x] Guile's stage (USA), with a crate that breaks
 - [ ] Blanka's stage (Brazil)
 - [ ] Chun-Li's stage (China)
+- [ ] Sagat's stage (Thailand)
 
 ### **Polish & Effects**
 

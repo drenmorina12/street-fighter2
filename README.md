@@ -6,7 +6,7 @@ This is a browser-based 2D fighting game inspired by Street Fighter II. The game
 
 ## 🕹️ Features
 
-- ✅ Four playable characters: **Ryu**, **Ken**, **Guile** and **Cammy**
+- ✅ Five playable characters: **Ryu**, **Ken**, **Guile**, **Cammy** and **Sagat**
 - ✅ Controller & keyboard support
 - ✅ Fully animated basic attacks:
   - Light, Medium, and Heavy Punch
@@ -21,7 +21,7 @@ This is a browser-based 2D fighting game inspired by Street Fighter II. The game
 - ✅ Move list on the screen while you fight (**Settings > Move list**)
 - ✅ Same fighter on both sides, with a second costume colour
 - ✅ Best of three matches with KOs, a timer, victory poses and rematches
-- ✅ Special moves: **Hadouken**, **Shoryuken**, **Tatsumaki**, **Sonic Boom**, **Flash Kick**, **Spiral Arrow**, **Cannon Spike** and **Spin Knuckle**
+- ✅ Special moves: **Hadouken**, **Shoryuken**, **Tatsumaki**, **Sonic Boom**, **Flash Kick**, **Spiral Arrow**, **Cannon Spike**, **Spin Knuckle**, **Tiger Shot** (high and low), **Tiger Uppercut** and **Tiger Knee**
 - ✅ Throws
 - ✅ Combos with a hit counter
 - ✅ Three stages with their own music: Ryu's, Ken's and Guile's
@@ -124,6 +124,17 @@ Holding ↙ charges both and blocks at the same time. You can also charge during
 
 She has no fireball, but she walks the fastest. For a combo, hit with a crouching medium kick, then do the Spiral Arrow.
 
+### Sagat
+
+| Move           | Input             | Good to know                                                                |
+| -------------- | ----------------- | --------------------------------------------------------------------------- |
+| Tiger Shot     | ↓ ↘ → + any punch | Flies high: hard to jump over, but it misses crouching fighters             |
+| Low Tiger Shot | ↓ ↘ → + any kick  | Hits crouching fighters too, but is easier to jump over                     |
+| Tiger Uppercut | → ↓ ↘ + any punch | Beats jump attacks. Don't end on →. You can't be hit on the way up          |
+| Tiger Knee     | → ↓ ↘ + any kick  | Leaps forward and knocks down. Stronger kicks go further                    |
+
+He walks slowly and is easy to hit, but his arms and legs reach far. Keep people away with both Tiger Shots, and use the Tiger Uppercut when they jump in. For a combo, hit with a crouching medium punch, then do the Low Tiger Shot.
+
 ---
 
 ## 🧠 Project Structure
@@ -154,7 +165,7 @@ Set the `ENABLE_DEBUG` constant to `true`:
 Reaction times, how often it blocks, and how much it likes each move:
 
 **File:** `src/constants/computer.js`  
-Change `difficultySettings` for one level, or `tactics` for all of them (`guileTactics` for Guile, `cammyTactics` for Cammy).
+Change `difficultySettings` for one level, or `tactics` for all of them (`guileTactics` for Guile, `cammyTactics` for Cammy, `sagatTactics` for Sagat).
 
 ## 🚧 TODO
 

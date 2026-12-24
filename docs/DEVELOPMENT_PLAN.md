@@ -74,6 +74,13 @@ Rounds, KOs, time over, draws, knockdowns, result screens and rematches. `src/en
 - **Through fireballs:** override `canBeHitByFireball`, see the light Spin Knuckle.
 - **The computer:** `CammyComputer.js` has no fireball to keep people away, so it stops just out of reach and hits back when they miss.
 
+**Sagat** ✅ Done
+
+- **Taller fighters:** he has his own hurtboxes in `Sagat.js`, the shared ones would leave out his head. The preview on the character select moves tall fighters down, see `getPreviewFloor`.
+- **Two fireballs:** `TigerShot.js` has the high one, and the low one extends it with its own height. Each state picks the class it throws.
+- **Fireballs that meet:** both disappear, even at different heights. `getTouchedFireball` in `Fireball.js` looks for that.
+- **The computer:** `SagatComputer.js` mixes both heights, and answers a fireball with one of his own. Its other numbers are in `sagatTactics` and `sagatPokes`.
+
 **Per character (~1 week each):**
 
 1. Extract sprite coordinates
@@ -125,7 +132,7 @@ src/
     fighters/
       Fighter.js          # Base class - modify for new mechanics
       Shoto.js            # The special moves of Ken and Ryu
-      Ken.js, Ryu.js, Guile.js, Cammy.js  # Character-specific data
+      Ken.js, Ryu.js, Guile.js, Cammy.js, Sagat.js  # Character-specific data
       shared/             # Shared components (shadows, effects)
       special/            # Special move entities (fireballs)
 
@@ -137,7 +144,7 @@ src/
 
   engine/
     ComputerPlayer.js     # The computer opponent
-    GuileComputer.js, CammyComputer.js  # The same, playing as them
+    GuileComputer.js, CammyComputer.js, SagatComputer.js  # The same, playing as them
     InputHandler.js       # Keyboard, gamepads and the computer's controls
     MenuInput.js          # The same for the menus
 
@@ -233,6 +240,6 @@ src/
 
 ## 🎯 Current Status
 
-**Done:** M1 (Solid base), M2 (Full ground game), M3 (Complete match), M4 (Full movesets), M5 (Single player), M6 (Real game), Guile, Cammy, stage select, Ryu's and Guile's stage  
+**Done:** M1 (Solid base), M2 (Full ground game), M3 (Complete match), M4 (Full movesets), M5 (Single player), M6 (Real game), Guile, Cammy, Sagat, stage select, Ryu's and Guile's stage  
 **Next:** More characters  
 **See:** `PROJECT_ROADMAP.md`
