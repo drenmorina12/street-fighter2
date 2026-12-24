@@ -76,6 +76,7 @@ export const roster = [
   },
   {
     id: FighterId.BLANKA,
+    stageId: StageId.BLANKA,
     tag: [56, 56, 57, 9],
     face: [222, 573, 32, 32],
     name: [226, 254, 96, 15],
