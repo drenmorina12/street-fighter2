@@ -1,7 +1,7 @@
 # Street Fighter 2 Clone - Project Roadmap
 
-**Last Updated:** December 24, 2026  
-**Status:** M1 to M6 done, Guile, Cammy, Sagat, Blanka, M. Bison, Dhalsim and four more stages added, more characters next
+**Last Updated:** December 28, 2026  
+**Status:** M1 to M6 done, Guile, Cammy, Sagat, Blanka, M. Bison, Dhalsim, Zangief and five more stages added, more characters next
 
 ---
 
@@ -252,12 +252,18 @@ The portraits, names and win quotes of the original eight are ready for all menu
 - He has no air throws, and only one throw from up close for each direction.
 - The computer's Dhalsim wins about half of his matches against the other computers on every difficulty.
 - The computer's Blanka has trouble with someone who only uses Dhalsim's long punches and kicks.
+- There is no voice for Zangief in the sound files, so he uses the shared grunts and the laugh.
+- Some of his attacks share their pictures on the sheet: the crouching medium and heavy punch, and the crouching light and medium kick.
+- His grabs only need a half circle instead of the original full circle, that is hard to do with a keyboard.
+- The computer's Zangief wins about half of his matches against the other computers on easy, 6 out of 10 on medium and 4 or 5 out of 10 on hard. Guile beats him most often there, 5 out of 6 times.
+- On hard, the computer's M. Bison has trouble with someone who only uses the Double Lariat.
+- How long the frames of an animation last depends a little on the monitor: at 60 Hz it can be one screen frame longer than at 59.94 Hz. It's the same for everyone in a match, but some combos have a bit less time on one of them.
 
 - [ ] E. Honda
 - [x] Blanka (Rolling Attack, Backstep Roll, Vertical Roll and Electric Thunder, and the computer can play him)
 - [x] Guile (Sonic Boom and Flash Kick with the original charge inputs, and the computer can play him)
 - [ ] Chun-Li
-- [ ] Zangief
+- [x] Zangief (Spinning Piledriver, Running Grab, Double Lariat and Banishing Flat, and the computer can play him)
 - [x] Dhalsim (Yoga Fire, Yoga Flame, Yoga Blast, Yoga Teleport and dives, and the computer can play him)
 - [x] Cammy (Spiral Arrow, Cannon Spike and Spin Knuckle, and the computer can play her)
 - [x] Sagat (high and low Tiger Shot, Tiger Uppercut and Tiger Knee, and the computer can play him)
@@ -274,6 +280,7 @@ The announcer's country names (`announcer-china.wav` etc.) and more sounds for b
 - [x] Guile's stage (USA), with a crate that breaks
 - [x] Blanka's stage (Brazil), with a village that watches the fight
 - [x] Dhalsim's stage (India), with six elephants and two vases that break
+- [x] Zangief's stage (USSR), with a cheering crowd and a fire extinguisher that flies off
 - [ ] Chun-Li's stage (China)
 - [ ] Sagat's stage (Thailand)
 

@@ -100,12 +100,23 @@ Rounds, KOs, time over, draws, knockdowns, result screens and rematches. `src/en
 
 **Dhalsim** ✅ Done
 
-- **Long and close attacks:** `changeState` in `Dhalsim.js` picks the animation from `longAttacks` or `closeAttacks`, by the distance to the opponent. The stretched arms and legs have hurtboxes, and `blockDistance` is longer, so that people can guard against them.
+- **Long and close attacks:** `pickAttackAnimation` in `Fighter.js` picks the animation from `farAttacks` or `closeAttacks`, by the distance to the opponent. The stretched arms and legs have hurtboxes, and `blockDistance` is longer, so that people can guard against them.
 - **Flames** are drawn on top of him with `drawSprite`, because they are separate pictures on the sheet. `repeatSpin` keeps them burning until they hit.
 - **The teleport:** `travelUnseen` moves him a bit in every frame while he is gone, otherwise the camera would jump.
 - **Dives:** `getDiveButton` turns a jump into a `DRILL_KICK` or a `YOGA_MUMMY`.
 - **The computer:** `DhalsimComputer.js` stays far away and hits from there, `keepsDistance` says how often. The others jump in more when they can't reach him, see `isOutranged` in `ComputerPlayer.js` and `OUTRANGED_WEIGHTS`.
 - **His stage:** `shared/Elephant.js` raises its trunk from time to time, and all of them do at a KO. The preview on the character select has no match, so a stage can't count on `battle.match`.
+
+**Zangief** ✅ Done
+
+- **Grabs:** `PILEDRIVER_GRAB` and `RUNNING_GRAB` reach for the opponent. If `canGrab` says yes, `grabOpponent` starts the throw, one of `specialThrowStates`. `throwHolds` has the positions, relative to him, so they can go up into the air together.
+- **Damage of a grab:** `throwHitStrength` says how strong the frames in `throwHits` are. The piledriver has its own strength in `FighterAttackBaseData`.
+- **Half circles:** they work in both directions, without the last step too. With `isStrict` there can't be a step to the side in between, or they would come out by accident. A full circle ends in a jump, so grabs still work up to `GRAB_MAX_HEIGHT` above the floor.
+- **Two buttons:** `isPair` is for special moves with two punches or two kicks, pressed within `PAIR_TIME`.
+- **Who is in front:** `updateDrawOrder` in `BattleScene.js` draws whoever is held in a throw behind the other one.
+- **The camera** moves at most `SCROLL_SPEED`, so it doesn't jump when a throw takes someone far away.
+- **The computer:** `ZangiefComputer.js` walks in and grabs, also after blocking an attack. The others kick when he reaches for them, see `stopGrab` and `duckLariat` in `ComputerPlayer.js`.
+- **His stage:** the supports of the scaffold go on at the top of the floor, so both have to scroll equally fast there. `FRONT_FENCE_X` keeps the fence at the front out of the way.
 
 **Per character (~1 week each):**
 
@@ -158,7 +169,7 @@ src/
     fighters/
       Fighter.js          # Base class - modify for new mechanics
       Shoto.js            # The special moves of Ken and Ryu
-      Ken.js, Ryu.js, Guile.js, Cammy.js, Sagat.js, Blanka.js, Bison.js, Dhalsim.js  # Character-specific data
+      Ken.js, Ryu.js, Guile.js, Cammy.js, Sagat.js, Blanka.js, Bison.js, Dhalsim.js, Zangief.js  # Character-specific data
       shared/             # Shared components (shadows, effects)
       special/            # Special move entities (fireballs)
 
@@ -172,7 +183,7 @@ src/
     ComputerPlayer.js     # The computer opponent
     ChargeComputer.js     # The same for fighters who charge
     RushComputer.js       # The same for those of them without a fireball
-    GuileComputer.js, CammyComputer.js, SagatComputer.js, BlankaComputer.js, BisonComputer.js, DhalsimComputer.js  # The same, playing as them
+    GuileComputer.js, CammyComputer.js, SagatComputer.js, BlankaComputer.js, BisonComputer.js, DhalsimComputer.js, ZangiefComputer.js  # The same, playing as them
     InputHandler.js       # Keyboard, gamepads and the computer's controls
     MenuInput.js          # The same for the menus
 
@@ -190,6 +201,7 @@ src/
 2. **Integration testing:** Test full attack sequences
 3. **Play testing:** Actually play the game
 4. **Balance testing:** Make sure it's fun
+5. **Two monitors:** a frame of an animation can last one screen frame longer at 60 Hz than at 59.94 Hz, because `updateAnimation` compares the exact times. Test combos and the computer with both
 
 ---
 
@@ -268,6 +280,6 @@ src/
 
 ## 🎯 Current Status
 
-**Done:** M1 (Solid base), M2 (Full ground game), M3 (Complete match), M4 (Full movesets), M5 (Single player), M6 (Real game), Guile, Cammy, Sagat, Blanka, M. Bison, Dhalsim, stage select, Ryu's, Guile's, Blanka's and Dhalsim's stage  
+**Done:** M1 (Solid base), M2 (Full ground game), M3 (Complete match), M4 (Full movesets), M5 (Single player), M6 (Real game), Guile, Cammy, Sagat, Blanka, M. Bison, Dhalsim, Zangief, stage select, Ryu's, Guile's, Blanka's, Dhalsim's and Zangief's stage  
 **Next:** More characters  
 **See:** `PROJECT_ROADMAP.md`

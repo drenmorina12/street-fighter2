@@ -6,7 +6,7 @@ This is a browser-based 2D fighting game inspired by Street Fighter II. The game
 
 ## 🕹️ Features
 
-- ✅ Eight playable characters: **Ryu**, **Ken**, **Guile**, **Cammy**, **Sagat**, **Blanka**, **M. Bison** and **Dhalsim**
+- ✅ Nine playable characters: **Ryu**, **Ken**, **Guile**, **Cammy**, **Sagat**, **Blanka**, **M. Bison**, **Dhalsim** and **Zangief**
 - ✅ Controller & keyboard support
 - ✅ Fully animated basic attacks:
   - Light, Medium, and Heavy Punch
@@ -21,11 +21,11 @@ This is a browser-based 2D fighting game inspired by Street Fighter II. The game
 - ✅ Move list on the screen while you fight (**Settings > Move list**)
 - ✅ Same fighter on both sides, with a second costume colour
 - ✅ Best of three matches with KOs, a timer, victory poses and rematches
-- ✅ Special moves: **Hadouken**, **Shoryuken**, **Tatsumaki**, **Sonic Boom**, **Flash Kick**, **Spiral Arrow**, **Cannon Spike**, **Spin Knuckle**, **Tiger Shot** (high and low), **Tiger Uppercut**, **Tiger Knee**, **Rolling Attack**, **Backstep Roll**, **Vertical Roll**, **Electric Thunder**, **Psycho Crusher**, **Scissor Kick**, **Head Press**, **Skull Diver**, **Yoga Fire**, **Yoga Flame**, **Yoga Blast** and **Yoga Teleport**
+- ✅ Special moves: **Hadouken**, **Shoryuken**, **Tatsumaki**, **Sonic Boom**, **Flash Kick**, **Spiral Arrow**, **Cannon Spike**, **Spin Knuckle**, **Tiger Shot** (high and low), **Tiger Uppercut**, **Tiger Knee**, **Rolling Attack**, **Backstep Roll**, **Vertical Roll**, **Electric Thunder**, **Psycho Crusher**, **Scissor Kick**, **Head Press**, **Skull Diver**, **Yoga Fire**, **Yoga Flame**, **Yoga Blast**, **Yoga Teleport**, **Spinning Piledriver**, **Atomic Suplex**, **Flying Powerbomb**, **Double Lariat** and **Banishing Flat**
 - ✅ Throws
 - ✅ Combos with a hit counter
-- ✅ Five stages with their own music: Ryu's, Ken's, Guile's, Blanka's and Dhalsim's
-- ✅ Signs, crates and vases that break when someone is knocked down onto them
+- ✅ Six stages with their own music: Ryu's, Ken's, Guile's, Blanka's, Dhalsim's and Zangief's
+- ✅ Signs, crates and vases that break when someone is knocked down onto them, and a fire extinguisher that flies off
 - ✅ Camera system with sliding stage
 - ✅ Depth illusion with animated background
 - ✅ UI with animated health bars
@@ -172,6 +172,19 @@ Holding ↙ charges everything and blocks at the same time. After a Head Press h
 
 His arms and legs stretch when the opponent is further away, and are short and fast up close. They can be hit too while they are out, so don't miss with them. He is slow, so keep people away with long punches and the Yoga Fire, and teleport when they get too close. For a combo, hit with a crouching medium kick, then do the Yoga Fire.
 
+### Zangief
+
+| Move                | Input                                        | Good to know                                                                                      |
+| ------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Spinning Piledriver | ← ↙ ↓ ↘ → + any punch                        | A throw that takes a third of the health bar. Heavier punches reach further, but take longer      |
+| Running Grab        | ← ↙ ↓ ↘ → + any kick                         | Up close it's an Atomic Suplex, after a few steps a Flying Powerbomb. Stronger kicks run further  |
+| Banishing Flat      | → ↓ ↘ + any punch                            | A green hand that knocks down and stops fireballs. Stronger punches go further. Slow if it misses |
+| Double Lariat       | Light and medium punch together              | Spins, and fireballs go through him. Move with ← and →. Misses crouching fighters                 |
+| Quick Lariat        | Light and medium kick together               | The same, but shorter                                                                             |
+| Dive                | ↓ + heavy punch or medium kick during a jump | A body splash or a knee drop. Has to be blocked standing                                          |
+
+Both grabs work in either direction, → ↘ ↓ ↙ ← too, and a quick full circle does as well. They can't be blocked, but a jump gets away from them, and he is easy to hit when he misses. He has no fireball: walk in bit by bit and block in between, get past fireballs with the Double Lariat or the Banishing Flat, and grab them once you are close. For a combo, hit with a crouching medium kick, then do the heavy Banishing Flat.
+
 ---
 
 ## 🧠 Project Structure
@@ -202,7 +215,7 @@ Set the `ENABLE_DEBUG` constant to `true`:
 Reaction times, how often it blocks, and how much it likes each move:
 
 **File:** `src/constants/computer.js`  
-Change `difficultySettings` for one level, or `tactics` for all of them (`guileTactics` for Guile, `cammyTactics` for Cammy, `sagatTactics` for Sagat, `blankaTactics` for Blanka, `bisonTactics` for M. Bison, `dhalsimTactics` for Dhalsim).
+Change `difficultySettings` for one level, or `tactics` for all of them (`guileTactics` for Guile, `cammyTactics` for Cammy, `sagatTactics` for Sagat, `blankaTactics` for Blanka, `bisonTactics` for M. Bison, `dhalsimTactics` for Dhalsim, `zangiefTactics` for Zangief).
 
 ## 🚧 TODO
 
