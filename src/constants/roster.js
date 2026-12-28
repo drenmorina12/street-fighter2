@@ -188,6 +188,7 @@ export const roster = [
   },
   {
     id: FighterId.ZANGIEF,
+    stageId: StageId.ZANGIEF,
     tag: [16, 72, 62, 9],
     face: [222, 605, 32, 32],
     name: [227, 380, 95, 15],

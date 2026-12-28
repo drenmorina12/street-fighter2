@@ -13,7 +13,7 @@ const VOLUME = 0.1;
 //   the stage, as seen from there
 // - frames: from whole to broken, all with the same width
 // - pieces: [frame, velocityX, velocityY], they fly off with every hit
-// - material: what it sounds like, "wood" or "glass"
+// - material: what it sounds like, "wood", "glass" or "metal"
 export class Breakable {
   damage = 0;
   flyingPieces = [];
