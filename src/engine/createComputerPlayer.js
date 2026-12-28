@@ -7,6 +7,7 @@ import { ComputerPlayer } from "./ComputerPlayer.js";
 import { DhalsimComputer } from "./DhalsimComputer.js";
 import { GuileComputer } from "./GuileComputer.js";
 import { SagatComputer } from "./SagatComputer.js";
+import { ZangiefComputer } from "./ZangiefComputer.js";
 
 const computerClasses = {
   [FighterId.GUILE]: GuileComputer,
@@ -15,6 +16,7 @@ const computerClasses = {
   [FighterId.BLANKA]: BlankaComputer,
   [FighterId.BISON]: BisonComputer,
   [FighterId.DHALSIM]: DhalsimComputer,
+  [FighterId.ZANGIEF]: ZangiefComputer,
 };
 
 export function createComputerPlayer(fighter, scene, difficulty) {

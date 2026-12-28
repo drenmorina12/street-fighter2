@@ -20,6 +20,9 @@ export const CHARGE_TIME = 800;
 const CHARGE_KEEP_TIME = 250;
 const CHARGE_EARLY_PRESS = 100;
 
+// Moves that need two buttons: how far apart they can be pressed
+const PAIR_TIME = 100;
+
 // Moves that need fast tapping: how long the taps can take in total
 export const TAPPING_TIME = 800;
 
@@ -194,8 +197,15 @@ export function getButtonPressTime(id, button) {
 
 // Goes back through the history to check that the directions were done in order.
 // A step can be a list, then any of its directions will do. Going on to the
-// cancelledBy direction before the button press makes it a different move
-function haveDirectionsMatched(steps, id, pressTime, cancelledBy) {
+// cancelledBy direction before the button press makes it a different move.
+// Usually there can be other directions in between, but with isStrict not
+// forward or backward
+function haveDirectionsMatched(
+  steps,
+  id,
+  pressTime,
+  { cancelledBy, isStrict }
+) {
   const history = controlHistory[id];
 
   let index = 0;
@@ -213,6 +223,9 @@ function haveDirectionsMatched(steps, id, pressTime, cancelledBy) {
       const { move, time } = history[index];
 
       if (isLastStep && move === cancelledBy && time <= pressTime) {
+        return false;
+      }
+      if (isStrict && !isLastStep && isSideways(history[index])) {
         return false;
       }
       index += 1;
@@ -295,15 +308,30 @@ function getTappedButton(buttons, taps, id, earliestPress) {
   }
 }
 
+// Returns the last one of the buttons, if two of them were pressed together
+function getPairedButton(buttons, id, earliestPress) {
+  const [last, first] = buttons
+    .map((button) => ({ button, time: getButtonPressTime(id, button) }))
+    .filter(({ time }) => time >= earliestPress)
+    .sort((a, b) => b.time - a.time);
+
+  if (first && last.time - first.time <= PAIR_TIME) {
+    return last.button;
+  }
+}
+
 // Returns the button that finished the special move, undefined if it wasn't done.
 // Buttons pressed before earliestPress don't count
 export function getSpecialMoveButton(specialMove, id, earliestPress) {
-  const { sequence, cancelledBy, charge, taps } = specialMove;
+  const { sequence, charge, taps, isPair } = specialMove;
   const directions = sequence.slice(0, -1);
   const buttons = specialMoveButtons[sequence.at(-1)];
 
   if (taps) {
     return getTappedButton(buttons, taps, id, earliestPress);
+  }
+  if (isPair) {
+    return getPairedButton(buttons, id, earliestPress);
   }
 
   return buttons.find((button) => {
@@ -313,7 +341,7 @@ export function getSpecialMoveButton(specialMove, id, earliestPress) {
       pressTime >= earliestPress &&
       (charge
         ? isChargeUsed(charge, id, pressTime)
-        : haveDirectionsMatched(directions, id, pressTime, cancelledBy))
+        : haveDirectionsMatched(directions, id, pressTime, specialMove))
     );
   });
 }

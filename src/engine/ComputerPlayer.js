@@ -13,6 +13,8 @@ import {
   JAB_REACH,
   JUMP_ATTACK_DELAY,
   JUMP_IN_RANGE,
+  LARIAT_CAUTION_TIME,
+  LARIAT_SAFE_ACTIONS,
   LONG_KICK_REACH,
   LOW_HEIGHT,
   MAX_FIREBALL_JUMP_CHANCE,
@@ -45,6 +47,7 @@ import {
   hurtStates,
   jumpAttackStates,
   jumpStates,
+  specialThrowStates,
   standingAttackStates,
   crouchAttackStates,
   crouchingStates,
@@ -104,6 +107,8 @@ const helplessStates = [
   FighterState.THROWN,
 ];
 
+const grabStates = [FighterState.PILEDRIVER_GRAB, FighterState.RUNNING_GRAB];
+
 const fireballStates = [FighterState.SPECIAL_1, FighterState.LOW_TIGER_SHOT];
 
 const busyStates = [
@@ -135,6 +140,11 @@ const busyStates = [
   FighterState.YOGA_FLAME,
   FighterState.YOGA_BLAST,
   FighterState.YOGA_TELEPORT,
+  FighterState.PILEDRIVER_GRAB,
+  FighterState.RUNNING_GRAB,
+  FighterState.DOUBLE_LARIAT,
+  FighterState.BANISHING_FLAT,
+  ...specialThrowStates,
   FighterState.SPECIAL_LAND,
   FighterState.THROW_FORWARD,
   FighterState.THROW_BACKWARD,
@@ -183,6 +193,8 @@ export class ComputerPlayer {
   fireballJumps = FIREBALL_JUMPS;
   jumpAttackDelay = JUMP_ATTACK_DELAY;
   counterReach = PUNISH_REACH; // For hitting back after a block
+  reversalReach = REVERSAL_REACH; // And for doing it with a rising attack
+  downDistance = DOWN_DISTANCE;
 
   time = 0;
   controls = [];
@@ -196,6 +208,7 @@ export class ComputerPlayer {
   seenFireballs = new WeakSet();
   castTime = 0; // When the opponent started their last fireball
   lastAttackTime = -Infinity; // When it last noticed an attack
+  lastLariatTime = -Infinity;
 
   fireballsInARow = 0; // Without any other attack in between
   blockedInARow = 0; // Its own attacks that the opponent blocked
@@ -276,6 +289,9 @@ export class ComputerPlayer {
 
     if (this.opponent.states[this.view.state].attackType) {
       this.lastAttackTime = this.time;
+    }
+    if (this.view.state === FighterState.DOUBLE_LARIAT) {
+      this.lastLariatTime = this.time;
     }
   }
 
@@ -519,7 +535,7 @@ export class ComputerPlayer {
 
   // Stays near an opponent on the floor, ready for when they get up
   *waitForOpponent() {
-    const target = randomBetween(DOWN_DISTANCE);
+    const target = randomBetween(this.downDistance);
     const isBlocking = chance(this.settings.guard);
 
     yield* this.holdWhile(() => this.getDistance() > target, 1000, FORWARD);
@@ -592,7 +608,7 @@ export class ComputerPlayer {
       1000,
       ...guard
     );
-    if (this.getDistance() <= REVERSAL_REACH && this.canUseRisingAttack()) {
+    if (this.getDistance() <= this.reversalReach && this.canUseRisingAttack()) {
       yield* this.risingAttack(LIGHT);
       return;
     }
@@ -701,6 +717,10 @@ export class ComputerPlayer {
     }
   }
 
+  *stopGrab() {
+    yield* this.stopApproach();
+  }
+
   // Gets away from the Electric Thunder, then kicks from out of its reach
   *avoidThunder() {
     const isOver = () => this.view.state !== FighterState.ELECTRIC_THUNDER;
@@ -718,6 +738,27 @@ export class ComputerPlayer {
       yield* this.longKick();
     } else {
       yield* this.holdWhile(() => !isOver(), 300, BACK, Control.DOWN);
+    }
+  }
+
+  // Zangief spins over someone who is crouching, but his legs can be kicked
+  *duckLariat() {
+    yield* this.holdWhile(
+      () =>
+        this.view.state === FighterState.DOUBLE_LARIAT &&
+        this.getDistance() > this.counterReach,
+      1500,
+      BACK,
+      Control.DOWN
+    );
+
+    if (
+      this.getDistance() <= this.counterReach &&
+      chance(this.settings.punish)
+    ) {
+      yield* this.longKick();
+    } else {
+      yield* this.guard(200);
     }
   }
 
@@ -796,6 +837,11 @@ export class ComputerPlayer {
       return this.stopApproach();
     }
 
+    // Blocking doesn't help against these, a kick from out of reach does
+    if (grabStates.includes(state) && chance(this.settings.punish)) {
+      return this.stopGrab();
+    }
+
     if (!this.opponent.states[state].attackType) {
       return;
     }
@@ -803,6 +849,9 @@ export class ComputerPlayer {
 
     if (state === FighterState.ELECTRIC_THUNDER) {
       return chance(this.settings.guard) ? this.avoidThunder() : undefined;
+    }
+    if (state === FighterState.DOUBLE_LARIAT) {
+      return chance(this.settings.guard) ? this.duckLariat() : undefined;
     }
 
     // Still coming: block. Already missed: hit back
@@ -860,9 +909,15 @@ export class ComputerPlayer {
     if (kind === TacticKind.GUARD && this.isUnderPressure()) {
       result *= PRESSURE_GUARD_WEIGHT;
     }
+    if (this.isLariatNear() && !LARIAT_SAFE_ACTIONS.includes(action)) {
+      result *= 1 - this.settings.punish;
+    }
 
     return result;
   }
+
+  // Whoever does it once might go on
+  isLariatNear = () => this.time < this.lastLariatTime + LARIAT_CAUTION_TIME;
 
   isUnderPressure = () =>
     this.time < this.lastAttackTime + PRESSURE_TIME &&

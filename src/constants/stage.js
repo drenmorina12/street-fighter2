@@ -6,6 +6,7 @@ export const STAGE_MID_POINT = STAGE_WIDTH / 2;
 export const STAGE_PADDING = 256;
 
 export const SCROLL_BOUNDRY = 100;
+export const SCROLL_SPEED = 720; // At most, faster than anyone can move
 
 export const StageId = {
   RYU: "ryu",

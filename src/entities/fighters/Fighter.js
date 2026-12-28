@@ -16,6 +16,7 @@ import {
   BLOCK_ATTACK_DISTANCE,
   BLOCK_FIREBALL_DISTANCE,
   BLOCK_SOUND_VOLUME,
+  CLOSE_ATTACK_DISTANCE,
   FALL_SOUND_VOLUME,
   LOUD_VOICE_VOLUME,
   blockValidFrom,
@@ -35,6 +36,7 @@ import {
   hurtStates,
   jumpAttackStates,
   jumpStates,
+  specialThrowStates,
   standingAttackStates,
   throwableStates,
   throwStates,
@@ -145,6 +147,12 @@ export class Fighter {
   throwsBehind = true; // Over the attacker, or away in front of them
   throwHits = {}; // The frames of a throw that hit the victim while they are held
   throwHitsLeft = [];
+  throwHitStrength = {}; // Light, unless it's in here
+
+  // Some attacks look different when the opponent is close
+  closeAttacks = {};
+  farAttacks = {};
+  isCloseAttack = false;
 
   voiceKoVolume = LOUD_VOICE_VOLUME;
 
@@ -199,6 +207,11 @@ export class Fighter {
         FighterState.YOGA_FLAME,
         FighterState.YOGA_BLAST,
         FighterState.YOGA_TELEPORT,
+        FighterState.PILEDRIVER_GRAB,
+        FighterState.RUNNING_GRAB,
+        FighterState.DOUBLE_LARIAT,
+        FighterState.BANISHING_FLAT,
+        ...specialThrowStates,
         FighterState.SPECIAL_LAND,
       ],
     },
@@ -665,6 +678,9 @@ export class Fighter {
       this.opponent.boxes.push.height
     );
 
+  isOpponentWithin = (distance) =>
+    Math.abs(this.opponent.position.x - this.position.x) < distance;
+
   // Some moves go on through the opponent after they hit
   isPassingThrough() {
     return false;
@@ -858,10 +874,22 @@ export class Fighter {
       return;
     }
 
+    this.pickAttackAnimation(newState);
     this.currentState = newState;
     this.setAnimationFrame(0, time);
 
     this.states[this.currentState].init(time, args);
+  }
+
+  pickAttackAnimation(state) {
+    if (!this.closeAttacks[state]) {
+      return;
+    }
+
+    this.isCloseAttack = this.isOpponentWithin(CLOSE_ATTACK_DISTANCE);
+    this.animations[state] = (
+      this.isCloseAttack ? this.closeAttacks : this.farAttacks
+    )[state];
   }
 
   // Go back to standing or crouching after an attack, a hit or a block
@@ -953,10 +981,6 @@ export class Fighter {
   }
 
   handleThrowInit(time, camera) {
-    this.resetVelocities();
-    this.resetSlide();
-    this.throwHitsLeft = [...(this.throwHits[this.currentState] ?? [])];
-
     // Both buttons are used up, so they don't come out as attacks afterwards
     control.isMediumPunch(this.playerId);
     control.isMediumKick(this.playerId);
@@ -968,6 +992,14 @@ export class Fighter {
       this.position.x = this.opponent.position.x;
       this.direction = -this.direction;
     }
+
+    this.grabOpponent(time, camera);
+  }
+
+  grabOpponent(time, camera) {
+    this.resetVelocities();
+    this.resetSlide();
+    this.throwHitsLeft = [...(this.throwHits[this.currentState] ?? [])];
 
     this.opponent.changeState(FighterState.THROWN, time);
     this.holdOpponent(time, camera);
@@ -1376,6 +1408,12 @@ export class Fighter {
       this.throwHolds[this.currentState][this.animationFrame];
 
     this.velocity.x = velocity ?? 0;
+    opponent.setAnimationFrame(frame, time);
+
+    // Without a position, the opponent stays where they are
+    if (x === undefined) {
+      return;
+    }
 
     opponent.direction = this.direction * facing;
     opponent.position.x = Math.min(
@@ -1385,24 +1423,21 @@ export class Fighter {
       ),
       camera.position.x + SCREEN_WIDTH - FIGHTER_DEFAULT_WIDTH
     );
-    opponent.position.y = STAGE_FLOOR + y;
-    opponent.setAnimationFrame(frame, time);
+    opponent.position.y = this.position.y + y;
   }
 
   // Blanka's bites, for example
   hitThrownOpponent(time) {
-    playSound(
-      this.soundHits[FighterAttackStrength.LIGHT][FighterAttackType.PUNCH]
-    );
+    const strength =
+      this.throwHitStrength[this.currentState] ?? FighterAttackStrength.LIGHT;
+    const sounds =
+      this.soundHits[strength] ?? this.soundHits[FighterAttackStrength.HEAVY];
+
+    playSound(sounds[FighterAttackType.PUNCH]);
 
     // Nothing counts anymore after the round is over
     if (!this.opponent.isInvincible) {
-      this.opponent.takeDamage(
-        time,
-        undefined,
-        FighterAttackStrength.LIGHT,
-        false
-      );
+      this.opponent.takeDamage(time, undefined, strength, false);
     }
   }
 
@@ -1769,10 +1804,11 @@ export class Fighter {
 
   updateSpecialMoves(time) {
     for (const specialMove of this.specialMoves) {
-      const { state, maxHeight = Infinity, taps } = specialMove;
+      const { state, maxHeight = Infinity, taps, isPair } = specialMove;
 
-      // Every tap starts an attack, so the last one has to cancel it at any time
-      const earliestPress = taps
+      // The first button starts an attack, so the last one has to cancel it at
+      // any time
+      const earliestPress = taps || isPair
         ? time.previous - MOVE_DELAY
         : this.getEarliestSpecialPress(time);
 

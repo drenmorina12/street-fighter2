@@ -101,6 +101,16 @@ export class BisonComputer extends RushComputer {
     yield* super.punish();
   }
 
+  // The slide goes under it
+  *duckLariat() {
+    if (this.getDistance() <= SLIDE_REACH && chance(this.settings.punish)) {
+      yield* this.sweep();
+      return;
+    }
+
+    yield* super.duckLariat();
+  }
+
   // The heavy kick goes up high enough for someone on their way down, but it
   // doesn't win every time
   *antiAir() {

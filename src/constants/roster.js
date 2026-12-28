@@ -187,7 +187,7 @@ export const roster = [
     winQuote: ["I'M THE STRONGEST WOMAN", "IN THE WORLD!"],
   },
   {
-    id: "Zangief",
+    id: FighterId.ZANGIEF,
     tag: [16, 72, 62, 9],
     face: [222, 605, 32, 32],
     name: [227, 380, 95, 15],
@@ -201,6 +201,19 @@ export const roster = [
       [518, 537, 128, 103],
     ],
     winQuote: ["MY STRENGTH IS MUCH", "GREATER THAN YOURS!"],
+    secondCostume: [
+      [0x700000, 0x000070],
+      [0xa80000, 0x0040a0],
+      [0xd84040, 0x3060d0],
+      [0xf85050, 0x6090f0],
+    ],
+    keptAreas: {
+      portraits: [
+        [293, 547, 60, 62],
+        [422, 554, 60, 62],
+        [551, 547, 60, 62],
+      ],
+    },
   },
   {
     id: FighterId.DHALSIM,

@@ -1,6 +1,5 @@
 import { Fighter } from "./Fighter.js";
 import {
-  CLOSE_ATTACK_DISTANCE,
   DIVE_MIN_HEIGHT,
   DRILL_KICK_VELOCITY,
   FIGHTER_DEFAULT_WIDTH,
@@ -341,7 +340,8 @@ export class Dhalsim extends Fighter {
   gravity = 760; // He almost floats
   fireballClass = YogaFire;
   blockDistance = LONG_ATTACK_DISTANCE;
-  isCloseAttack = false;
+  closeAttacks = closeAttacks;
+  farAttacks = longAttacks;
   teleportOffset = undefined; // From the opponent to where he appears again
 
   throwHits = { [FighterState.THROW_FORWARD]: NOOGIES };
@@ -1125,23 +1125,14 @@ export class Dhalsim extends Fighter {
     });
   }
 
-  // Some states look different every time, so pick the animation first
+  // The drill looks different with every button, so pick the animation first
   changeState(newState, time, args) {
-    if (closeAttacks[newState]) {
-      this.isCloseAttack = this.isOpponentClose();
-      this.animations[newState] = this.isCloseAttack
-        ? closeAttacks[newState]
-        : longAttacks[newState];
-    } else if (newState === FighterState.DRILL_KICK) {
+    if (newState === FighterState.DRILL_KICK) {
       this.animations[newState] = drills[args];
     }
 
     super.changeState(newState, time, args);
   }
-
-  isOpponentClose = () =>
-    Math.abs(this.opponent.position.x - this.position.x) <
-    CLOSE_ATTACK_DISTANCE;
 
   isLongAttack = () =>
     this.currentState === FighterState.CROUCH_MEDIUM_PUNCH ||

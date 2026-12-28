@@ -1,6 +1,7 @@
 import { SCREEN_WIDTH } from "../constants/game.js";
 import {
   SCROLL_BOUNDRY,
+  SCROLL_SPEED,
   STAGE_FLOOR,
   STAGE_HEIGHT,
   STAGE_PADDING,
@@ -13,7 +14,9 @@ export class Camera {
     this.fighters = fighters;
   }
 
-  update(_, ctx) {
+  update(time, ctx) {
+    const previousX = this.position.x;
+
     this.position.y =
       -6 +
       Math.floor(
@@ -51,6 +54,14 @@ export class Camera {
     if (this.position.x > STAGE_WIDTH + STAGE_PADDING - SCREEN_WIDTH) {
       this.position.x = STAGE_WIDTH + STAGE_PADDING - SCREEN_WIDTH;
     }
+
+    // Throws and teleports can move a fighter far away at once
+    const maxStep = SCROLL_SPEED * time.secondsPassed;
+    this.position.x = Math.max(
+      previousX - maxStep,
+      Math.min(previousX + maxStep, this.position.x)
+    );
+
     if (this.position.y < 0) {
       this.position.y = 0;
     }

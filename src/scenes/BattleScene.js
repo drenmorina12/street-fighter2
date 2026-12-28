@@ -15,6 +15,7 @@ import {
   FighterAttackStrength,
   FighterAttackBaseData,
   FIGHTER_HURT_DELAY,
+  FighterState,
   BLOCK_DAMAGE_MULTIPLIER,
   BLOCK_SCORE_MULTIPLIER,
 } from "../constants/fighter.js";
@@ -118,7 +119,7 @@ export class BattleScene {
 
   // Returns true if the hit was a KO
   handleAttackHit(time, attackerId, victimId, position, strength, isBlocked) {
-    const { score, damage } = FighterAttackBaseData[strength];
+    const { score, damage, slide } = FighterAttackBaseData[strength];
 
     gameState.fighters[attackerId].score += Math.floor(
       score * (isBlocked ? BLOCK_SCORE_MULTIPLIER : 1)
@@ -134,7 +135,7 @@ export class BattleScene {
 
     if (isKo) {
       this.hurtTimer = time.previous + KO_FREEZE_DELAY;
-    } else if (strength !== FighterAttackStrength.THROW) {
+    } else if (slide) {
       this.hurtTimer = time.previous + FIGHTER_HURT_DELAY * FRAME_TIME;
     }
     this.fighterDrawOrder = [victimId, attackerId]; // The attacker is drawn last, on top of the victim
@@ -193,6 +194,17 @@ export class BattleScene {
       } else {
         fighter.update(time, ctx, this.camera);
       }
+    }
+  }
+
+  // Whoever is held in a throw is drawn first, behind the other one
+  updateDrawOrder() {
+    const thrown = this.fighters.find(
+      (fighter) => fighter.currentState === FighterState.THROWN
+    );
+
+    if (thrown) {
+      this.fighterDrawOrder = [thrown.playerId, thrown.opponent.playerId];
     }
   }
 
@@ -262,6 +274,7 @@ export class BattleScene {
   updateBattle(time, ctx) {
     this.computer?.update(time);
     this.updateFighters(time, ctx);
+    this.updateDrawOrder();
     this.updateShadows(time, ctx);
     this.moveList.update(time);
     this.stage.update(time, this);

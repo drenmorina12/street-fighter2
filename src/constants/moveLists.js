@@ -100,4 +100,20 @@ export const moveLists = {
     ],
     combos: ["↓ MK > YOGA FIRE", "HP > YOGA FIRE", "JUMP HK > ↓ MK"],
   },
+  [FighterId.ZANGIEF]: {
+    moves: [
+      ["PILEDRIVER", "←↙↓↘→ P"],
+      ["RUNNING GRAB", "←↙↓↘→ K"],
+      ["BANISHING FLAT", "→↓↘ P"],
+      ["DOUBLE LARIAT", "LP + MP"],
+      ["QUICK LARIAT", "LK + MK"],
+      ["DIVE", "JUMP ↓ + HP OR MK"],
+      THROW,
+    ],
+    combos: [
+      "↓ MK > HP BANISHING FLAT",
+      "↓ HP > HP BANISHING FLAT",
+      "JUMP HP > ↓ MK",
+    ],
+  },
 };

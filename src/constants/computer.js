@@ -190,6 +190,22 @@ export const dhalsimTactics = [
   { action: "retreat", weight: 1.5, range: [0, 160], isPassive: true },
 ];
 
+// Zangief has to get close, and then he grabs
+export const zangiefTactics = [
+  { action: "walkIn", weight: 5, range: [105, Infinity], isAnswerToFireballs: true },
+  { action: "banishingFlat", weight: 2.5, range: [60, 160], kind: TacticKind.SPECIAL },
+  { action: "runningGrab", weight: 0.3, range: [70, 160], kind: TacticKind.SPECIAL },
+  { action: "lariat", weight: 1.3, range: [75, 125], kind: TacticKind.SPECIAL },
+  { action: "piledriver", weight: 4, range: [0, 95], kind: TacticKind.THROW },
+  { action: "jumpIn", weight: 1, range: [140, 200] },
+  { action: "poke", weight: 4, range: [0, 115] },
+  { action: "sweep", weight: 1.5, range: [0, 95] },
+  { action: "combo", weight: 2, range: [0, 95], kind: TacticKind.COMBO },
+  { action: "throwOpponent", weight: 0.7, range: [0, 80], kind: TacticKind.THROW },
+  { action: "guard", weight: 2, range: [0, 160], kind: TacticKind.GUARD, isPassive: true },
+  { action: "retreat", weight: 0.5, range: [0, 120], isPassive: true },
+];
+
 // How far ahead or behind on health it has to be to play safer or bolder
 export const HEALTH_LEAD = 40;
 export const PASSIVE_WEIGHT = { ahead: 1.5, behind: 0.5 };
@@ -205,6 +221,7 @@ export const OUTRANGED_WEIGHTS = {
   walkIn: 0.7,
   rollingAttack: 0.25,
   backstepRoll: 0.25,
+  lariat: 0.25,
 };
 
 // While the opponent keeps attacking from close by, it blocks more
@@ -296,6 +313,18 @@ export const dhalsimPokes = [
   { button: Control.HEAVY_PUNCH, isLow: false, reach: 218 },
 ];
 
+export const zangiefPokes = [
+  { button: Control.LIGHT_PUNCH, isLow: true, reach: 90 },
+  { button: Control.MEDIUM_PUNCH, isLow: true, reach: 90 },
+  { button: Control.LIGHT_PUNCH, isLow: false, reach: 95 },
+  { button: Control.HEAVY_PUNCH, isLow: false, reach: 95 },
+  { button: Control.LIGHT_KICK, isLow: false, reach: 100 },
+  { button: Control.MEDIUM_PUNCH, isLow: false, reach: 105 },
+  { button: Control.MEDIUM_KICK, isLow: false, reach: 105 },
+  { button: Control.LIGHT_KICK, isLow: true, reach: 105 },
+  { button: Control.MEDIUM_KICK, isLow: true, reach: 105 },
+];
+
 // Up to where the Spiral Arrow hits, from light to heavy
 export const SPIRAL_ARROW_REACH = [170, 230, Infinity];
 // From here it still arrives in time to hit back after a miss
@@ -340,6 +369,26 @@ export const DHALSIM_FIREBALL_JUMPS = [
   { isForward: false, speed: 0, earliest: 500, latest: 360 },
 ];
 
+// Zangief. The reaches go from the light to the heavy button, a bit less than what
+// he can do, since the opponent moves as well
+export const PILEDRIVER_GRAB_REACH = [62, 72, 82];
+export const RUNNING_GRAB_REACHES = [80, 110, 150];
+export const BANISHING_FLAT_REACH = [105, 115, 150];
+export const LARIAT_REACH = 125; // Against a jump
+export const LARIAT_ANTI_AIR_CHANCE = 0.7; // Else it blocks
+export const LARIAT_THROUGH_TIME = [200, 380]; // Before the fireball arrives (ms)
+export const LARIAT_THROUGH_CHANCE = 0.6;
+export const FLAT_ANSWER_TIME = 700; // Any less, and the hand is too late
+export const FLAT_ANSWER_CHANCE = 0.6;
+export const ZANGIEF_DOWN_DISTANCE = [55, 85];
+export const SPLASH_CHANCE = 0.35; // When he jumps in
+export const SPLASH_DELAY = [260, 420];
+export const GRAB_APPROACH_CHANCE = 0.4; // Waits with it for someone who walks in
+export const ZANGIEF_FIREBALL_JUMPS = [
+  { isForward: true, speed: 155, earliest: 245, latest: 175 },
+  { isForward: false, speed: 0, earliest: 400, latest: 240 },
+];
+
 // Blanka and Bison
 export const CLOSE_COMBO_REACH = 75;
 export const RUSH_JUMP_CHANCE = 0.4; // More often over fireballs than others
@@ -351,6 +400,10 @@ export const BISON_FIREBALL_JUMPS = [
   { isForward: true, speed: 180, earliest: 400, latest: 180 },
   { isForward: false, speed: 0, earliest: 340, latest: 230 },
 ];
+
+// Zangief's Double Lariat: a while after it, only these are safe (ms)
+export const LARIAT_CAUTION_TIME = 700;
+export const LARIAT_SAFE_ACTIONS = ["fireball", "sweep", "combo", "guard"];
 
 // Distances
 export const SWEEP_REACH = 88;

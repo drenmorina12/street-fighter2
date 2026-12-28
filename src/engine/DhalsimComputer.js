@@ -137,6 +137,11 @@ export class DhalsimComputer extends ComputerPlayer {
     yield* this.poke();
   }
 
+  // Most of his attacks take too long for this
+  *stopGrab() {
+    yield* this.punish();
+  }
+
   // Slides in, or hits from where he is
   *punish() {
     yield* this.holdWhile(

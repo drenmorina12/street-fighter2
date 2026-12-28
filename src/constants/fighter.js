@@ -21,6 +21,7 @@ export const FighterId = {
   BLANKA: "Blanka",
   BISON: "M.Bison",
   DHALSIM: "Dhalsim",
+  ZANGIEF: "Zangief",
 };
 
 export const FighterAttackType = {
@@ -33,6 +34,7 @@ export const FighterAttackStrength = {
   MEDIUM: "medium",
   HEAVY: "heavy",
   THROW: "throw",
+  PILEDRIVER: "piledriver",
 };
 
 // How an attack has to be blocked. Attacks without a height can be blocked both ways
@@ -52,6 +54,7 @@ export const FighterHurtBy = {
   FIREBALL: "fireball",
 };
 
+// Throws have no slide, and the fight doesn't stop for a moment
 export const FighterAttackBaseData = {
   [FighterAttackStrength.LIGHT]: {
     score: 100,
@@ -80,6 +83,10 @@ export const FighterAttackBaseData = {
   [FighterAttackStrength.THROW]: {
     score: 1000,
     damage: 32,
+  },
+  [FighterAttackStrength.PILEDRIVER]: {
+    score: 1500,
+    damage: 48,
   },
 };
 
@@ -192,6 +199,15 @@ export const FighterState = {
   YOGA_TELEPORT: "yogaTeleport",
   DRILL_KICK: "drillKick",
   YOGA_MUMMY: "yogaMummy",
+  PILEDRIVER_GRAB: "piledriverGrab",
+  RUNNING_GRAB: "runningGrab",
+  SPINNING_PILEDRIVER: "spinningPiledriver",
+  ATOMIC_SUPLEX: "atomicSuplex",
+  FLYING_POWERBOMB: "flyingPowerbomb",
+  DOUBLE_LARIAT: "doubleLariat",
+  BANISHING_FLAT: "banishingFlat",
+  BODY_SPLASH: "bodySplash",
+  KNEE_DROP: "kneeDrop",
   SPECIAL_LAND: "specialLand",
   THROW_FORWARD: "throwForward",
   THROW_BACKWARD: "throwBackward",
@@ -215,6 +231,15 @@ export const BITE_THROW_VELOCITY = {
 export const NOOGIE_THROW_VELOCITY = {
   [FighterState.THROW_FORWARD]: { x: -160, y: -190, isHarmless: true },
   [FighterState.THROW_BACKWARD]: { x: -200, y: -230 },
+};
+
+// Zangief. His grabs do the damage when someone hits the floor
+export const WRESTLING_THROW_VELOCITY = {
+  [FighterState.THROW_FORWARD]: { x: -70, y: -130 },
+  [FighterState.THROW_BACKWARD]: { x: -120, y: -150 },
+  [FighterState.SPINNING_PILEDRIVER]: { x: -150, y: -210, isHarmless: true },
+  [FighterState.ATOMIC_SUPLEX]: { x: -110, y: -150, isHarmless: true },
+  [FighterState.FLYING_POWERBOMB]: { x: -50, y: -110, isHarmless: true },
 };
 
 // The other voice files are louder than the Hadouken one
@@ -355,7 +380,7 @@ export const STOMP_BOUNCE_VELOCITY = { x: -60, y: -310 };
 export const STOMP_BOUNCE_SPEED = 150; // While holding left or right
 export const SKULL_DIVER_VELOCITY = { x: 170, y: 120 };
 
-// Closer than this, Dhalsim doesn't have to stretch
+// Closer than this, some attacks look different: Dhalsim doesn't have to stretch
 export const CLOSE_ATTACK_DISTANCE = 74;
 
 export const YOGA_SLIDE_VELOCITY = {
@@ -384,6 +409,46 @@ export const DRILL_KICK_VELOCITY = {
   [Control.HEAVY_KICK]: { x: 150, y: 260 },
 };
 export const YOGA_MUMMY_VELOCITY = { x: 250, y: 150 };
+
+// Zangief. His heavy kick spins closer first
+export const SPIN_KICK_VELOCITY = 110;
+
+// A stronger punch reaches further, but it takes longer
+export const PILEDRIVER_REACH = {
+  [Control.LIGHT_PUNCH]: 70,
+  [Control.MEDIUM_PUNCH]: 80,
+  [Control.HEAVY_PUNCH]: 90,
+};
+export const PILEDRIVER_JUMP = -430;
+
+// Right after taking off, his grabs still work
+export const GRAB_MAX_HEIGHT = 30;
+
+export const RUNNING_GRAB_REACH = 58;
+export const RUNNING_GRAB_VELOCITY = 170;
+export const RUNNING_GRAB_TIME = {
+  [Control.LIGHT_KICK]: 14 * FRAME_TIME,
+  [Control.MEDIUM_KICK]: 24 * FRAME_TIME,
+  [Control.HEAVY_KICK]: 36 * FRAME_TIME,
+};
+export const SUPLEX_TIME = 5 * FRAME_TIME; // Any later, it's a powerbomb
+
+// Punches spin longer, kicks faster
+export const LARIAT_SPINS = {
+  [Control.LIGHT_PUNCH]: 5,
+  [Control.MEDIUM_PUNCH]: 5,
+  [Control.HEAVY_PUNCH]: 5,
+  [Control.LIGHT_KICK]: 4,
+  [Control.MEDIUM_KICK]: 4,
+  [Control.HEAVY_KICK]: 4,
+};
+export const LARIAT_STEP_VELOCITY = 70;
+
+export const BANISHING_FLAT_VELOCITY = {
+  [Control.LIGHT_PUNCH]: 90,
+  [Control.MEDIUM_PUNCH]: 150,
+  [Control.HEAVY_PUNCH]: 210,
+};
 
 export const FrameDelay = {
   FREEZE: 0,
@@ -488,6 +553,15 @@ export const jumpAttackStates = [
   FighterState.JUMP_LIGHT_KICK,
   FighterState.JUMP_MEDIUM_KICK,
   FighterState.JUMP_HEAVY_KICK,
+  FighterState.BODY_SPLASH,
+  FighterState.KNEE_DROP,
+];
+
+// Throws that are special moves
+export const specialThrowStates = [
+  FighterState.SPINNING_PILEDRIVER,
+  FighterState.ATOMIC_SUPLEX,
+  FighterState.FLYING_POWERBOMB,
 ];
 
 export const hurtCrouchStates = [
@@ -518,6 +592,7 @@ export const invincibleStates = [
   FighterState.THROW_BACKWARD,
   FighterState.THROWN,
   FighterState.TOSSED,
+  ...specialThrowStates,
 ];
 
 // While a throw is going on, the two fighters don't push each other away
@@ -526,6 +601,7 @@ export const throwStates = [
   FighterState.THROW_BACKWARD,
   FighterState.THROWN,
   FighterState.TOSSED,
+  ...specialThrowStates,
 ];
 
 export const throwValidFrom = [
@@ -558,6 +634,10 @@ export const throwableStates = [
   FighterState.SPIN_KNUCKLE,
   FighterState.YOGA_FLAME,
   FighterState.YOGA_BLAST,
+  FighterState.PILEDRIVER_GRAB,
+  FighterState.RUNNING_GRAB,
+  FighterState.DOUBLE_LARIAT,
+  FighterState.BANISHING_FLAT,
   FighterState.SPECIAL_LAND,
   ...standingAttackStates,
   ...crouchAttackStates,
@@ -645,6 +725,10 @@ export const hurtStateValidFrom = [
   FighterState.YOGA_TELEPORT,
   FighterState.DRILL_KICK,
   FighterState.YOGA_MUMMY,
+  FighterState.PILEDRIVER_GRAB,
+  FighterState.RUNNING_GRAB,
+  FighterState.DOUBLE_LARIAT,
+  FighterState.BANISHING_FLAT,
   FighterState.SPECIAL_LAND,
   ...standingAttackStates,
   ...crouchAttackStates,
