@@ -1,17 +1,34 @@
 import { SCREEN_WIDTH } from "../../constants/game.js";
 import { settings } from "../../state/settings.js";
 
-export class FpsCounter {
-  constructor() {
-    this.fps = 0;
-  }
+const COUNT_TIME = 500;
 
-  update(frameTime) {
-    this.fps = Math.trunc(1 / frameTime.secondsPassed);
+// The game's own time always moves on in equal steps, so this counts how often
+// the game really gets drawn
+export class FpsCounter {
+  fps = undefined; // Until it has been counted once
+  drawCount = 0;
+  countStart = performance.now();
+
+  update() {}
+
+  countDraw() {
+    const timePassed = performance.now() - this.countStart;
+
+    this.drawCount += 1;
+    if (timePassed < COUNT_TIME) {
+      return;
+    }
+
+    this.fps = Math.round((this.drawCount * 1000) / timePassed);
+    this.drawCount = 0;
+    this.countStart += timePassed;
   }
 
   draw(ctx) {
-    if (!settings.showFps) {
+    this.countDraw();
+
+    if (!settings.showFps || this.fps === undefined) {
       return;
     }
 

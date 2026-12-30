@@ -4,6 +4,7 @@ import {
   registerKeyboardEvents,
 } from "./engine/InputHandler.js";
 import { pollMenuInput } from "./engine/MenuInput.js";
+import { StepClock } from "./engine/StepClock.js";
 import { getContext } from "./utils/context.js";
 import { BattleScene } from "./scenes/BattleScene.js";
 import { CharacterSelectScene } from "./scenes/CharacterSelectScene.js";
@@ -14,6 +15,7 @@ import { MainMenuScene } from "./scenes/MainMenuScene.js";
 import { SettingsScene } from "./scenes/SettingsScene.js";
 import { VersusScene } from "./scenes/VersusScene.js";
 import { WinScene } from "./scenes/WinScene.js";
+import { STEP_TIME } from "./constants/game.js";
 import { gameState, resetMatchState } from "./state/gameState.js";
 import { loadSettings, settings } from "./state/settings.js";
 
@@ -24,9 +26,12 @@ import { loadSettings, settings } from "./state/settings.js";
 export class StreetFighterGame {
   ctx = getContext();
 
-  frameTime = {
+  clock = new StepClock();
+
+  // Only counts the steps, so the game runs the same on every monitor
+  gameTime = {
     previous: 0,
-    secondsPassed: 0,
+    secondsPassed: STEP_TIME / 1000,
   };
 
   difficulty = undefined; // The last one that was picked
@@ -134,17 +139,28 @@ export class StreetFighterGame {
     this.scene.pause?.();
   };
 
-  frame(time) {
-    window.requestAnimationFrame(this.frame.bind(this));
-
-    this.frameTime = {
-      secondsPassed: (time - this.frameTime.previous) / 1000,
-      previous: time,
+  step() {
+    this.gameTime = {
+      ...this.gameTime,
+      previous: this.gameTime.previous + STEP_TIME,
     };
 
     pollGamepads();
-    pollMenuInput(this.frameTime);
-    this.scene.update(this.frameTime, this.ctx);
+    pollMenuInput(this.gameTime);
+    this.scene.update(this.gameTime, this.ctx);
+  }
+
+  frame(time) {
+    window.requestAnimationFrame(this.frame.bind(this));
+
+    const steps = this.clock.getSteps(time);
+    if (steps === 0) {
+      return; // Fast monitors keep showing the last picture
+    }
+
+    for (let step = 0; step < steps; step++) {
+      this.step();
+    }
     this.scene.draw(this.ctx);
   }
 

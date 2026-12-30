@@ -24,7 +24,7 @@ let heldInputs = new Set();
 let newInputs = new Set();
 const repeatTimes = new Map(); // When a held input counts again
 
-// Has to run once per frame, in every scene. That way a button that is still
+// Has to run once per step, in every scene. That way a button that is still
 // held from before never counts as pressed in a new menu
 export function pollMenuInput(time) {
   const inputs = getHeldInputs();
