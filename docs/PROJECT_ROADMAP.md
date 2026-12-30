@@ -1,6 +1,6 @@
 # Street Fighter 2 Clone - Project Roadmap
 
-**Last Updated:** December 28, 2026  
+**Last Updated:** December 30, 2026  
 **Status:** M1 to M6 done, Guile, Cammy, Sagat, Blanka, M. Bison, Dhalsim, Zangief and five more stages added, more characters next
 
 ---
@@ -215,6 +215,7 @@ The stage select came later, see below.
 - [x] Volume controls (music, sounds)
 - [x] Control remapping, for both keyboards and the gamepads
 - [x] Screen settings (full screen, intro, FPS counter)
+- [x] The same speed and timing on every monitor
 - [x] Move list during a fight, with the player's own keys
 - [x] Save/load settings
 
@@ -236,28 +237,30 @@ The portraits, names and win quotes of the original eight are ready for all menu
 - There are no voices for Cammy either, so she uses three of Chun-Li's.
 - Her sheet has no beaten portrait, so the win screen shows her with her eyes closed or half closed.
 - The Hooligan Combination, super combos and air throws are left out.
-- On hard, the computer's Guile wins most matches against the computer's Cammy. He also beats Ken and Ryu more often than not.
-- The computer's Sagat wins more often than not too, about 6 out of 10 matches against the other computers on medium and hard, and 8 out of 10 on easy.
+- The computer's Guile is the strongest one on hard, he wins 7 out of 10 matches against the other computers. Blanka, Cammy and M. Bison hardly ever beat him.
+- The computer's Cammy only wins about 1 out of 3 matches against the other computers on medium and hard, and half of them on easy.
+- The computer's Sagat wins more often than not too, about 6 out of 10 matches against the other computers on medium and hard, and 7 out of 10 on easy.
 - Sagat has no stage of his own yet, so a match against him starts on the other fighter's stage.
 - Only the heavy Shoryuken gets through a high Tiger Shot without perfect timing.
 - There is only one scream for Blanka in the sound files, so he uses it for winning and for the KO.
 - His portraits in the menus are greener than he is in a fight, because the two come from different versions of the game.
 - His three bites count as light hits, so his throw scores 300 points instead of 1000.
-- The computer's Blanka wins about 6 or 7 out of 10 matches against the other computers on easy, half of them on medium and 4 out of 10 on hard. Guile and Sagat beat him most often.
+- The computer's Blanka wins about 6 out of 10 matches against the other computers on easy, 4 on medium and 3 or 4 on hard. Guile, Sagat and Dhalsim beat him most often.
 - M. Bison has no stage of his own yet either.
 - There is no voice for him in the sound files, so he laughs like Sagat, and his Psycho Crusher has the sound of a strong wind.
 - His intro with the cape and the Devil Reverse are left out.
-- The computer's M. Bison wins about half of his matches against the other computers on every difficulty. On hard, Guile beats him most often, 4 out of 5 times.
+- The computer's M. Bison wins about half of his matches against the other computers on every difficulty. On hard, Guile beats him most often, 7 out of 8 times.
 - Nobody burns when Dhalsim's fire hits them, there are no sprites for that on the sheets. They fall down like after any other strong hit.
 - He has no air throws, and only one throw from up close for each direction.
-- The computer's Dhalsim wins about half of his matches against the other computers on every difficulty.
+- The computer's Dhalsim wins about half of his matches against the other computers on easy and medium, and 6 out of 10 on hard.
 - The computer's Blanka has trouble with someone who only uses Dhalsim's long punches and kicks.
 - There is no voice for Zangief in the sound files, so he uses the shared grunts and the laugh.
 - Some of his attacks share their pictures on the sheet: the crouching medium and heavy punch, and the crouching light and medium kick.
 - His grabs only need a half circle instead of the original full circle, that is hard to do with a keyboard.
-- The computer's Zangief wins about half of his matches against the other computers on easy, 6 out of 10 on medium and 4 or 5 out of 10 on hard. Guile beats him most often there, 5 out of 6 times.
+- The computer's Zangief wins about half of his matches against the other computers on easy and hard, and 6 out of 10 on medium. On hard, Dhalsim beats him most often, 3 out of 4 times.
 - On hard, the computer's M. Bison has trouble with someone who only uses the Double Lariat.
-- How long the frames of an animation last depends a little on the monitor: at 60 Hz it can be one screen frame longer than at 59.94 Hz. It's the same for everyone in a match, but some combos have a bit less time on one of them.
+- On hard, the computer has trouble with someone who only repeats a medium punch, or a crouching medium punch or kick. As Ryu, that wins about 4 out of 10 matches. Blanka loses nearly all of them, Guile most of them.
+- The game shows 60 pictures per second on every monitor, like the original. On a 100 or 144 Hz monitor, movement could look smoother than that.
 
 - [ ] E. Honda
 - [x] Blanka (Rolling Attack, Backstep Roll, Vertical Roll and Electric Thunder, and the computer can play him)

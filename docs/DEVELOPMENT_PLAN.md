@@ -49,8 +49,9 @@ Rounds, KOs, time over, draws, knockdowns, result screens and rematches. `src/en
 ### **M6: Real Game** ✅ Done
 
 - **Scenes** are in `src/scenes/`, and `StreetFighterGame.js` switches between them. Settings open on top of the scene before them, so a paused match can continue.
-- **Menu input** goes through `isMenuPressed` in `src/engine/MenuInput.js`, not through the fighters' controls. A press counts for one frame, so a held button can't confirm the next menu too.
+- **Menu input** goes through `isMenuPressed` in `src/engine/MenuInput.js`, not through the fighters' controls. A press counts for one step, so a held button can't confirm the next menu too.
 - **Lists of options** use `src/entities/overlays/Menu.js`.
+- **The game loop** runs in steps of 1/60 second on every monitor. `src/engine/StepClock.js` turns the monitor's frames into steps: slow monitors get two in some frames, fast ones none. Every scene gets the time of the steps in `update`, so something with N frames in its frame data takes exactly N steps.
 - **Pausing:** `BattleScene.getGameTime` leaves out the time in the pause menu. Everything in a fight has to use the time it gets in `update`, never the real clock.
 - **Settings** are in `src/state/settings.js` and saved in the browser. Only changed controls are saved, so new defaults still reach everyone.
 - **The roster** is `src/constants/roster.js`: everyone on the character select, with their win quote and the coordinates of their portraits and names.
@@ -186,6 +187,7 @@ src/
     GuileComputer.js, CammyComputer.js, SagatComputer.js, BlankaComputer.js, BisonComputer.js, DhalsimComputer.js, ZangiefComputer.js  # The same, playing as them
     InputHandler.js       # Keyboard, gamepads and the computer's controls
     MenuInput.js          # The same for the menus
+    StepClock.js          # Same speed on every monitor
 
   constants/
     computer.js           # Difficulty levels and tactics
@@ -201,7 +203,7 @@ src/
 2. **Integration testing:** Test full attack sequences
 3. **Play testing:** Actually play the game
 4. **Balance testing:** Make sure it's fun
-5. **Two monitors:** a frame of an animation can last one screen frame longer at 60 Hz than at 59.94 Hz, because `updateAnimation` compares the exact times. Test combos and the computer with both
+5. **Monitors:** a match plays the same at every refresh rate, see `StepClock.js`. After changing the game loop, compare a match at 60, 100 and 144 Hz step by step
 
 ---
 
